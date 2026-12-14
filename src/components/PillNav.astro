@@ -1,8 +1,14 @@
 ---
-// The video's pill nav, in this site's look: a blue highlight (with a small selection cursor
-// riding on it) slides to the section you're in. Top centre on desktop; on a phone it sits at
+// The video's pill nav, in this site's look: a blue highlight slides to the section you're in,
+// and a little cartoon Harbir floats above it, pointing down at it (his ask). He's his own
+// cartoon, cut from the animation he sent (assets/nav-me.png), with a drawn hand. Top centre on desktop; on a phone it sits at
 // the bottom, within thumb reach, and waits below the hero's own buttons until you scroll.
 // The bar is a translucent material: the page shows through as it scrolls underneath.
+import { getImage } from 'astro:assets';
+import meArt from '../assets/nav-me.png';
+
+const me = await getImage({ src: meArt, format: 'webp', width: 168 });
+
 const links = [
   { href: '/#top', id: 'top', long: 'Home', short: 'Home' },
   { href: '/#about', id: 'about', long: 'About', short: 'About' },
@@ -15,10 +21,37 @@ const links = [
 
 <nav class="pnav" aria-label="Sections" data-pnav>
   <span class="pnav__mark" aria-hidden="true">
-    <svg viewBox="0 0 16 16" width="15" height="15"
-      ><path d="M2 1.5l11 5.2-4.6 1.4L6.6 13z" fill="#fff" stroke="#3b58ee" stroke-width="1.4" stroke-linejoin="round"
-      ></path></svg
-    >
+    <span class="pnav__float">
+      <svg class="pnav__me" viewBox="0 0 168 210" focusable="false">
+        <image href={me.src} width="168" height="183"></image>
+        <g class="pnav__lids">
+          <path d="M65 43.5 C70 41.5 76 41.5 80 44 L79.5 49 C75 50.5 69 50.5 65.5 48.5Z" fill="#b07650"></path>
+          <path d="M66 48.5 C70 50.5 75 50.5 79.5 48.6" fill="none" stroke="#3a2218" stroke-width="1.3"></path>
+          <path d="M85.5 43.5 C89.5 41.8 94 41.8 98 43.5 L97.5 48 C94 49.5 89 49.5 86 48Z" fill="#b07650"></path>
+          <path d="M86 47.8 C89.5 49.6 94 49.6 97.5 47.8" fill="none" stroke="#3a2218" stroke-width="1.3"></path>
+        </g>
+        <!-- The hand is drawn a little larger than life, about its fingertip, so the point reads small. -->
+        <g transform="translate(79.5 206) scale(1.22) translate(-79.5 -206)">
+          <g class="pnav__hand" stroke-linejoin="round" stroke-linecap="round">
+            <ellipse cx="88" cy="166" rx="19" ry="14" fill="#5a3a2a" opacity="0.28"></ellipse>
+            <path
+              d="M74 150 C78 145 92 145 97 150 C101 158 102 168 101 177 C100 183 97 187 93 187 C90 189 87 189 85 187 L80 187 C76 186 73 182 72 176 C70 166 71 156 74 150Z"
+              fill="#cc8a62"
+              stroke="#4d2a1b"
+              stroke-width="1.3"></path>
+            <path d="M75 152 C80 149 91 149 96 152" fill="none" stroke="#a86b48" stroke-width="1.4"></path>
+            <path d="M73 170 C74 179 78 184 86 186 L80 187 C76 186 73 182 72 176Z" fill="#a86b48"></path>
+            <path d="M86 182 C88 185 91 185 93 182 M93 181 C95 184 98 183 99 179" fill="none" stroke="#7d452b" stroke-width="1.2"
+            ></path>
+            <path d="M98 160 C103 165 104 173 99 178 C97 175 96 168 98 160Z" fill="#bb7d57" stroke="#4d2a1b" stroke-width="1.1"
+            ></path>
+            <path d="M75 179 L75 202 C75 208 84 208 84 202 L84 183" fill="#d4946d" stroke="#4d2a1b" stroke-width="1.3"></path>
+            <path d="M79.5 186 L79.5 200" stroke="#e6ae8a" stroke-width="1.8"></path>
+            <path d="M76.5 203 C78 205.5 81 205.5 82.5 203" fill="none" stroke="#f1c19c" stroke-width="1.1"></path>
+          </g>
+        </g>
+      </svg>
+    </span>
   </span>
   <span class="pnav__hl" aria-hidden="true"></span>
   {
@@ -36,7 +69,8 @@ const links = [
     position: fixed;
     z-index: 60;
     left: 50%;
-    top: 18px;
+    /* Room above for him. */
+    top: 70px;
     translate: -50% 0;
     display: flex;
     gap: 2px;
@@ -102,16 +136,117 @@ const links = [
       width var(--d-state) var(--ease-in-out),
       opacity 0.25s ease;
   }
+  /* Him: his fingertip (79.5, 206 of 168 x 210) rests just on the highlight's top edge. */
   .pnav__mark {
+    --me-w: 64px;
     position: absolute;
     left: 0;
-    top: -9px;
-    width: 15px;
-    height: 15px;
+    top: calc(11px - var(--me-w) * 206 / 168);
+    width: var(--me-w);
+    pointer-events: none;
     opacity: 0;
     transition:
-      transform var(--d-state) var(--ease-in-out),
-      opacity 0.25s ease;
+      transform 0.6s var(--ease-spring),
+      opacity 0.3s ease;
+  }
+  .pnav__float {
+    display: block;
+    animation: me-float 3.8s ease-in-out infinite alternate;
+  }
+  .pnav__me {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    /* A sticker's white edge, so he reads over the night and the page alike. */
+    filter: drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff)
+      drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+    transform-origin: 47.3% 98%;
+  }
+  .pnav__lids {
+    transform-box: fill-box;
+    transform-origin: 50% 0;
+    transform: scaleY(0);
+    animation: me-blink 5.2s 1.6s infinite;
+  }
+  /* Going somewhere, he leans back as he sets off, swings past and settles; then taps it twice. */
+  .pnav__mark.is-going-r .pnav__me {
+    animation: me-lean-r 0.7s var(--ease-out);
+  }
+  .pnav__mark.is-going-l .pnav__me {
+    animation: me-lean-l 0.7s var(--ease-out);
+  }
+  .pnav__mark.is-going-r .pnav__hand,
+  .pnav__mark.is-going-l .pnav__hand {
+    animation: me-tap 0.56s 0.62s ease-in-out;
+  }
+  @keyframes me-float {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-2.5px);
+    }
+  }
+  @keyframes me-blink {
+    0%,
+    95%,
+    100% {
+      transform: scaleY(0);
+    }
+    97% {
+      transform: scaleY(1);
+    }
+  }
+  @keyframes me-lean-r {
+    0% {
+      transform: rotate(0) translateY(0);
+    }
+    30% {
+      transform: rotate(-11deg) translateY(-6px);
+    }
+    68% {
+      transform: rotate(4deg) translateY(0);
+    }
+    100% {
+      transform: rotate(0) translateY(0);
+    }
+  }
+  @keyframes me-lean-l {
+    0% {
+      transform: rotate(0) translateY(0);
+    }
+    30% {
+      transform: rotate(11deg) translateY(-6px);
+    }
+    68% {
+      transform: rotate(-4deg) translateY(0);
+    }
+    100% {
+      transform: rotate(0) translateY(0);
+    }
+  }
+  @keyframes me-tap {
+    0%,
+    50%,
+    100% {
+      transform: translateY(0);
+    }
+    25%,
+    75% {
+      transform: translateY(4px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pnav__mark {
+      transition: opacity 0.2s ease;
+    }
+    .pnav__float,
+    .pnav__lids,
+    .pnav__mark .pnav__me,
+    .pnav__mark .pnav__hand {
+      animation: none;
+    }
   }
   .pnav.has-on .pnav__hl,
   .pnav.has-on .pnav__mark {
@@ -134,9 +269,7 @@ const links = [
       height: 44px;
     }
     .pnav__mark {
-      top: auto;
-      bottom: -9px;
-      rotate: 180deg;
+      --me-w: 58px;
     }
     /* Waits below the hero's own buttons, then rises once you scroll. */
     .pnav.is-tucked:not(:focus-within) {
@@ -169,6 +302,7 @@ const links = [
   const mark = nav?.querySelector<HTMLElement>('.pnav__mark');
   const links = nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>('.pnav__a')) : [];
   let current: HTMLAnchorElement | null = null;
+  let markX = 0;
 
   const moveTo = (a: HTMLAnchorElement | null) => {
     if (!nav || !hl || !mark) return;
@@ -179,11 +313,27 @@ const links = [
     }
     current = a;
     const shown = !!a && a.offsetParent !== null;
+    const wasShown = nav.classList.contains('has-on');
     nav.classList.toggle('has-on', shown);
     if (!a || !shown) return;
     hl.style.transform = `translateX(${a.offsetLeft}px)`;
     hl.style.width = `${a.offsetWidth}px`;
-    mark.style.transform = `translateX(${a.offsetLeft + a.offsetWidth / 2 - 4}px)`;
+
+    // His fingertip goes over the middle of the section's name.
+    const x = a.offsetLeft + a.offsetWidth / 2 - mark.offsetWidth * (79.5 / 168);
+    if (!wasShown) {
+      // Appearing, he's simply there: no slide in from the side.
+      mark.style.transition = 'none';
+      mark.style.transform = `translateX(${x}px)`;
+      void mark.offsetWidth;
+      mark.style.transition = '';
+    } else if (Math.abs(x - markX) > 1) {
+      mark.classList.remove('is-going-r', 'is-going-l');
+      void mark.offsetWidth;
+      mark.classList.add(x > markX ? 'is-going-r' : 'is-going-l');
+      mark.style.transform = `translateX(${x}px)`;
+    }
+    markX = x;
   };
 
   // You're in the last section whose top has passed 45% of the screen. A page without these
