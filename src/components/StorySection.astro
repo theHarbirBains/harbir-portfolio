@@ -31,7 +31,7 @@ const meta = [s.place, s.dates].filter(Boolean).join(' · ');
       <h4 class="story__h">What I did</h4>
       {
         s.did.length ? (
-          <ul class="story__list">
+          <ul class="dash-list story__list">
             {s.did.map((d) => (
               <li>{d}</li>
             ))}
@@ -45,7 +45,7 @@ const meta = [s.place, s.dates].filter(Boolean).join(' · ');
       <h4 class="story__h">What I learned</h4>
       {
         s.learned.length ? (
-          <ul class="story__list">
+          <ul class="dash-list story__list">
             {s.learned.map((d) => (
               <li>{d}</li>
             ))}
@@ -98,7 +98,7 @@ const meta = [s.place, s.dates].filter(Boolean).join(' · ');
     background: var(--select-fill);
     box-shadow:
       0 0 0 1.5px var(--select),
-      0 0 0 6px rgba(106, 136, 255, 0.16);
+      0 0 0 6px color-mix(in srgb, var(--select) 16%, transparent);
     transform: scale(1.15);
   }
   .story__name {
@@ -141,23 +141,7 @@ const meta = [s.place, s.dates].filter(Boolean).join(' · ');
     color: var(--ink);
   }
   .story__list {
-    display: grid;
-    gap: 10px;
     margin-top: 12px;
-    color: var(--ink-2);
-  }
-  .story__list li {
-    position: relative;
-    padding-left: 18px;
-  }
-  .story__list li::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: 0.72em;
-    width: 7px;
-    height: 1.5px;
-    background: var(--ink-3);
   }
   .story__links {
     display: flex;

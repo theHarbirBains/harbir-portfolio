@@ -4,7 +4,7 @@
 // How the hero shows Harbir: 'photo' is his photo with the room blurred behind him (portrait
 // mode); 'cutout' is him cut out of the background, standing on the page. Change it here to compare.
 export const hero = {
-  photo: 'photo' as 'photo' | 'cutout',
+  photo: 'cutout' as 'photo' | 'cutout',
 };
 
 export const person = {

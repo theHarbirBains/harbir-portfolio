@@ -21,11 +21,15 @@ OWN-WORLD: Victoria's Framer-portfolio language turned dark, at Harbir's ask. A 
 
 STORY: A recruiter learns who Harbir is in one line, watches Progresso's decisions get selected one by one, skims his other work and experience, then emails him or downloads his resume.
 
-FIRST VIEWPORT: "Harbir Bains" set huge on one line (two on a phone) inside a blue selection frame with its live size. Harbir's cut-out stands in front of it, so part of his name sits behind him, like a magazine masthead. Hovering him (tapping on a phone) paints a selection-blue blueprint of him inside a circle that follows the cursor. The line "Developer and computer science grad who designs for the person using it" sits bottom left, with the Email and Resume pills under it and in the top bar. The tilted Progresso card and a hint for the hover sit bottom right. A pill nav at top centre (bottom on a phone) slides its blue highlight to the section you're in.
+FIRST VIEWPORT: "Harbir Bains" set huge in two lines at the left, inside a blue selection frame with its live size. Harbir's cut-out stands to its right on desktop and below it on a phone, and never covers any of his name (his call, 2026-12-13). The cut-out is the default; a blurred-background photo stays switchable (`hero.photo` in site.ts). Hovering him (tapping on a phone) paints his blueprint inside a circle that follows the cursor: a line drawing traced from his own photo on a blueprint grid. The line "Developer by craft. Designer by mindset." sits bottom left, with "Computer science graduate, building for the people behind the screen." under it. The Email and Resume pills sit under that and in the top bar, with the hint under them. The tilted Progresso card sits bottom right. A translucent pill nav at top centre (bottom on a phone) slides its blue highlight to the section you're in.
 
 MOTION (added 2026-12-13, after Harbir's reference video, in the site's own look): the hero's depth parallax (the name drifts up faster than he does), chapter titles that grow into place and stay pinned beside their sections with an index that lights the one you're reading, a timeline whose dots light up as each job or hustle arrives, folders that open with their pages fanning out, "Progresso" sliding across the screen before the Work chapter flips into Progresso's own ground, and tabs whose highlight slides between projects. Reduce Motion keeps the lights and the flip; nothing moves.
 
-FORM: Pinned whole by the user. seed: none (pinned). In his words: "https://dribbble.com/victoria_framer — I like this but lets do it dark themed".
+FORM: Pinned whole by the user. seed: none (pinned). His words, quoted in full:
+- the world: "https://dribbble.com/victoria_framer — I like this but lets do it dark themed";
+- the motion: "Use the animation style in this video to do for my website";
+- the hero: "I've also attached an image of myself you can use for the main page", then "the image of me should not cover my full name" and, after seeing it blurred, "changed my mind get rid of the background";
+- the line: "Use one of these or draw inspiration and change the 'Developer and computer science grad who designs for the person using it.'" (built from his options 1 and 2).
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 

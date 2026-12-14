@@ -1,14 +1,10 @@
-// The page's scroll motion, after the reference video, in one requestAnimationFrame loop:
-// - the hero's depth: the name behind Harbir drifts up faster than he does;
-// - chapter titles slide up and settle as their chapter arrives;
-// - a giant word slides across the screen as it passes;
-// - the experience timeline fills, and each job's dot lights as you reach it;
-// - a chapter's index lights the section you're reading;
-// - a flip section takes on its own colours while it's on screen.
-// Only transforms and opacity move. Reduce Motion keeps the lights and flips, and nothing moves.
+// The page's scroll motion, after the reference video, in one requestAnimationFrame loop.
+// Each step below has one job; only transforms and opacity move. Under Reduce Motion the
+// lights, the index and the flip still work, and nothing travels.
 
-const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
+
+const reduce = prefersReducedMotion();
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const heroName = hero?.querySelector<HTMLElement>('[data-depth="name"]');
@@ -18,82 +14,82 @@ const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]')
 const rails = Array.from(document.querySelectorAll<HTMLElement>('[data-rail]'));
 const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'));
 const flips = Array.from(document.querySelectorAll<HTMLElement>('[data-flip]'));
-const subnav = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-subnav]'));
 
-let queued = false;
+// Each chapter index with its links, so one section is lit per index.
+const indexes = Array.from(document.querySelectorAll<HTMLOListElement>('ol'))
+  .map((ol) => Array.from(ol.querySelectorAll<HTMLAnchorElement>('[data-subnav]')))
+  .filter((links) => links.length > 0);
 
-function frame() {
-  queued = false;
-  const vh = window.innerHeight;
+/** Depth: the name drifts up faster than he does, so the hero has layers. */
+function heroDepth() {
+  if (!hero || !heroName || !heroMe) return;
+  const r = hero.getBoundingClientRect();
+  const p = clamp(-r.top / Math.max(1, r.height));
+  heroName.style.transform = `translate3d(0, ${(-p * 160).toFixed(1)}px, 0) scale(${(1 - p * 0.08).toFixed(4)})`;
+  heroName.style.opacity = (1 - p * 0.75).toFixed(3);
+  heroMe.style.transform = `translate3d(0, ${(p * 60).toFixed(1)}px, 0) scale(${(1 + p * 0.05).toFixed(4)})`;
+}
 
-  if (!reduce && hero && heroName && heroMe) {
-    const r = hero.getBoundingClientRect();
-    const p = clamp(-r.top / Math.max(1, r.height));
-    heroName.style.transform = `translate3d(0, ${(-p * 160).toFixed(1)}px, 0) scale(${(1 - p * 0.08).toFixed(4)})`;
-    heroName.style.opacity = (1 - p * 0.75).toFixed(3);
-    heroMe.style.transform = `translate3d(0, ${(p * 60).toFixed(1)}px, 0) scale(${(1 + p * 0.05).toFixed(4)})`;
+/** Chapter titles grow into place as their chapter arrives, never past their column. */
+function chapterTitles(vh: number) {
+  for (const t of titles) {
+    const p = clamp((vh * 0.92 - t.getBoundingClientRect().top) / (vh * 0.55));
+    t.style.transform = `translate3d(0, ${((1 - p) * 56).toFixed(1)}px, 0) scale(${(0.9 + 0.1 * p).toFixed(4)})`;
+    t.style.opacity = (0.2 + 0.8 * p).toFixed(3);
   }
+}
 
-  if (!reduce) {
-    for (const t of titles) {
-      const top = t.getBoundingClientRect().top;
-      const p = clamp((vh * 0.92 - top) / (vh * 0.55));
-      t.style.transform = `translate3d(0, ${((1 - p) * 56).toFixed(1)}px, 0) scale(${(0.9 + 0.1 * p).toFixed(4)})`;
-      t.style.opacity = (0.2 + 0.8 * p).toFixed(3);
-    }
-    for (const s of slides) {
-      const r = s.getBoundingClientRect();
-      const p = clamp((vh - r.top) / (vh + r.height));
-      const inner = s.firstElementChild as HTMLElement | null;
-      if (inner) inner.style.transform = `translate3d(${(30 - p * 80).toFixed(2)}%, 0, 0)`;
-    }
+/** A giant word slides across the screen while it passes. */
+function slideWords(vh: number) {
+  for (const s of slides) {
+    const r = s.getBoundingClientRect();
+    const p = clamp((vh - r.top) / (vh + r.height));
+    const inner = s.firstElementChild as HTMLElement | null;
+    if (inner) inner.style.transform = `translate3d(${(30 - p * 80).toFixed(2)}%, 0, 0)`;
   }
+}
 
+/** The timeline fills as you read, and each section's dot lights as it arrives. */
+function timelines(vh: number) {
   for (const rail of rails) {
     const r = rail.getBoundingClientRect();
-    const p = clamp((vh * 0.55 - r.top) / Math.max(1, r.height));
     const fill = rail.querySelector<HTMLElement>('[data-rail-fill]');
-    if (fill) fill.style.transform = `scaleY(${p.toFixed(4)})`;
+    if (fill) fill.style.transform = `scaleY(${clamp((vh * 0.55 - r.top) / Math.max(1, r.height)).toFixed(4)})`;
   }
+  for (const s of stories) s.classList.toggle('is-lit', s.getBoundingClientRect().top < vh * 0.55);
+}
 
-  for (const s of stories) {
-    s.classList.toggle('is-lit', s.getBoundingClientRect().top < vh * 0.55);
-  }
-
+/** A flip section takes on its own colours while it fills the middle of the screen. */
+function themeFlips(vh: number) {
   for (const f of flips) {
     const r = f.getBoundingClientRect();
     f.classList.toggle('is-flipped', r.top < vh * 0.55 && r.bottom > vh * 0.45);
   }
+}
 
-  if (subnav.length) {
-    // One per chapter: light the last section passed within each index.
-    const groups = new Map<Element, HTMLAnchorElement[]>();
-    for (const a of subnav) {
-      const list = a.closest('ol');
-      if (list) groups.set(list, [...(groups.get(list) ?? []), a]);
+/** Each chapter's index lights the last of its sections you've reached. */
+function chapterIndexes(vh: number) {
+  for (const links of indexes) {
+    let last: HTMLAnchorElement | null = null;
+    for (const a of links) {
+      const el = document.getElementById(a.dataset.subnav ?? '');
+      if (el && el.getBoundingClientRect().top < vh * 0.45) last = a;
     }
-    for (const links of groups.values()) {
-      let last: HTMLAnchorElement | null = null;
-      for (const a of links) {
-        const el = document.getElementById(a.dataset.subnav ?? '');
-        if (el && el.getBoundingClientRect().top < vh * 0.45) last = a;
-      }
-      for (const a of links) a.classList.toggle('is-on', a === last);
-    }
+    for (const a of links) a.classList.toggle('is-on', a === last);
   }
 }
 
-const queue = () => {
-  if (!queued) {
-    queued = true;
-    requestAnimationFrame(frame);
+onScrollFrame(() => {
+  const vh = window.innerHeight;
+  if (!reduce) {
+    heroDepth();
+    chapterTitles(vh);
+    slideWords(vh);
   }
-};
-
-window.addEventListener('scroll', queue, { passive: true });
-window.addEventListener('resize', queue, { passive: true });
-document.fonts?.ready.then(queue);
-frame();
+  timelines(vh);
+  themeFlips(vh);
+  chapterIndexes(vh);
+});
 
 // The hero's entrance: one authored moment once the type is ready.
 if (hero) {

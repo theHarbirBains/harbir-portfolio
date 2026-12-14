@@ -25,7 +25,7 @@ const pagesFor = (h: Story) => [
           <span class="folder__papers" aria-hidden="true">
             {pagesFor(h).map((p) => (
               <span class="paper">
-                <span class="paper__tag">{p.tag}</span>
+                <span class="layer-tag paper__tag">{p.tag}</span>
                 {p.text ? <span class="paper__text">{p.text}</span> : <span class="paper__todo">To fill in</span>}
               </span>
             ))}
@@ -60,7 +60,7 @@ const pagesFor = (h: Story) => [
     position: absolute;
     inset: 9% 0 0 0;
     border-radius: 16px;
-    background: #2b2b30;
+    background: var(--folder);
     box-shadow: 0 22px 40px -24px rgba(0, 0, 0, 0.8);
   }
   .folder__back::before {
@@ -71,7 +71,7 @@ const pagesFor = (h: Story) => [
     width: 42%;
     height: 22px;
     border-radius: 12px 12px 0 0;
-    background: #2b2b30;
+    background: var(--folder);
   }
   .folder__papers {
     position: absolute;
@@ -83,29 +83,24 @@ const pagesFor = (h: Story) => [
     box-sizing: border-box;
     padding: 12px 12px 10px;
     border-radius: 8px;
-    background: #f1ece1;
-    color: #26241f;
+    background: var(--paper);
+    color: var(--paper-ink);
     box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55);
     transform-origin: 50% 100%;
-    transition: transform 0.6s var(--ease-spring);
+    transition: transform var(--d-state) var(--ease-out);
     display: grid;
     align-content: start;
     gap: 6px;
   }
   .paper:nth-child(1) {
-    background: #e6dfcf;
+    background: var(--paper-2);
   }
   .paper:nth-child(2) {
-    background: #f6f1e6;
+    background: var(--paper-3);
   }
   .paper__tag {
     justify-self: start;
-    padding: 2px 6px 3px;
-    border-radius: 4px;
-    background: var(--select-fill);
-    color: #fff;
     font-size: 0.6875rem;
-    font-weight: 650;
   }
   .paper__text {
     font-size: 0.75rem;
@@ -118,9 +113,9 @@ const pagesFor = (h: Story) => [
   .paper__todo {
     justify-self: start;
     padding: 3px 8px;
-    border: 1px dashed #3b58ee;
+    border: 1px dashed var(--select-fill);
     border-radius: 6px;
-    color: #3b4a9a;
+    color: var(--paper-todo);
     font-size: 0.75rem;
     font-weight: 600;
   }
@@ -133,7 +128,7 @@ const pagesFor = (h: Story) => [
     box-sizing: border-box;
     padding: 18px 18px 16px;
     border-radius: 16px;
-    background: linear-gradient(180deg, #3a3a40, #2c2c31);
+    background: linear-gradient(180deg, var(--folder-front), var(--folder-front-2));
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.06),
       0 -10px 24px -16px rgba(0, 0, 0, 0.6);
@@ -142,7 +137,10 @@ const pagesFor = (h: Story) => [
     justify-content: flex-end;
     gap: 4px;
     transform-origin: 50% 100%;
-    transition: transform 0.55s var(--ease-out);
+    transition: transform var(--d-state) var(--ease-out);
+  }
+  .folder:active .folder__front {
+    transform: rotateX(-16deg) scale(0.98);
   }
   .folder__front b {
     font-size: 1.25rem;

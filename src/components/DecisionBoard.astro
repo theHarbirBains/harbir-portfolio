@@ -7,6 +7,7 @@ import Icon from './Icon.astro';
 
 <div class="board" data-board role="group" aria-label="Three decisions from Progresso, sketched">
   <p class="board__note label">Three Progresso behaviours, sketched.</p>
+  <span class="board__progress" aria-hidden="true"><i></i></span>
   <div class="sel board__sel" aria-hidden="true">
     <span class="sel__tag"></span>
     <i class="frame__h frame__h--tl"></i>
@@ -85,6 +86,36 @@ import Icon from './Icon.astro';
     left: clamp(10px, 1.5vw, 24px);
     top: 0;
     font-size: 0.75rem;
+  }
+  /* How long until the board moves on; gone once you've taken over. */
+  .board__progress {
+    position: absolute;
+    left: clamp(10px, 1.5vw, 24px);
+    top: 24px;
+    width: 96px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--tile-3);
+    overflow: hidden;
+    transition: opacity 0.3s ease;
+  }
+  .board__progress i {
+    display: block;
+    height: 100%;
+    background: var(--select);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .board__progress.is-running i {
+    animation: board-progress var(--cycle, 3200ms) linear both;
+  }
+  .board__progress.is-stopped {
+    opacity: 0;
+  }
+  @keyframes board-progress {
+    to {
+      transform: scaleX(1);
+    }
   }
 
   .mini {
@@ -207,7 +238,7 @@ import Icon from './Icon.astro';
   }
 
   .field--ghost b {
-    color: #8e8e98;
+    color: var(--ink-ghost);
   }
   .field--ghost {
     background: transparent;
@@ -344,7 +375,7 @@ import Icon from './Icon.astro';
   @keyframes solid-figure {
     0%,
     50% {
-      color: #8e8e98;
+      color: var(--ink-ghost);
     }
     65%,
     100% {
@@ -366,6 +397,7 @@ import Icon from './Icon.astro';
       selector: '[data-layer]',
       pad: 10,
       cycle: 3200,
+      progress: board.querySelector<HTMLElement>('.board__progress') ?? undefined,
     });
   }
 </script>

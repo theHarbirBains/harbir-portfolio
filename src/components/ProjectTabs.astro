@@ -40,7 +40,7 @@ import { projects } from '../data/site';
           <p class="ptabs__meta">
             <b>{p.role}</b> · {p.kind} · <span class="tnum">{p.dates}</span>
           </p>
-          <ul class="ptabs__lines">
+          <ul class="dash-list ptabs__lines">
             {p.lines.map((l) => (
               <li>{l}</li>
             ))}
@@ -123,10 +123,16 @@ import { projects } from '../data/site';
     font-size: 0.9375rem;
     font-weight: 650;
     cursor: pointer;
-    transition: color 0.25s ease;
+    transition:
+      color 0.25s ease,
+      transform var(--d-press) ease-out;
+    touch-action: manipulation;
+  }
+  .ptabs__tab:active {
+    transform: scale(0.96);
   }
   .ptabs__tab[aria-selected='true'] {
-    color: #fff;
+    color: var(--on-select);
   }
   .ptabs__hl {
     position: absolute;
@@ -136,8 +142,8 @@ import { projects } from '../data/site';
     border-radius: 999px;
     background: var(--select-fill);
     transition:
-      transform 0.55s var(--ease-spring),
-      width 0.55s var(--ease-out);
+      transform var(--d-state) var(--ease-in-out),
+      width var(--d-state) var(--ease-in-out);
   }
   .ptabs__panel {
     display: grid;
@@ -148,7 +154,7 @@ import { projects } from '../data/site';
     display: none;
   }
   .ptabs__panel:not([hidden]) {
-    animation: panel-in 0.55s var(--ease-out) both;
+    animation: panel-in var(--d-state) var(--ease-out) both;
   }
   @keyframes panel-in {
     from {
@@ -178,23 +184,8 @@ import { projects } from '../data/site';
     font-weight: 640;
   }
   .ptabs__lines {
-    display: grid;
     gap: 8px;
     margin: 18px 0;
-    color: var(--ink-2);
-  }
-  .ptabs__lines li {
-    position: relative;
-    padding-left: 18px;
-  }
-  .ptabs__lines li::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: 0.72em;
-    width: 7px;
-    height: 1.5px;
-    background: var(--ink-3);
   }
   .ptabs__art {
     display: grid;
@@ -212,7 +203,7 @@ import { projects } from '../data/site';
   }
   .bracket__lines path {
     fill: none;
-    stroke: #4a4a52;
+    stroke: var(--rule-strong);
     stroke-width: 1.5;
   }
   .bracket__win {
@@ -224,7 +215,7 @@ import { projects } from '../data/site';
     fill: var(--tile-3);
   }
   .bracket__slots rect.win {
-    fill: #333a6c;
+    fill: var(--win);
     stroke: var(--select);
     stroke-width: 1.5;
   }

@@ -111,9 +111,9 @@ const bp = await getImage({ src: isPhoto ? blueprintFull : blueprint, width: 960
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(rgba(150, 172, 255, 0.13) 1px, transparent 1px) 0 0 / 20px 20px,
-      linear-gradient(90deg, rgba(150, 172, 255, 0.13) 1px, transparent 1px) 0 0 / 20px 20px,
-      #10163a;
+      linear-gradient(rgb(var(--blueprint-ink-rgb) / 0.13) 1px, transparent 1px) 0 0 / 20px 20px,
+      linear-gradient(90deg, rgb(var(--blueprint-ink-rgb) / 0.13) 1px, transparent 1px) 0 0 / 20px 20px,
+      var(--blueprint);
   }
   .pr__ring {
     position: absolute;

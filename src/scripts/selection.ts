@@ -12,6 +12,8 @@ type Options = {
   pad?: number;
   /** Cycle through the targets every n ms while nobody is pointing (respects Reduce Motion). */
   cycle?: number;
+  /** A progress line for the cycle: it runs once per step, and goes when the cycle stops. */
+  progress?: HTMLElement;
   /** On touch screens, select what crosses the middle of the screen as they scroll. */
   scrollSelect?: boolean;
 };
@@ -152,15 +154,28 @@ export function createSelection(opts: Options) {
       .forEach((t) => io.observe(t));
   }
 
-  // The hero's board demonstrates itself: it moves from one decision to the next.
+  // A board that demonstrates itself: it moves from one decision to the next. It yields to the
+  // visitor: it holds while pointed at or off screen, and stops for good on a real click.
   if (opts.cycle) {
     const list = targets();
     let i = 0;
     const host = opts.container ?? (scope as HTMLElement);
+    const bar = opts.progress;
     let visible = true;
+    let stopped = false;
 
+    const runBar = (on: boolean) => {
+      if (!bar) return;
+      bar.classList.remove('is-running');
+      if (on) {
+        void bar.offsetWidth;
+        bar.classList.add('is-running');
+      }
+    };
     const step = () => {
-      if (pointing || !visible || document.hidden || list.length === 0) return;
+      const held = pointing || !visible || document.hidden;
+      runBar(!held && !stopped);
+      if (held || stopped || list.length === 0) return;
       select(list[i % list.length]);
       i++;
     };
@@ -168,14 +183,24 @@ export function createSelection(opts: Options) {
       window.clearInterval(cycleTimer);
       if (reduceMotion()) {
         if (!current && list[0]) select(list[0]);
+        bar?.classList.add('is-stopped');
         return;
       }
+      bar?.style.setProperty('--cycle', `${opts.cycle}ms`);
       cycleTimer = window.setInterval(step, opts.cycle);
     };
 
+    host.addEventListener('pointerenter', () => runBar(false));
     host.addEventListener('pointerleave', () => {
       pointing = false;
       i = current ? list.indexOf(current) + 1 : i;
+    });
+    host.addEventListener('pointerdown', (e) => {
+      if (!e.isTrusted || stopped) return;
+      stopped = true;
+      window.clearInterval(cycleTimer);
+      runBar(false);
+      bar?.classList.add('is-stopped');
     });
     new IntersectionObserver(([en]) => {
       visible = en.isIntersecting;

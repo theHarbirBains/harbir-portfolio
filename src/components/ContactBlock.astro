@@ -172,7 +172,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
   @media (prefers-reduced-motion: no-preference) {
     :global(.js) .bigword__inner {
       translate: 0 40%;
-      transition: translate 1.2s var(--ease-out);
+      transition: translate var(--d-enter) var(--ease-out);
     }
     :global(.js) .bigword:global(.is-in) .bigword__inner {
       translate: 0 0;

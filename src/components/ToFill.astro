@@ -9,7 +9,7 @@ const { label, inline = false } = Astro.props;
 ---
 
 <div class:list={['tofill', { 'tofill--inline': inline }]} role="note">
-  <span class="tofill__tag">To fill in</span>
+  <span class="layer-tag tofill__tag">To fill in</span>
   <p>{label}</p>
 </div>
 
@@ -33,11 +33,6 @@ const { label, inline = false } = Astro.props;
     position: absolute;
     left: 12px;
     top: -10px;
-    padding: 2px 7px 3px;
-    border-radius: 4px;
-    background: var(--select-fill);
-    color: #fff;
     font-size: 0.6875rem;
-    font-weight: 650;
   }
 </style>

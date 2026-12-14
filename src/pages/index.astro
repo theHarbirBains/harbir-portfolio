@@ -330,11 +330,11 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   /* One authored entrance: the name rises, then he does. */
   .hero__rise {
     transition:
-      opacity 1s var(--ease-out),
-      translate 1.2s var(--ease-out);
+      opacity var(--d-enter) var(--ease-out),
+      translate var(--d-enter) var(--ease-out);
   }
   .hero__rise--me {
-    transition-delay: 0.18s;
+    transition-delay: 0.12s;
   }
   :global(.js) .hero:not(.is-ready) .hero__rise {
     opacity: 0;
@@ -364,7 +364,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       bottom: 0;
       right: max(var(--gutter), calc(50vw - 430px));
       width: auto;
-      height: 97%;
+      height: 93%;
       aspect-ratio: 570 / 1056;
       margin: 0;
     }
@@ -432,7 +432,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     width: 44px;
     height: auto;
     border-radius: 12px;
-    background: radial-gradient(circle at 50% 55%, rgba(232, 160, 72, 0.22), transparent 70%), #1a1815;
+    background: radial-gradient(circle at 50% 55%, rgb(var(--amber-rgb) / 0.22), transparent 70%), var(--progresso-tile);
     padding: 6px;
   }
   .sticker__text {
@@ -580,7 +580,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     content: '';
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse 70% 38% at 50% 0%, rgba(232, 160, 72, 0.16), rgba(232, 160, 72, 0) 72%);
+    background: radial-gradient(ellipse 70% 38% at 50% 0%, rgb(var(--amber-rgb) / 0.16), rgb(var(--amber-rgb) / 0) 72%);
     opacity: 0;
     transition: opacity 0.9s ease;
     pointer-events: none;
