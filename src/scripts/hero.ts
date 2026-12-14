@@ -23,7 +23,8 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const name = stage.querySelector<HTMLElement>('[data-name]');
   const cue = stage.querySelector<HTMLElement>('[data-cue]');
   const bg = stage.querySelector<HTMLElement>('[data-bg]');
-  const orb = stage.querySelector<HTMLElement>('[data-orb]');
+  const orbs = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]'));
+  const motes = stage.querySelector<HTMLElement>('[data-motes]');
   const chars = q('[data-ch]');
   const caps = q('[data-cap]');
   if (!me || !words || !name) return;
@@ -40,7 +41,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   let aside = 0;
   const measure = () => {
     vh = stage.offsetHeight;
-    aside = window.innerWidth < 980 ? -me.offsetWidth * 0.08 : 0;
+    aside = window.innerWidth < 980 ? -me.offsetWidth * 0.11 : 0;
     runway = Math.max(1, hero.offsetHeight - vh);
     const nav = document.querySelector<HTMLElement>('[data-pnav]')?.getBoundingClientRect();
     const clear = nav && nav.top < vh / 2 ? nav.bottom + 18 : 64;
@@ -107,14 +108,19 @@ function run(hero: HTMLElement, stage: HTMLElement) {
         bg.style.transform = `translate3d(${(-px * 12).toFixed(1)}px, ${(-py * 8).toFixed(1)}px, 0) scale(${(1 + away * 0.08).toFixed(4)})`;
       }
     }
-    if (orb) {
-      const gone = ease(clamp(p / 0.28));
-      orb.style.opacity = (1 - gone).toFixed(3);
-      orb.style.visibility = gone >= 1 ? 'hidden' : '';
+    // The orbs and fireflies go with it, each orb rising away by its depth (nearer, further), and
+    // their wandering rests once they're gone.
+    const gone = ease(clamp(p / 0.28));
+    for (const o of orbs) {
+      const d = Number(o.dataset.depth ?? 1);
+      o.style.opacity = (1 - gone).toFixed(3);
+      o.style.visibility = gone >= 1 ? 'hidden' : '';
       if (!reduce) {
-        orb.style.transform = `translate3d(${(-px * 26).toFixed(1)}px, ${(-gone * vh * 0.12 - py * 16).toFixed(1)}px, 0)`;
+        o.style.transform = `translate3d(${(-px * 26 * d).toFixed(1)}px, ${(-gone * vh * 0.12 * d - py * 16 * d).toFixed(1)}px, 0)`;
       }
     }
+    if (motes) motes.style.opacity = (1 - gone).toFixed(3);
+    stage.classList.toggle('orbs-off', gone >= 1 || hero.getBoundingClientRect().bottom < 0);
   };
 
   const step = () => {
