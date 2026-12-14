@@ -231,31 +231,31 @@ const drawn = pieces.map((p) => ({
     width: clamp(200px, 24vw, 430px);
   }
 
-  /* Before the hero's entrance, everything waits beyond the edges: the trees leaning out, the
-     undergrowth below. */
+  /* Before the hero's entrance, everything waits below the bottom of the screen, then pops up
+     into place: the trees first, leaning a touch, then the undergrowth, then the nearest leaves. */
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece {
     opacity: 0;
     transition: none;
   }
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece--tree-l {
-    translate: -24% 0;
-    rotate: -7deg;
-    scale: 0.94;
+    translate: 0 62%;
+    rotate: -3deg;
+    scale: 0.92;
   }
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece--tree-r {
-    translate: 24% 0;
-    rotate: 7deg;
-    scale: 0.94;
+    translate: 0 62%;
+    rotate: 3deg;
+    scale: 0.92;
   }
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece--bush-l,
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece--bush-r {
-    translate: 0 45%;
-    scale: 0.9;
+    translate: 0 85%;
+    scale: 0.86;
   }
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece--near-l,
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece--near-r {
-    translate: 0 60%;
-    scale: 0.85;
+    translate: 0 95%;
+    scale: 0.82;
   }
 
   /* A phone: the trunks beyond the edges, only their limbs and leaves reaching in over the top
