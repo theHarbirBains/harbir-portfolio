@@ -14,6 +14,9 @@ const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]')
 const rails = Array.from(document.querySelectorAll<HTMLElement>('[data-rail]'));
 const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'));
 const flips = Array.from(document.querySelectorAll<HTMLElement>('[data-flip]'));
+const leafSpots = Array.from(document.querySelectorAll<HTMLElement>('[data-leaves]'));
+const scene = hero?.querySelector<HTMLElement>('[data-scene]');
+const sceneLayers = Array.from(scene?.querySelectorAll<HTMLElement>('[data-parallax]') ?? []);
 
 // Each chapter index with its links, so one section is lit per index.
 const indexes = Array.from(document.querySelectorAll<HTMLOListElement>('ol'))
@@ -28,6 +31,41 @@ function heroDepth() {
   heroName.style.transform = `translate3d(0, ${(-p * 160).toFixed(1)}px, 0) scale(${(1 - p * 0.08).toFixed(4)})`;
   heroName.style.opacity = (1 - p * 0.75).toFixed(3);
   heroMe.style.transform = `translate3d(0, ${(p * 60).toFixed(1)}px, 0) scale(${(1 + p * 0.05).toFixed(4)})`;
+}
+
+/** The night behind him: each layer sinks at its own pace as you scroll, the far ones slowest,
+ * so the scene has depth, and the moon sets behind the ridge. */
+function nightDepth() {
+  if (!hero || !sceneLayers.length) return;
+  const r = hero.getBoundingClientRect();
+  const shift = Math.min(Math.max(0, -r.top), r.height);
+  for (const l of sceneLayers) {
+    l.style.transform = `translate3d(0, ${(shift * Number(l.dataset.parallax)).toFixed(1)}px, 0)`;
+  }
+}
+
+/** Once the hero has scrolled away, its stars stop twinkling. */
+function heroAway() {
+  if (hero && scene) scene.classList.toggle('is-away', hero.getBoundingClientRect().bottom < 0);
+}
+
+/** The leaves part as you scroll: each cluster tucks away into its own corner or edge,
+ * growing a little and turning as it goes; the front leaves travel further, for depth. */
+function leaves() {
+  if (!hero || !leafSpots.length) return;
+  const r = hero.getBoundingClientRect();
+  const p = clamp(-r.top / Math.max(1, r.height * 0.7));
+  const e = p * p * (3 - 2 * p);
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  for (const s of leafSpots) {
+    const dx = Number(s.dataset.dx);
+    const dy = Number(s.dataset.dy);
+    const depth = Number(s.dataset.depth ?? 1);
+    s.style.transform =
+      `translate3d(${(dx * e * w * 0.3 * depth).toFixed(1)}px, ${(dy * e * h * 0.3 * depth).toFixed(1)}px, 0) ` +
+      `rotate(${(dx * (dy || 0.5) * e * 9).toFixed(2)}deg) scale(${(1 + e * 0.16 * depth).toFixed(3)})`;
+  }
 }
 
 /** Chapter titles grow into place as their chapter arrives, never past their column. */
@@ -83,9 +121,12 @@ onScrollFrame(() => {
   const vh = window.innerHeight;
   if (!reduce) {
     heroDepth();
+    nightDepth();
+    leaves();
     chapterTitles(vh);
     slideWords(vh);
   }
+  heroAway();
   timelines(vh);
   themeFlips(vh);
   chapterIndexes(vh);

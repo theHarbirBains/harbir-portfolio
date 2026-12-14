@@ -42,7 +42,7 @@ const links = [
     gap: 2px;
     padding: 5px;
     border-radius: 999px;
-    background: rgba(44, 44, 48, 0.72);
+    background: var(--glass);
     -webkit-backdrop-filter: blur(18px) saturate(160%);
     backdrop-filter: blur(18px) saturate(160%);
     box-shadow:
@@ -117,7 +117,9 @@ const links = [
   .pnav.has-on .pnav__mark {
     opacity: 1;
   }
-  @media (max-width: 760px) {
+  /* Phones and tablets: the nav floats at the bottom, in reach of a thumb and clear of the
+     top bar's buttons (at the top, centred, it would cover them below about 1,100px). */
+  @media (max-width: 1099px) {
     .pnav {
       top: auto;
       bottom: max(14px, env(safe-area-inset-bottom));
@@ -127,20 +129,9 @@ const links = [
     }
     .pnav__a {
       min-height: 44px;
-      padding: 0 11px;
-      font-size: 0.8125rem;
     }
     .pnav__hl {
       height: 44px;
-    }
-    .pnav__a[data-for='top'] {
-      display: none;
-    }
-    .pnav__long {
-      display: none;
-    }
-    .pnav__short {
-      display: inline;
     }
     .pnav__mark {
       top: auto;
@@ -151,6 +142,21 @@ const links = [
     .pnav.is-tucked:not(:focus-within) {
       translate: -50% calc(100% + 40px);
       opacity: 0;
+    }
+  }
+  @media (max-width: 760px) {
+    .pnav__a {
+      padding: 0 11px;
+      font-size: 0.8125rem;
+    }
+    .pnav__a[data-for='top'] {
+      display: none;
+    }
+    .pnav__long {
+      display: none;
+    }
+    .pnav__short {
+      display: inline;
     }
   }
 </style>

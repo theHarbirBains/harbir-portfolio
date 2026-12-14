@@ -43,6 +43,10 @@
   /* Selection blue: lines and text / filled tags under white text */
   --select: #6a88ff;
   --select-fill: #3b58ee;
+  --select-fill-hover: #4d68f2;
+  /* The floating material: the pill nav and the glass buttons. */
+  --glass: rgb(44 44 48 / 0.72);
+  --glass-hover: rgb(60 60 66 / 0.78);
   /* Highlighter */
   --yellow: #f2d64b;
   --on-yellow: #141411;
@@ -67,6 +71,8 @@
   /* The blueprint reveal */
   --blueprint: #10163a;
   --blueprint-ink-rgb: 150 172 255;
+  /* Moonlight: the hero's night scene and the light it puts on him. */
+  --moon-rgb: 214 222 255;
   /* Text on the selection blue */
   --on-select: #fff;
 
@@ -103,7 +109,7 @@ html {
   /* The fixed pill nav never hides what a link or keyboard focus scrolls to */
   scroll-padding-top: 88px;
 }
-@media (max-width: 760px) {
+@media (max-width: 1099px) {
   html {
     scroll-padding-top: 24px;
     scroll-padding-bottom: 88px;
@@ -217,8 +223,8 @@ a {
   z-index: 100;
   padding: 10px 16px;
   border-radius: 999px;
-  background: var(--yellow);
-  color: var(--on-yellow);
+  background: var(--select-fill);
+  color: var(--on-select);
   font-weight: 650;
   text-decoration: none;
   transition: top 0.2s var(--ease-out);
@@ -310,15 +316,33 @@ a {
 .pill:active {
   transform: scale(0.97);
 }
-.pill--yellow {
-  --pill-bg: var(--yellow);
-  --pill-fg: var(--on-yellow);
+/* The one action: the selection blue. */
+.pill--primary {
+  --pill-bg: var(--select-fill);
+  --pill-fg: var(--on-select);
 }
-.pill--yellow:hover {
-  --pill-bg: #f7e06a;
+.pill--primary:hover {
+  --pill-bg: var(--select-fill-hover);
 }
-.pill--light:hover {
-  --pill-bg: #ffffff;
+/* Everything beside it: the nav's own glass, so the night shows through. */
+.pill--glass {
+  --pill-bg: var(--glass);
+  --pill-fg: var(--ink);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    inset 0 0 0 1px rgb(243 242 238 / 0.1);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+.pill--glass:hover {
+  --pill-bg: var(--glass-hover);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .pill--glass {
+    --pill-bg: var(--tile-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 .pill--ghost {
   --pill-bg: transparent;

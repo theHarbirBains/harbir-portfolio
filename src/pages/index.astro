@@ -8,6 +8,8 @@ import StorySection from '../components/StorySection.astro';
 import Folders from '../components/Folders.astro';
 import PortraitReveal from '../components/PortraitReveal.astro';
 import DecisionBoard from '../components/DecisionBoard.astro';
+import Foliage from '../components/Foliage.astro';
+import NightScene from '../components/NightScene.astro';
 import ProjectTabs from '../components/ProjectTabs.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
@@ -18,22 +20,21 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
 <Base
   title="Harbir Bains — Developer who designs for the person using it"
+  themeColor="#05070e"
   description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience and his side hustles."
 >
   <header class="top wrap">
-    {/* The photo's place: set person.photo in src/data/site.ts and it replaces the initials. */}
-    <a class="mark" href="/" aria-label="Harbir Bains, home">
-      {person.photo ? <img src={person.photo} alt="" width="44" height="44" /> : 'HB'}
-    </a>
     <div class="top__actions">
-      <a class="pill pill--light pill--sm" href={person.resume} download>Resume<Icon name="download" /></a>
-      <a class="pill pill--yellow pill--sm" href={`mailto:${person.email}`}>Email me</a>
+      <a class="pill pill--glass pill--sm" href={person.resume} download>Resume<Icon name="download" /></a>
+      <a class="pill pill--primary pill--sm" href={`mailto:${person.email}`}>Email me</a>
     </div>
   </header>
 
   <main id="main">
     <!-- ============ Hero: his name, and him beside it (never covering it) ============ -->
     <section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
+      <NightScene />
+      <Foliage />
       <div class="hero__name" data-depth="name">
         <div class="hero__rise">
           <Frame dims class="name-frame">
@@ -48,14 +49,17 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
         </div>
       </div>
 
+      <!-- The ground: the land fades into the page, over the leaves and under the words. -->
+      <div class="hero__fog" aria-hidden="true"></div>
+
       <div class="hero__copy">
         <p class="lede hero__lede">
           <span class="blue">Developer by craft.</span>{' '}<span class="hero__line2">Designer by mindset.</span>
         </p>
         <p class="hero__sub">Computer science graduate, building for the people behind the screen.</p>
         <div class="hero__actions">
-          <a class="pill pill--yellow" href={`mailto:${person.email}`}><Icon name="mail" />Email me</a>
-          <a class="pill pill--light" href={person.resume} download>Resume<Icon name="download" /></a>
+          <a class="pill pill--primary" href={`mailto:${person.email}`}><Icon name="mail" />Email me</a>
+          <a class="pill pill--glass" href={person.resume} download>Resume<Icon name="download" /></a>
         </div>
         <p class="label hero__hint">
           <span class="hint-mouse">Hover over my photo to see the blueprint.</span>
@@ -214,35 +218,17 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
 <style>
   /* ---------- Top ---------- */
+  /* The top bar floats over the hero, so the night reaches the top of the screen. */
   .top {
-    position: relative;
+    --top-h: 76px;
+    position: absolute;
+    inset: 0 0 auto;
     z-index: 5;
+    height: var(--top-h);
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     padding-block: 20px;
-  }
-  .mark {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    overflow: hidden;
-    background: var(--tile-2);
-    font-size: 0.9375rem;
-    font-weight: 820;
-    letter-spacing: -0.03em;
-    text-decoration: none;
-    transition: background-color 0.2s ease;
-  }
-  .mark img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .mark:hover {
-    background: var(--tile-3);
   }
   .top__actions {
     display: flex;
@@ -255,8 +241,16 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 24px var(--gutter) 40px;
+    padding: calc(76px + 24px) var(--gutter) 56px;
     overflow: clip;
+  }
+  .hero__fog {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    height: 18%;
+    background: linear-gradient(180deg, rgb(27 27 29 / 0), var(--canvas));
+    pointer-events: none;
   }
   .hero__name {
     position: relative;
@@ -347,13 +341,13 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   @media (min-width: 980px) {
     .hero {
       display: block;
-      height: max(640px, calc(100svh - 84px));
+      height: max(716px, 100svh);
       padding: 0;
     }
     .hero__name {
       position: absolute;
       left: calc(var(--gutter) + 14px);
-      top: 13%;
+      top: calc(76px + 11.5%);
     }
     .hero__h1 {
       --ns: min(12.6vw, 22vh);
@@ -364,7 +358,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       bottom: 0;
       right: max(var(--gutter), calc(50vw - 430px));
       width: auto;
-      height: 93%;
+      height: calc((100% - 76px) * 0.93);
       aspect-ratio: 570 / 1056;
       margin: 0;
     }

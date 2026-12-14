@@ -17,8 +17,6 @@ export const person = {
   linktree: 'https://linktr.ee/HarBunz',
   // The resume download. Put the phone-free PDF at public/Harbir-Bains-Resume.pdf.
   resume: '/Harbir-Bains-Resume.pdf',
-  // The photo's place: put a square photo in public/ (e.g. /harbir.jpg) and name it here.
-  photo: undefined as string | undefined,
 };
 
 export type Decision = {
