@@ -12,11 +12,9 @@ import Foliage from '../components/Foliage.astro';
 import NightScene from '../components/NightScene.astro';
 import ProjectTabs from '../components/ProjectTabs.astro';
 import ContactBlock from '../components/ContactBlock.astro';
-import pMark from '../assets/progresso-p.png';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
-import vestPhoto from '../assets/harbir-vest.png';
 import { person, hero, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
@@ -28,7 +26,7 @@ const prints = [
   {
     img: gymPhoto,
     alt: 'Harbir curling dumbbells at the gym',
-    title: 'Personal training',
+    title: 'Personal trainer',
     href: '#training',
     tilt: -3,
   },
@@ -43,7 +41,7 @@ const prints = [
   {
     img: guitarPhoto,
     alt: 'Harbir playing an acoustic guitar on a picnic bench',
-    title: 'Guitar',
+    title: 'Guitarist',
     href: '#guitar',
     tilt: 3,
   },
@@ -72,20 +70,6 @@ const prints = [
         <div class="hero__me" data-me>
           <div class="hero__rise">
             <Portrait variant={hero.photo} />
-          </div>
-        </div>
-
-        <!-- Him again, in a waistcoat, looking down towards the scroll cue: only before you scroll. -->
-        <div class="hero__vest" data-vest>
-          <div class="hero__rise hero__rise--vest">
-            <Image
-              src={vestPhoto}
-              alt="Harbir in a black waistcoat, looking down"
-              widths={[360, 540, 718]}
-              sizes="(min-width: 980px) 34vw, 72vw"
-              class="hero__vest-img"
-              loading="eager"
-            />
           </div>
         </div>
 
@@ -154,15 +138,6 @@ const prints = [
             ))
           }
         </div>
-
-        <a class="sticker hero__sticker" href="#work" data-cap>
-          <Image src={pMark} alt="" width={96} class="sticker__p" loading="eager" />
-          <span class="sticker__text">
-            <b>Progresso</b>
-            <span>In TestFlight</span>
-          </span>
-          <span class="visually-hidden">: see the fitness app I designed and built</span>
-        </a>
 
         <div class="hero__cue" data-cue aria-hidden="true"><span>Scroll</span><i></i></div>
       </div>
@@ -355,7 +330,7 @@ const prints = [
     left: 0;
     right: 0;
     top: 64px;
-    height: 104%;
+    height: 122%;
     aspect-ratio: 570 / 1056;
     margin-inline: auto;
     transform-origin: 50% 0;
@@ -441,13 +416,6 @@ const prints = [
     justify-content: center;
     gap: 8px 26px;
   }
-  .sticker.hero__sticker {
-    position: absolute;
-    z-index: 4;
-    right: var(--gutter);
-    bottom: clamp(28px, 6vh, 64px);
-    display: none;
-  }
 
 
   /* The prints, once he's gone: a centred row in his place, between the top bar and his name,
@@ -517,29 +485,6 @@ const prints = [
     color: rgb(38 36 31 / 0.66);
   }
 
-  /* Him again, in a waistcoat, low on the left among the undergrowth, before you scroll. */
-  .hero__vest {
-    position: absolute;
-    z-index: 2;
-    left: -14%;
-    bottom: -1%;
-    height: 40%;
-    aspect-ratio: 718 / 727;
-    will-change: transform, opacity;
-  }
-  .hero__vest-img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
-    filter: brightness(0.92) drop-shadow(1.5px -1px 0 rgb(var(--moon-rgb) / 0.18));
-  }
-  .hero__rise--vest {
-    transition-delay: 0.24s;
-  }
-
   /* Before anything else, one quiet line says there's more below. */
   .hero__cue {
     position: absolute;
@@ -595,11 +540,7 @@ const prints = [
   @media (min-width: 980px) {
     .hero__me {
       top: 9%;
-      height: min(118%, 1100px);
-    }
-    .hero__vest {
-      left: max(-2%, calc(50% - 640px));
-      height: 52%;
+      height: min(138%, 1300px);
     }
     .hero__stage {
       --words-top: 57svh;
@@ -632,11 +573,6 @@ const prints = [
       justify-content: flex-end;
     }
   }
-  @media (min-width: 1180px) {
-    .sticker.hero__sticker {
-      display: flex;
-    }
-  }
   /* A short phone: the words start higher. */
   @media (max-width: 979px) and (max-height: 700px) {
     .hero__stage {
@@ -649,45 +585,6 @@ const prints = [
     }
   }
 
-  .sticker {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 18px 10px 10px;
-    border-radius: 18px;
-    background: var(--progresso);
-    box-shadow:
-      0 0 0 1px rgba(243, 242, 238, 0.1),
-      0 22px 44px -16px rgba(0, 0, 0, 0.75);
-    text-decoration: none;
-    rotate: -6deg;
-    transition:
-      rotate 0.5s var(--ease-spring),
-      translate 0.5s var(--ease-spring);
-  }
-  .sticker:hover {
-    rotate: -1deg;
-    translate: 0 -4px;
-  }
-  .sticker__p {
-    width: 44px;
-    height: auto;
-    border-radius: 12px;
-    background: radial-gradient(circle at 50% 55%, rgb(var(--amber-rgb) / 0.22), transparent 70%), var(--progresso-tile);
-    padding: 6px;
-  }
-  .sticker__text {
-    display: grid;
-    line-height: 1.15;
-  }
-  .sticker__text b {
-    font-size: 1rem;
-    font-weight: 760;
-  }
-  .sticker__text span {
-    font-size: 0.8125rem;
-    color: var(--ink-2);
-  }
   /* ---------- About ---------- */
   .about__hi {
     font-size: clamp(2.25rem, 4.6vw, 3.75rem);

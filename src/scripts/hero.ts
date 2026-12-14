@@ -1,10 +1,9 @@
 // The opening page, scroll by scroll. The stage is held in place for a runway of scroll:
-//   0.00-0.28  him in the waistcoat (low on the left) sinks back into the undergrowth and goes
 //   0.00-0.36  he steps back and up, from filling the screen to standing above his name
 //   0.12-0.44  his name blurs in below him, a letter at a time
 //   0.40-0.48  its selection frame draws around it
 //   0.40-0.52  he fades away completely (the trees and undergrowth have parted)
-//   0.42-0.82  his words, what to do, then the prints in his place, then the Progresso sticker
+//   0.42-0.75  his words, what to do, then the prints in his place
 // then the stage lets go, and his words fade as they scroll away. Meanwhile the night's layers
 // sink at their own pace, and with a mouse every layer shifts against the cursor by its depth.
 // Under Reduce Motion nothing travels: he stands at his final size and things only fade.
@@ -19,7 +18,6 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const reduce = prefersReducedMotion();
   const q = <T extends HTMLElement>(s: string) => Array.from(stage.querySelectorAll<T>(s));
   const me = stage.querySelector<HTMLElement>('[data-me]');
-  const vest = stage.querySelector<HTMLElement>('[data-vest]');
   const words = stage.querySelector<HTMLElement>('[data-words]');
   const name = stage.querySelector<HTMLElement>('[data-name]');
   const cue = stage.querySelector<HTMLElement>('[data-cue]');
@@ -39,11 +37,8 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   let runway = 1;
   let small = 0.5;
   let drop = 0;
-  // Before you scroll he stands a little right of centre, making room for him in the waistcoat.
-  let aside = 0;
   const measure = () => {
     vh = stage.offsetHeight;
-    aside = window.innerWidth * (window.innerWidth >= 980 ? 0.06 : 0.12);
     runway = Math.max(1, hero.offsetHeight - vh);
     const nav = document.querySelector<HTMLElement>('[data-pnav]')?.getBoundingClientRect();
     const clear = nav && nav.top < vh / 2 ? nav.bottom + 18 : 64;
@@ -72,20 +67,10 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     const s = 1 + (small - 1) * back;
     const dim = clamp((p - 0.4) / 0.12);
     const lift = reduce ? 0 : -dim * vh * 0.04;
-    const x = reduce ? 0 : aside * (1 - back);
-    me.style.transform = `translate3d(${(x - px * 8).toFixed(1)}px, ${(drop * back + lift - py * 5).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+    me.style.transform = `translate3d(${(-px * 8).toFixed(1)}px, ${(drop * back + lift - py * 5).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
     me.style.opacity = (1 - dim).toFixed(3);
     me.style.visibility = dim >= 1 ? 'hidden' : '';
 
-    // Him in the waistcoat: sinks back into the undergrowth as soon as you scroll.
-    if (vest) {
-      const go = ease(clamp(p / 0.28));
-      vest.style.opacity = (1 - go).toFixed(3);
-      vest.style.visibility = go >= 1 ? 'hidden' : '';
-      if (!reduce) {
-        vest.style.transform = `translate3d(${(-px * 14).toFixed(1)}px, ${(go * vh * 0.16 - py * 8).toFixed(1)}px, 0) scale(${(1 - go * 0.04).toFixed(4)})`;
-      }
-    }
 
     // His name, a letter at a time: out of a blur, up into place.
     chars.forEach((c, i) => {
@@ -97,7 +82,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     });
     name.style.setProperty('--frame-o', clamp((p - 0.4) / 0.08).toFixed(3));
 
-    // His words, then what to do, then the sticker; once the stage lets go, they fade as they leave.
+    // His words, then what to do, then the prints; once the stage lets go, they fade as they leave.
     const exit = 1 - clamp(past / (vh * 0.55));
     caps.forEach((c, i) => {
       const e = ease(clamp((p - (0.42 + i * 0.055)) / 0.12));
