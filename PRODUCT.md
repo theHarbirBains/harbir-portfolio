@@ -1,0 +1,88 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Stack
+
+Astro (Harbir's choice, 2026-12-13), static output. Free hosting on Vercel or Netlify; the host and domain are not decided yet.
+
+## Users
+
+Recruiters, hiring managers and anyone else deciding whether to talk to Harbir about a job. They arrive from his resume, LinkedIn or a shared link, often on a phone, and they skim: the first 30 seconds decide whether they read on or reach out.
+
+## Product Purpose
+
+Harbir Bains's personal site, there to get him hired. He is open to any role, and most interested in work that designs features and user convenience: deciding how a product should behave so that it's easy for the person using it. Success is a visitor who stays, understands how he thinks, and contacts him or downloads his resume.
+
+## Positioning
+
+The one thing a visitor should remember: **he designs for the person using it.** The proof is Progresso. It's a full fitness app he designed and built himself, and every behaviour in it is a decision he made about convenience, written down and shipped. Many developers can list a tech stack. Few can show hundreds of small product decisions with the reasoning behind each one.
+
+## Operating Context
+
+- Visitors compare him against other candidates, usually with his resume open in another tab.
+- The site works as a one-page story with depth for whoever wants it: the Progresso case study first, then his other projects, experience, education and contact.
+- Recruiters may be non-technical. Engineers reading it want the technical substance (architecture, data integrity, security) close at hand.
+
+## Capabilities and Constraints
+
+- **Progresso is TestFlight-only.** There's no App Store link, and the site never says it's on the App Store.
+- **Progresso's code repository is private and must stay so** (licensed exercise media under RepDB's licence). The site never links to it. A code walkthrough is offered on request instead.
+- **No licensed third-party media from Progresso appears on the site:** RepDB, ExerciseDB or Vital Animations animations, Life Fitness machine photos and placards, gym-attachment shop photos. Harbir's own app icon and wordmark may be used.
+- **No phone number anywhere on the site.** Contact is email, LinkedIn, GitHub, and a resume download without the phone number.
+- **No user counts, ratings or adoption figures for Progresso.** None exist, and none may be invented.
+- **No assets yet** (2026-12-13): no screenshots, screen recordings, photo of Harbir, or live links for StockFlow or SDM World Cup. The design leaves clearly marked places for them, and Harbir swaps the real ones in later.
+
+## Brand Commitments
+
+- His name as he writes it: **Harbir Bains**.
+- Links: linkedin.com/in/harbirbains, github.com/theHarbirBains, linktr.ee/HarBunz, email theharbirbains@gmail.com.
+
+## Evidence on Hand
+
+**Resume** (Harbir Bains - Resume.pdf, supplied 2026-12-13):
+- **Wilfrid Laurier University,** Waterloo, ON: BSc Honours Computer Science, August 2026. Coursework: Data Structures & Algorithms, Databases, Operating Systems, Machine Learning, Artificial Intelligence.
+- **Systems Integration Engineer, INETCOM Inc.,** Brampton, ON, August 2024 – May 2026. Configured and integrated interconnected systems (networking, TCP/IP, system configuration), did structured debugging and root-cause analysis, validated hardware, network and communication interfaces through functional and integration testing, and documented defects and resolutions.
+- **Supervisor / Merchandiser / Fragrance Sales Associate, Shoppers Drug Mart,** part time, Brampton, ON, June 2021 – present. Leads daily operations and the customer-facing work.
+- **Progresso,** Team Lead & Developer, August 2025 – present. An AI-assisted fitness, nutrition and social app.
+- **StockFlow,** Full Stack Developer, August – October 2026. An inventory management platform: frontend, backend, database, authentication and core workflows, PostgreSQL for inventory, users, roles and operational data, and backend APIs.
+- **SDM World Cup,** Full Stack Developer, June – July 2026. A tournament management web app used by 60+ users across three Shoppers Drug Mart stores. It automates participation, brackets and scoring, and its features came from user requirements and feedback.
+- **Skills:** Python, Java, JavaScript, TypeScript, SQL, React, Next.js, Node.js, PostgreSQL, MySQL, REST APIs, AWS, Azure and GCP, networking (TCP/IP, LAN/WAN, VoIP), testing, Git, LLM integration, Claude Code.
+
+**Progresso facts** (from its own documentation, CLAUDE.md and README, in the private repo):
+- **Stack:** React Native + Expo + TypeScript (iPhone and Android); NestJS on Fastify; PostgreSQL on Supabase with row-level security on every user's data; Supabase Auth; RevenueCat; EAS builds; API on Render.
+- **Scope:**
+  - workout splits and guided live workouts, history, personal records and 1RMs
+  - a muscle heat map built from logged sets
+  - cardio, nutrition logging (barcode scan, food search, micronutrients against Health Canada's reference values)
+  - Apple Health and Health Connect steps, home-screen widgets and a Live Activity
+  - social: follows, feed, likes, comments, group live workouts, a friends leaderboard
+  - achievements and lifetime ranks, a trainer workspace, local reminders, and server push for social activity
+- **Convenience decisions** he made and shipped (all true, all citable):
+  - Sets save as they're typed; there's no checkmark to tap.
+  - A set is removed by swiping it away, with an Undo. Nothing asks first.
+  - A new set starts empty, with last session's matching set shown faintly beside it. One tap copies it in.
+  - A split day runs as a guided workout: one exercise open at a time, and the next one waits in Up Next.
+  - A set's number opens a radial menu (warm-up, drop set, remove).
+  - When the top set goes past the rep range, the next session says "Hit 13! Go up in weight today." It never says "bad" or "go lighter".
+  - Exercise search runs on the phone and understands gym shorthand (db, rdl, ohp), plurals, synonyms and typos.
+  - A barcode typed into food search is looked up as a scan would be.
+  - A day with nothing logged is "missing", never "0 eaten".
+  - Pages come in whole, never in pieces. The launch screen waits for the Feed's first page.
+  - First-time tutorials are offered one tab at a time, never as one long tour.
+  - Reduce Motion is respected everywhere.
+- **Integrity:** personal records are kept correct by database triggers, whichever client wrote the set. Each user's data is isolated in the database, never only hidden in the UI. Rate limits stop anyone from finding out who's on Progresso by trying phone numbers.
+- **Brand assets:** the app icon (a cream P on #12110F with an amber glow) and the Progresso wordmark, in the Progresso repo's apps/mobile/assets.
+
+**Absent:** screenshots, recordings, photos, testimonials, Progresso usage figures, and public links or repos for StockFlow and SDM World Cup (unconfirmed). None of these may be fabricated. Where the design needs them, the place is marked as a placeholder.
+
+## Product Principles
+
+1. Show the thinking, not only the stack: every project leads with the decision it made for its users.
+2. Proof over claims: only facts from the resume and Progresso's own record, with real screens as soon as Harbir supplies them.
+3. Respect the visitor's 30 seconds: who he is, what he's built and how to reach him, before any depth.
+4. The site behaves the way he says he designs. It's fast and clear, it never makes anyone wait or hunt, and it respects their settings.

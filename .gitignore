@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+.env
+.env.*
+# Impeccable's runtime folders (they also ignore themselves)
+.impeccable/questions/
+.impeccable/mocks/
+.impeccable/review/
+.impeccable/decision/

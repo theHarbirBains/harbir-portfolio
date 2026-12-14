@@ -1,0 +1,356 @@
+---
+// The hero's board: three of Progresso's decisions drawn as small diagrams of the behaviour
+// (illustrations, not screenshots). A selection frame moves between them; each plays its
+// behaviour as it's selected.
+import Icon from './Icon.astro';
+---
+
+<div class="board" data-board role="group" aria-label="Three decisions from Progresso">
+  <div class="sel board__sel" aria-hidden="true">
+    <span class="sel__tag"></span>
+    <i class="frame__h frame__h--tl"></i>
+    <i class="frame__h frame__h--tr"></i>
+    <i class="frame__h frame__h--bl"></i>
+    <i class="frame__h frame__h--br"></i>
+  </div>
+
+  <figure class="mini mini--autosave" data-layer="Decision 01 · Saves as you type">
+    <div class="mini__ui" aria-hidden="true">
+      <div class="row">
+        <span class="row__set">2</span>
+        <span class="field"><b class="tnum">185</b><small>lb</small></span>
+        <span class="field field--active"
+          ><b class="tnum type-in">8</b><i class="caret"></i><small>reps</small></span
+        >
+        <span class="saved"><Icon name="check" />Saved</span>
+      </div>
+    </div>
+    <figcaption class="mini__cap">Sets save as they’re typed. No checkmark to tap.</figcaption>
+  </figure>
+
+  <figure class="mini mini--swipe" data-layer="Decision 02 · Swipe, then Undo">
+    <div class="mini__ui" aria-hidden="true">
+      <div class="swipe">
+        <div class="row row--away">
+          <span class="row__set">3</span>
+          <span class="field"><b class="tnum">185</b><small>lb</small></span>
+          <span class="field"><b class="tnum">6</b><small>reps</small></span>
+        </div>
+        <div class="undo"><span>Set 3 removed</span><span class="undo__btn">Undo</span></div>
+      </div>
+    </div>
+    <figcaption class="mini__cap">A swipe removes a set. Undo is right there.</figcaption>
+  </figure>
+
+  <figure class="mini mini--ghost" data-layer="Decision 03 · Last time, one tap">
+    <div class="mini__ui" aria-hidden="true">
+      <div class="row">
+        <span class="row__set">3</span>
+        <span class="field field--ghost"><b class="tnum">185</b><small>lb</small></span>
+        <span class="field field--ghost"><b class="tnum">8</b><small>reps</small></span>
+        <span class="tap" aria-hidden="true"></span>
+      </div>
+      <span class="hint">Last time, faint. Tap to copy.</span>
+    </div>
+    <figcaption class="mini__cap">Last session waits beside each new set.</figcaption>
+  </figure>
+</div>
+
+<style>
+  .board {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(26px, 3vh, 40px);
+    padding: clamp(36px, 4vw, 52px) clamp(22px, 2.6vw, 40px);
+    border-radius: 30px;
+    background-color: #131316;
+    background-image: radial-gradient(circle at center, #2b2b32 1px, transparent 1.2px);
+    background-size: 22px 22px;
+    background-position: 11px 11px;
+    box-shadow: inset 0 0 0 1px #212126;
+  }
+
+  .mini {
+    position: relative;
+    width: 88%;
+    padding: 16px 16px 14px;
+    border-radius: 20px;
+    background: var(--tile);
+    box-shadow:
+      0 0 0 1px #24242a,
+      0 18px 40px -24px rgba(0, 0, 0, 0.9);
+    transition: transform 0.5s var(--ease-out);
+  }
+  .mini--swipe {
+    align-self: flex-end;
+  }
+  .mini--ghost {
+    margin-left: 5%;
+  }
+  .mini.is-selected {
+    transform: translateY(-3px);
+  }
+
+  .mini__cap {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    color: var(--ink-2);
+  }
+
+  /* --- drawn UI --- */
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .row__set {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #26262b;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink-2);
+  }
+  .field {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    height: 42px;
+    padding: 0 12px;
+    border-radius: var(--r-field);
+    background: #232328;
+    line-height: 42px;
+  }
+  .field b {
+    font-size: 1.0625rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+  }
+  .field small {
+    font-size: 0.6875rem;
+    color: var(--ink-3);
+    font-weight: 560;
+  }
+  .field--active {
+    box-shadow: inset 0 0 0 1.5px var(--select);
+  }
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 1.05em;
+    align-self: center;
+    margin-left: -3px;
+    background: var(--select);
+  }
+  .saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-left: auto;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .saved :global(svg) {
+    width: 15px;
+    height: 15px;
+    color: var(--select);
+  }
+
+  .swipe {
+    display: grid;
+  }
+  .swipe > * {
+    grid-area: 1 / 1;
+  }
+  .row--away {
+    opacity: 0;
+    translate: -70% 0;
+  }
+  .undo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 42px;
+    padding: 0 14px;
+    border-radius: var(--r-field);
+    background: #232328;
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+  }
+  .undo__btn {
+    color: var(--yellow);
+    font-weight: 700;
+  }
+
+  .field--ghost b {
+    color: #82828c;
+  }
+  .field--ghost {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px #2e2e35;
+  }
+  .tap {
+    position: absolute;
+    left: 100px;
+    top: 50%;
+    width: 34px;
+    height: 34px;
+    margin: -17px 0 0 -17px;
+    border-radius: 50%;
+    background: rgba(91, 123, 255, 0.35);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .hint {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+
+  /* --- each decision plays its behaviour as it's selected --- */
+  @media (prefers-reduced-motion: no-preference) {
+    .mini--autosave.is-selected .type-in {
+      animation: type-in 1.6s steps(1, end) both;
+    }
+    .mini--autosave.is-selected .caret {
+      animation: blink 0.9s steps(1, end) infinite;
+    }
+    .mini--autosave.is-selected .saved {
+      animation: saved 1.9s var(--ease-out) both;
+    }
+
+    .mini--swipe.is-selected .row--away {
+      animation: away 1.7s var(--ease-out) both;
+    }
+    .mini--swipe.is-selected .undo {
+      animation: undo 1.7s var(--ease-out) both;
+    }
+
+    .mini--ghost.is-selected .tap {
+      animation: tap 1.9s var(--ease-out) both;
+    }
+    .mini--ghost.is-selected .field--ghost {
+      animation: solid-field 1.9s var(--ease-out) both;
+    }
+    .mini--ghost.is-selected .field--ghost b {
+      animation: solid-figure 1.9s var(--ease-out) both;
+    }
+  }
+
+  @keyframes type-in {
+    0%,
+    40% {
+      opacity: 0;
+    }
+    41%,
+    100% {
+      opacity: 1;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes saved {
+    0%,
+    55% {
+      opacity: 0;
+      translate: -6px 0;
+    }
+    80%,
+    100% {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes away {
+    0%,
+    30% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    70%,
+    100% {
+      opacity: 0;
+      translate: -70% 0;
+    }
+  }
+  @keyframes undo {
+    0%,
+    55% {
+      opacity: 0;
+      scale: 0.97;
+    }
+    85%,
+    100% {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  @keyframes tap {
+    0%,
+    35% {
+      opacity: 0;
+      scale: 0.4;
+    }
+    50% {
+      opacity: 1;
+      scale: 1;
+    }
+    75%,
+    100% {
+      opacity: 0;
+      scale: 1.6;
+    }
+  }
+  @keyframes solid-field {
+    0%,
+    50% {
+      background: transparent;
+      box-shadow: inset 0 0 0 1px #2e2e35;
+    }
+    65%,
+    100% {
+      background: #232328;
+      box-shadow: inset 0 0 0 1px transparent;
+    }
+  }
+  @keyframes solid-figure {
+    0%,
+    50% {
+      color: #82828c;
+    }
+    65%,
+    100% {
+      color: var(--ink);
+    }
+  }
+</style>
+
+<script>
+  import { createSelection } from '../scripts/selection';
+
+  const board = document.querySelector<HTMLElement>('[data-board]');
+  const frame = board?.querySelector<HTMLElement>('.board__sel');
+  if (board && frame) {
+    createSelection({
+      frame,
+      scope: board,
+      container: board,
+      selector: '[data-layer]',
+      pad: 10,
+      cycle: 3200,
+    });
+  }
+</script>

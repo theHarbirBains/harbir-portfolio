@@ -1,0 +1,35 @@
+---
+// A static design-tool selection frame around its content: blue box, square handles,
+// a layer tag above and (optionally) its live size below.
+interface Props {
+  tag: string;
+  dims?: boolean;
+  class?: string;
+}
+const { tag, dims = false, class: className } = Astro.props;
+---
+
+<div class:list={['frame', className]} data-frame-dims={dims ? '' : undefined}>
+  <slot />
+  <span class="frame__box" aria-hidden="true">
+    <span class="frame__tag">{tag}</span>
+    <i class="frame__h frame__h--tl"></i>
+    <i class="frame__h frame__h--tr"></i>
+    <i class="frame__h frame__h--bl"></i>
+    <i class="frame__h frame__h--br"></i>
+    {dims && <span class="frame__dims tnum"></span>}
+  </span>
+</div>
+
+<script>
+  // The size readout is the real size of what's framed, live as the window changes.
+  const frames = document.querySelectorAll<HTMLElement>('[data-frame-dims]');
+  const ro = new ResizeObserver((entries) => {
+    for (const en of entries) {
+      const out = en.target.querySelector<HTMLElement>('.frame__dims');
+      const { width, height } = en.target.getBoundingClientRect();
+      if (out) out.textContent = `${Math.round(width)} × ${Math.round(height)}`;
+    }
+  });
+  frames.forEach((f) => ro.observe(f));
+</script>

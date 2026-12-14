@@ -1,0 +1,445 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Frame from '../components/Frame.astro';
+import Icon from '../components/Icon.astro';
+import pMark from '../assets/progresso-p.png';
+import { person, progresso } from '../data/site';
+
+// Each decision is one Progresso ships, and the reason it was made.
+const groups = [
+  {
+    name: 'Logging a workout',
+    items: [
+      {
+        title: 'Sets save as they’re typed.',
+        why: 'Between sets you’re catching your breath, not managing an app. A set counts as done the moment it holds what its exercise records, so there’s no checkmark to tap.',
+      },
+      {
+        title: 'A set is removed with a swipe, and Undo.',
+        why: 'A confirm dialog slows down every removal to guard against the rare mistake. Undo guards against the same mistake without slowing anyone down.',
+      },
+      {
+        title: 'Last session waits beside each new set, faintly.',
+        why: 'Nothing is pre-filled, so nobody logs a lift they didn’t do. Last time stays in view, and one tap copies it in when it’s right.',
+      },
+      {
+        title: 'A planned day runs one exercise at a time.',
+        why: 'Only the exercise being done is open. The next one waits in Up Next, one tap away, so the next step is always obvious.',
+      },
+      {
+        title: 'Warm-ups count toward nothing.',
+        why: 'They’re preparation, not performance. They’re shown with the workout but never become a record, part of volume or an achievement.',
+      },
+      {
+        title: 'It says “go up” only once you’ve earned it.',
+        why: 'When the heaviest set goes past your rep range, the next session says “Hit 13! Go up in weight today.” Otherwise it says nothing. It never tells anyone to go lighter.',
+      },
+    ],
+  },
+  {
+    name: 'Finding things',
+    items: [
+      {
+        title: 'Search understands how lifters type.',
+        why: '“db”, “rdl”, “ohp”, plurals, synonyms and typos all find the right exercise. It runs over the library already on the phone, so it’s instant and needs no signal.',
+      },
+      {
+        title: 'A barcode typed into food search is looked up like a scan.',
+        why: 'When the camera can’t read a label, typing its digits works the same way, spaces and dashes included.',
+      },
+    ],
+  },
+  {
+    name: 'Being honest with data',
+    items: [
+      {
+        title: 'A day you didn’t log is missing, not zero.',
+        why: 'Counting a forgotten day as zero calories would make a week look like a diet that never happened. Missing days are left out, never filled in.',
+      },
+      {
+        title: 'The muscle heat map shows what you did, not a guess.',
+        why: 'It’s coloured by the days since each muscle was last trained, from the sets you logged. It never guesses at recovery.',
+      },
+      {
+        title: 'Pages arrive whole.',
+        why: 'Content that pops in piece by piece moves under your thumb. Each page waits a moment for everything it needs, then shows it at once.',
+      },
+    ],
+  },
+  {
+    name: 'Respecting people',
+    items: [
+      {
+        title: 'Tutorials are offered one tab at a time.',
+        why: 'Help is most useful the first time you meet something, not all at once on day one. Each is offered once, and can be brought back from Settings.',
+      },
+      {
+        title: 'Programs never say who they’re for.',
+        why: 'Anyone can browse and use any program. Who it suits only shapes what’s recommended, never what’s shown.',
+      },
+      {
+        title: 'Reduce Motion is respected everywhere.',
+        why: 'Turn motion off on the phone and Progresso’s animations hold still or simply fade, with nothing lost.',
+      },
+    ],
+  },
+];
+
+const hood = [
+  {
+    title: 'One app, two platforms',
+    text: 'React Native and Expo in TypeScript for iPhone and Android, built and shipped with EAS.',
+  },
+  {
+    title: 'A deliberate backend split',
+    text: 'Simple reads and writes go straight to PostgreSQL on Supabase. Anything that needs trust or a third party goes through a NestJS API.',
+  },
+  {
+    title: 'Data that stays yours',
+    text: 'Each person’s data is isolated by row-level security in the database, never just hidden in the interface.',
+  },
+  {
+    title: 'Records you can trust',
+    text: 'Personal records are worked out again by database triggers whenever a set is added, edited or deleted, whichever app wrote it.',
+  },
+  {
+    title: 'Limits that protect people',
+    text: 'Anything that reaches other people is rate limited in the database, so nobody can find out who’s on Progresso by trying phone numbers.',
+  },
+  {
+    title: 'Fresh where it matters',
+    text: 'No caching library. Every screen has a written rule for when it reads again, so a change shows everywhere at once.',
+  },
+];
+
+const facts = [
+  { k: 'Role', v: 'Team lead & developer' },
+  { k: 'Platforms', v: 'iPhone and Android' },
+  { k: 'Status', v: progresso.status },
+  { k: 'Timeline', v: progresso.since },
+];
+---
+
+<Base
+  title="Progresso — a case study by Harbir Bains"
+  description="How Harbir Bains designed and built Progresso, a fitness app for iPhone and Android: the product decisions behind it, and how it’s built."
+>
+  <header class="top wrap">
+    <a class="pill pill--ghost pill--sm" href="/"><Icon name="arrow-left" />Harbir Bains</a>
+    <a class="pill pill--yellow pill--sm" href={`mailto:${person.email}`}>Email me</a>
+  </header>
+
+  <main id="main">
+    <section class="cs-hero wrap" aria-labelledby="cs-title" data-hero>
+      <div class="cs-hero__title">
+        <Frame tag="Case study · Team lead & developer" dims class="cs-frame">
+          <h1 class="cs-h1" id="cs-title">Progresso</h1>
+        </Frame>
+      </div>
+      <div class="cs-hero__body">
+        <p class="lede cs-lede">
+          A fitness app for iPhone and Android, for workouts, food, progress and the people you train with.
+        </p>
+        <dl class="facts">
+          {
+            facts.map((f) => (
+              <div>
+                <dt class="label">{f.k}</dt>
+                <dd>{f.v}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+      <div class="cs-mark" aria-hidden="true">
+        <Image src={pMark} alt="" width={240} />
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="what-title">
+      <div class="split">
+        <h2 class="display-m split__head" id="what-title" data-reveal>What it does</h2>
+        <div class="what" data-reveal>
+          <p>
+            <b>Training.</b> Workout splits and programs, guided live workouts, warm-up and drop sets, cardio,
+            history, personal records and 1 rep maxes, and a muscle heat map built from the sets you log.
+          </p>
+          <p>
+            <b>Food.</b> Barcode scanning, food search across USDA and Open Food Facts, daily targets, a weekly
+            calorie budget, and vitamins and minerals against Health Canada’s reference values.
+          </p>
+          <p>
+            <b>People.</b> Follows, a friends feed, likes and comments, live group workouts, a friends
+            leaderboard, achievements and ranks, and a workspace for personal trainers and their clients.
+          </p>
+          <p>
+            <b>Around the phone.</b> Steps from Apple Health and Health Connect, reminders, and on iPhone,
+            home-screen widgets and a Lock Screen card while a workout is going.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap" aria-labelledby="decide-title">
+      <div class="split">
+        <div class="split__head">
+          <h2 class="display-m" id="decide-title" data-reveal>How I decide</h2>
+        </div>
+        <div class="decide" data-reveal>
+          <p class="lede">
+            Progresso has a written rulebook: how each part of the app behaves, why, and often the day it
+            was decided. The app is built to match it.
+          </p>
+          <p class="decide__sub">
+            The rules come from one question: what would make this easier for the person holding the phone?
+            These are some of them.
+          </p>
+        </div>
+      </div>
+
+      {
+        groups.map((g) => (
+          <div class="group split">
+            <h3 class="group__name split__head" data-reveal>
+              {g.name}
+            </h3>
+            <ul class="group__items" data-scroll-select>
+              {g.items.map((it, j) => (
+                <li class="item" data-pad="0" data-layer={`${g.name} · ${String(j + 1).padStart(2, '0')}`} data-reveal>
+                  <h4 class="item__title">{it.title}</h4>
+                  <p class="item__why">{it.why}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </section>
+
+    <section class="section wrap" aria-labelledby="hood-title">
+      <div class="split">
+        <h2 class="display-m split__head" id="hood-title" data-reveal>Under the hood</h2>
+        <div>
+          <ul class="hood" data-scroll-select>
+            {
+              hood.map((h) => (
+                <li class="hood__row" data-pad="0" data-layer={h.title} data-reveal>
+                  <h3 class="hood__title">{h.title}</h3>
+                  <p class="hood__text">{h.text}</p>
+                </li>
+              ))
+            }
+          </ul>
+          <ul class="stack" aria-label="Built with" data-reveal>
+            {progresso.stack.map((s) => <li class="chip">{s}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section wrap cs-end" aria-labelledby="end-title">
+      <h2 class="display-l" id="end-title" data-reveal>Want a walkthrough?</h2>
+      <p class="lede cs-end__lede" data-reveal>
+        The code is private, but I’m glad to show you around it, and the app, on a call.
+      </p>
+      <div class="cs-end__actions" data-reveal>
+        <a class="pill pill--yellow" href={`mailto:${person.email}?subject=Progresso%20walkthrough`}
+          ><Icon name="mail" />Email me</a
+        >
+        <a class="pill pill--ghost" href="/"><Icon name="arrow-left" />Back to the home page</a>
+      </div>
+    </section>
+  </main>
+</Base>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 20px;
+  }
+
+  .cs-hero {
+    position: relative;
+    display: grid;
+    gap: 40px;
+    padding-top: clamp(64px, 10vh, 120px);
+  }
+  .cs-hero__title {
+    padding: 30px 0 0 14px;
+  }
+  .cs-frame {
+    width: fit-content;
+    max-width: 100%;
+  }
+  .cs-h1 {
+    font-size: clamp(4rem, 12.6vw, 12rem);
+    font-weight: 860;
+    letter-spacing: -0.045em;
+    line-height: 0.84;
+    padding-bottom: 0.06em;
+  }
+  .cs-hero__body {
+    display: grid;
+    gap: 36px;
+  }
+  .cs-lede {
+    max-width: 28ch;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 20px 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+  }
+  .facts dd {
+    margin-top: 4px;
+    font-weight: 560;
+  }
+  .cs-mark {
+    position: absolute;
+    right: var(--gutter);
+    top: clamp(64px, 10vh, 120px);
+    width: clamp(120px, 16vw, 230px);
+    rotate: 8deg;
+    padding: clamp(18px, 2vw, 28px);
+    border-radius: clamp(28px, 3vw, 44px);
+    background:
+      radial-gradient(circle at 50% 55%, rgba(232, 160, 72, 0.2), transparent 68%),
+      var(--progresso);
+    box-shadow:
+      0 0 0 1px rgba(243, 242, 238, 0.08),
+      0 30px 60px -24px rgba(0, 0, 0, 0.9);
+  }
+  .cs-mark :global(img) {
+    width: 100%;
+    height: auto;
+  }
+  @media (max-width: 899px) {
+    .cs-mark {
+      display: none;
+    }
+  }
+
+  .split {
+    display: grid;
+    gap: 28px 64px;
+  }
+  @media (min-width: 980px) {
+    .split {
+      grid-template-columns: minmax(260px, 4fr) minmax(0, 8fr);
+    }
+    .split__head {
+      position: sticky;
+      top: 40px;
+      align-self: start;
+    }
+  }
+
+  .what {
+    display: grid;
+    gap: 22px;
+    max-width: 62ch;
+    font-size: 1.125rem;
+    color: var(--ink-2);
+  }
+  .what b {
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .decide {
+    display: grid;
+    gap: 18px;
+    max-width: 40ch;
+  }
+  .decide__sub {
+    color: var(--ink-2);
+    font-size: 1.125rem;
+  }
+
+  .group {
+    margin-top: clamp(56px, 7vw, 96px);
+  }
+  .group__name {
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
+    font-weight: 780;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+    color: var(--select);
+  }
+  .item {
+    display: grid;
+    gap: 10px;
+    padding: 26px 4px 28px;
+    border-top: 1px solid var(--line);
+  }
+  .item:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .item__title {
+    font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+    font-weight: 760;
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+  }
+  .item__why {
+    max-width: 58ch;
+    color: var(--ink-2);
+    transition: color 0.3s ease;
+  }
+  .item:global(.is-selected) .item__why {
+    color: var(--ink);
+  }
+
+  .hood {
+    margin-bottom: 32px;
+  }
+  .hood__row {
+    display: grid;
+    gap: 8px 32px;
+    padding: 24px 4px 26px;
+    border-top: 1px solid var(--line);
+  }
+  .hood__row:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 720px) {
+    .hood__row {
+      grid-template-columns: minmax(200px, 2fr) 3fr;
+      align-items: baseline;
+    }
+  }
+  .hood__title {
+    font-size: 1.25rem;
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .hood__text {
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+  .stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cs-end {
+    padding-bottom: clamp(140px, 16vw, 220px);
+  }
+  .cs-end__lede {
+    max-width: 30ch;
+    margin-top: 24px;
+  }
+  .cs-end__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+</style>
