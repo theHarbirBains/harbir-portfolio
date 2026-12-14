@@ -8,7 +8,7 @@ import { TREE_H, TREE_W, tree, undergrowth } from '../lib/trees';
 
 type Piece = {
   id: string;
-  kind: 'tree' | 'bush';
+  kind: 'tree' | 'bush' | 'band';
   seed: number;
   layer: 'back' | 'front';
   flip?: boolean;
@@ -25,10 +25,15 @@ const pieces: Piece[] = [
   { id: 'bush-r', kind: 'bush', seed: 43, layer: 'back', flip: true, dx: 0.4, dy: 1, depth: 1 },
   { id: 'near-l', kind: 'bush', seed: 57, layer: 'front', dx: -0.3, dy: 1.1, depth: 1.25 },
   { id: 'near-r', kind: 'bush', seed: 71, layer: 'front', flip: true, dx: 0.3, dy: 1.1, depth: 1.25 },
+  // Bands the whole way along the bottom: moonlit behind him, dark and near in front of him.
+  { id: 'ground', kind: 'band', seed: 89, layer: 'back', dx: 0, dy: 1.1, depth: 1 },
+  { id: 'ground-near', kind: 'band', seed: 97, layer: 'front', dx: 0, dy: 1.2, depth: 1.25 },
 ];
 
 const BUSH_W = 600;
 const BUSH_H = 360;
+const BAND_W = 1600;
+const BAND_H = 300;
 
 // Moonlit: leaves catch the light along one half (a gradient across each leaf, so it turns with
 // the leaf). The trees are brown (his call): bark in the moonlight, darker away from the sky, with
@@ -61,10 +66,19 @@ const tones = {
   },
 };
 
+const grow = (p: Piece) => {
+  if (p.kind === 'tree') return tree(p.seed);
+  if (p.kind === 'band')
+    return p.layer === 'front'
+      ? undergrowth(p.seed, BAND_W, BAND_H, { mound: 80, stalks: 4, blades: 36, even: true, dip: 0.55 })
+      : undergrowth(p.seed, BAND_W, BAND_H, { mound: 110, stalks: 7, blades: 46, even: true });
+  return undergrowth(p.seed, BUSH_W, BUSH_H, p.layer === 'front' ? { mound: 34, stalks: 2, blades: 10 } : {});
+};
 const drawn = pieces.map((p) => ({
   ...p,
-  g: p.kind === 'tree' ? tree(p.seed) : undergrowth(p.seed, BUSH_W, BUSH_H, p.layer === 'front' ? { mound: 34, stalks: 2, blades: 10 } : {}),
-  box: p.kind === 'tree' ? `0 0 ${TREE_W} ${TREE_H}` : `0 0 ${BUSH_W} ${BUSH_H}`,
+  g: grow(p),
+  box: p.kind === 'tree' ? `0 0 ${TREE_W} ${TREE_H}` : p.kind === 'band' ? `0 0 ${BAND_W} ${BAND_H}` : `0 0 ${BUSH_W} ${BUSH_H}`,
+  fit: p.kind === 'band' ? 'xMidYMax slice' : 'xMinYMax meet',
 }));
 ---
 
@@ -80,7 +94,7 @@ const drawn = pieces.map((p) => ({
       >
         <svg
           viewBox={p.box}
-          preserveAspectRatio="xMinYMax meet"
+          preserveAspectRatio={p.fit}
           class:list={['nature__svg', { flip: p.flip }]}
           focusable="false"
         >
@@ -224,6 +238,23 @@ const drawn = pieces.map((p) => ({
     bottom: -5%;
     width: clamp(220px, 26vw, 470px);
   }
+  /* The bands span the whole bottom edge, a little past each side. */
+  .nature__piece--ground,
+  .nature__piece--ground-near {
+    left: -3%;
+    right: -3%;
+    bottom: -2%;
+    transform-origin: 50% 100%;
+  }
+  .nature__piece--ground {
+    --beat: 160ms;
+    height: 27%;
+  }
+  .nature__piece--ground-near {
+    --beat: 300ms;
+    bottom: -4%;
+    height: 19%;
+  }
   .nature__piece--near-r {
     --beat: 390ms;
     right: -4%;
@@ -256,6 +287,10 @@ const drawn = pieces.map((p) => ({
   :global(.js) :global(.hero:not(.is-ready)) .nature__piece--near-r {
     translate: 0 95%;
     scale: 0.82;
+  }
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--ground,
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--ground-near {
+    translate: 0 100%;
   }
 
   /* A phone: the trunks beyond the edges, only their limbs and leaves reaching in over the top

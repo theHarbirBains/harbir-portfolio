@@ -201,9 +201,16 @@ export function tree(seed: number): Growth {
   return g;
 }
 
-/** Undergrowth rising from the bottom of a w x h box, densest and tallest at its outer (left)
- * edge: a mound of low leaves, a few tall stalks with broad leaves, and blades of grass. */
-export function undergrowth(seed: number, w = 600, h = 360, { mound = 50, stalks = 3, blades = 16 } = {}): Growth {
+/** Undergrowth rising from the bottom of a w x h box: a mound of low leaves, a few tall stalks
+ * with broad leaves, and blades of grass. By default it's densest and tallest at its outer (left)
+ * edge, for a corner; `even` spreads it the whole way along, for a band across the bottom, and
+ * `dip` lowers it towards the middle (0 none, 1 flat there). */
+export function undergrowth(
+  seed: number,
+  w = 600,
+  h = 360,
+  { mound = 50, stalks = 3, blades = 16, even = false, dip = 0 } = {},
+): Growth {
   const rand = seeded(seed);
   const broad = shapes(rand, 4, 80, [0.3, 0.42], true);
   const blade = shapes(rand, 2, 80, [0.06, 0.08], false);
@@ -211,8 +218,16 @@ export function undergrowth(seed: number, w = 600, h = 360, { mound = 50, stalks
   const put = (x: number, y: number, angle: number, length: number, k: number) =>
     g.leaves.push({ x: r1(x), y: r1(y), angle: r0(angle), s: r2(length / 80), k, tone: Math.floor(rand() * 3) });
   const anyBroad = () => Math.floor(rand() * broad.length);
+  // How much lower it grows here (0 to 1 across), for a band that dips in the middle.
+  const low = (x: number) => 1 - dip * Math.exp(-Math.pow((x / w - 0.5) / 0.2, 2));
 
   for (let i = 0; i < mound; i++) {
+    if (even) {
+      const x = rand() * w;
+      const y = h - rand() * h * 0.22 * low(x);
+      put(x, y, -90 + (rand() - 0.5) * 120, (45 + rand() * 55) * low(x), anyBroad());
+      continue;
+    }
     const x = Math.pow(rand(), 1.5) * w;
     const out = x / w;
     const y = h - rand() * h * 0.3 * (1 - out * 0.6);
@@ -220,13 +235,14 @@ export function undergrowth(seed: number, w = 600, h = 360, { mound = 50, stalks
   }
 
   for (let k = 0; k < stalks; k++) {
-    const x0 = (0.06 + rand() * 0.5) * w;
-    const top = h * (0.04 + rand() * 0.32);
-    const lean = (rand() - 0.35) * 110;
+    const x0 = even ? ((k + 0.2 + rand() * 0.6) / stalks) * w : (0.06 + rand() * 0.5) * w;
+    const reach = even ? low(x0) : 1;
+    const top = h - (h - h * (0.04 + rand() * 0.32)) * reach;
+    const lean = (rand() - (even ? 0.5 : 0.35)) * 110;
     const c: Curve = [
       [x0, h],
-      [x0 + lean * 0.2, h * 0.7],
-      [x0 + lean * 0.7, top + 60],
+      [x0 + lean * 0.2, h - (h - top) * 0.3],
+      [x0 + lean * 0.7, top + 60 * reach],
       [x0 + lean, top],
     ];
     g.wood.push(limb(c, 8, 2, rand, 8));
@@ -234,13 +250,14 @@ export function undergrowth(seed: number, w = 600, h = 360, { mound = 50, stalks
       const t = Math.min(1, 0.3 + i * 0.12);
       const [x, y] = at(c, t);
       const a = (heading(c, t) * 180) / Math.PI + (i % 2 ? 1 : -1) * (40 + rand() * 35);
-      put(x, y, a, (75 + rand() * 50) * (1 - t * 0.3), anyBroad());
+      put(x, y, a, (75 + rand() * 50) * (1 - t * 0.3) * Math.max(0.5, reach), anyBroad());
     }
   }
 
   for (let b = 0; b < blades; b++) {
-    const x = Math.pow(rand(), 1.2) * w * 0.85;
-    put(x, h + 4, -90 + (rand() - 0.5) * 50, 60 + rand() * 100, broad.length + Math.floor(rand() * blade.length));
+    const x = even ? rand() * w : Math.pow(rand(), 1.2) * w * 0.85;
+    const L = (60 + rand() * 100) * (even ? low(x) : 1);
+    put(x, h + 4, -90 + (rand() - 0.5) * 50, L, broad.length + Math.floor(rand() * blade.length));
   }
   return g;
 }

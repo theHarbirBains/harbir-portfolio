@@ -37,8 +37,11 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   let runway = 1;
   let small = 0.5;
   let drop = 0;
+  // On a narrow screen, before you scroll, he stands a little left so his whole head shows.
+  let aside = 0;
   const measure = () => {
     vh = stage.offsetHeight;
+    aside = window.innerWidth < 980 ? -me.offsetWidth * 0.08 : 0;
     runway = Math.max(1, hero.offsetHeight - vh);
     const nav = document.querySelector<HTMLElement>('[data-pnav]')?.getBoundingClientRect();
     const clear = nav && nav.top < vh / 2 ? nav.bottom + 18 : 64;
@@ -67,7 +70,8 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     const s = 1 + (small - 1) * back;
     const dim = clamp((p - 0.4) / 0.12);
     const lift = reduce ? 0 : -dim * vh * 0.04;
-    me.style.transform = `translate3d(${(-px * 8).toFixed(1)}px, ${(drop * back + lift - py * 5).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+    const x = reduce ? 0 : aside * (1 - back);
+    me.style.transform = `translate3d(${(x - px * 8).toFixed(1)}px, ${(drop * back + lift - py * 5).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
     me.style.opacity = (1 - dim).toFixed(3);
     me.style.visibility = dim >= 1 ? 'hidden' : '';
 

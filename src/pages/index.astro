@@ -53,13 +53,6 @@ const prints = [
   themeColor="#05070e"
   description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience and his side hustles."
 >
-  <header class="top wrap">
-    <div class="top__actions">
-      <a class="pill pill--glass pill--sm" href={person.resume} download>Resume<Icon name="download" /></a>
-      <a class="pill pill--primary pill--sm" href={`mailto:${person.email}`}>Email me</a>
-    </div>
-  </header>
-
   <main id="main">
     <!-- ============ Hero: him alone on the night; scroll, and his name and words arrive below him ============ -->
     <section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
@@ -281,24 +274,6 @@ const prints = [
 </Base>
 
 <style>
-  /* ---------- Top ---------- */
-  /* The top bar floats over the hero, so the night reaches the top of the screen. */
-  .top {
-    --top-h: 76px;
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 5;
-    height: var(--top-h);
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    padding-block: 20px;
-  }
-  .top__actions {
-    display: flex;
-    gap: 8px;
-  }
-
   /* ---------- Hero ----------
      A stage held in place through a runway of scroll (scripts/hero.ts drives it): him alone on
      the night first; as you scroll he steps back, his name blurs in below him a letter at a time,
@@ -330,7 +305,7 @@ const prints = [
     left: 0;
     right: 0;
     top: 64px;
-    height: 122%;
+    height: 140%;
     aspect-ratio: 570 / 1056;
     margin-inline: auto;
     transform-origin: 50% 0;
@@ -540,7 +515,7 @@ const prints = [
   @media (min-width: 980px) {
     .hero__me {
       top: 9%;
-      height: min(138%, 1300px);
+      height: min(162%, 1500px);
     }
     .hero__stage {
       --words-top: 57svh;
