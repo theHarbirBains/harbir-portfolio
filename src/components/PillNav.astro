@@ -1,8 +1,9 @@
 ---
 // The video's pill nav, in this site's look: a blue highlight slides to the section you're in,
-// and a little cartoon Harbir floats above it, pointing down at it (his ask). He's his own
-// cartoon, cut from the animation he sent (assets/nav-me.png), with a drawn hand. Top centre on desktop; on a phone it sits at
-// the bottom, within thumb reach, and waits below the hero's own buttons until you scroll.
+// stretching like liquid as it goes, and a little cartoon Harbir rises from behind the bar over
+// it (his ask) -- his own cartoon, cut from the animation he sent (assets/nav-me.png). Hovering
+// a section shows a faint pill there first. Top centre on desktop; on phones and tablets it sits
+// at the bottom, within thumb reach, and waits until you're past the opening page.
 // The bar is a translucent material: the page shows through as it scrolls underneath.
 import { getImage } from 'astro:assets';
 import meArt from '../assets/nav-me.png';
@@ -22,7 +23,7 @@ const links = [
 <nav class="pnav" aria-label="Sections" data-pnav>
   <span class="pnav__mark" aria-hidden="true">
     <span class="pnav__float">
-      <svg class="pnav__me" viewBox="0 0 168 210" focusable="false">
+      <svg class="pnav__me" viewBox="0 0 168 183" focusable="false">
         <image href={me.src} width="168" height="183"></image>
         <g class="pnav__lids">
           <path d="M65 43.5 C70 41.5 76 41.5 80 44 L79.5 49 C75 50.5 69 50.5 65.5 48.5Z" fill="#b07650"></path>
@@ -30,30 +31,11 @@ const links = [
           <path d="M85.5 43.5 C89.5 41.8 94 41.8 98 43.5 L97.5 48 C94 49.5 89 49.5 86 48Z" fill="#b07650"></path>
           <path d="M86 47.8 C89.5 49.6 94 49.6 97.5 47.8" fill="none" stroke="#3a2218" stroke-width="1.3"></path>
         </g>
-        <!-- The hand is drawn a little larger than life, about its fingertip, so the point reads small. -->
-        <g transform="translate(79.5 206) scale(1.22) translate(-79.5 -206)">
-          <g class="pnav__hand" stroke-linejoin="round" stroke-linecap="round">
-            <ellipse cx="88" cy="166" rx="19" ry="14" fill="#5a3a2a" opacity="0.28"></ellipse>
-            <path
-              d="M74 150 C78 145 92 145 97 150 C101 158 102 168 101 177 C100 183 97 187 93 187 C90 189 87 189 85 187 L80 187 C76 186 73 182 72 176 C70 166 71 156 74 150Z"
-              fill="#cc8a62"
-              stroke="#4d2a1b"
-              stroke-width="1.3"></path>
-            <path d="M75 152 C80 149 91 149 96 152" fill="none" stroke="#a86b48" stroke-width="1.4"></path>
-            <path d="M73 170 C74 179 78 184 86 186 L80 187 C76 186 73 182 72 176Z" fill="#a86b48"></path>
-            <path d="M86 182 C88 185 91 185 93 182 M93 181 C95 184 98 183 99 179" fill="none" stroke="#7d452b" stroke-width="1.2"
-            ></path>
-            <path d="M98 160 C103 165 104 173 99 178 C97 175 96 168 98 160Z" fill="#bb7d57" stroke="#4d2a1b" stroke-width="1.1"
-            ></path>
-            <path d="M75 179 L75 202 C75 208 84 208 84 202 L84 183" fill="#d4946d" stroke="#4d2a1b" stroke-width="1.3"></path>
-            <path d="M79.5 186 L79.5 200" stroke="#e6ae8a" stroke-width="1.8"></path>
-            <path d="M76.5 203 C78 205.5 81 205.5 82.5 203" fill="none" stroke="#f1c19c" stroke-width="1.1"></path>
-          </g>
-        </g>
       </svg>
     </span>
   </span>
-  <span class="pnav__hl" aria-hidden="true"></span>
+  <span class="pnav__ghost liquid" aria-hidden="true"></span>
+  <span class="pnav__hl liquid" aria-hidden="true"></span>
   {
     links.map((l) => (
       <a class="pnav__a" href={l.href} data-for={l.id}>
@@ -70,7 +52,7 @@ const links = [
     z-index: 60;
     left: 50%;
     /* Room above for him. */
-    top: 70px;
+    top: 62px;
     translate: -50% 0;
     display: flex;
     gap: 2px;
@@ -81,7 +63,6 @@ const links = [
     backdrop-filter: blur(18px) saturate(160%);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 0 0 1px var(--float-line),
       0 14px 34px -16px rgba(0, 0, 0, 0.7);
   }
   @media (prefers-reduced-transparency: reduce) {
@@ -122,29 +103,37 @@ const links = [
   .pnav__short {
     display: none;
   }
-  .pnav__hl {
+  /* The highlight (and, fainter, the hover preview): pills whose edges slide apart and back. */
+  .pnav__hl,
+  .pnav__ghost {
     position: absolute;
-    left: 0;
     top: 5px;
     height: 38px;
-    width: 0;
     border-radius: 999px;
-    background: var(--select-fill);
     opacity: 0;
-    transition:
-      transform var(--d-state) var(--ease-in-out),
-      width var(--d-state) var(--ease-in-out),
-      opacity 0.25s ease;
   }
-  /* Him: his fingertip (79.5, 206 of 168 x 210) rests just on the highlight's top edge. */
+  .pnav__hl {
+    background: linear-gradient(180deg, var(--select-fill-top), var(--select-fill));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  .pnav__ghost {
+    background: rgb(243 242 238 / 0.07);
+  }
+  .pnav.is-hovering .pnav__ghost {
+    opacity: 1;
+  }
+  /* Him, rising from behind the bar over the section you're in: the bottom of him is cut where
+     the bar's top edge is, so he stands behind it. */
   .pnav__mark {
     --me-w: 64px;
+    --peek: 15px;
     position: absolute;
     left: 0;
-    top: calc(11px - var(--me-w) * 206 / 168);
+    top: calc(var(--peek) - var(--me-w) * 183 / 168);
     width: var(--me-w);
     pointer-events: none;
     opacity: 0;
+    clip-path: inset(-40px -40px var(--peek) -40px);
     transition:
       transform 0.6s var(--ease-spring),
       opacity 0.3s ease;
@@ -161,7 +150,7 @@ const links = [
     /* A sticker's white edge, so he reads over the night and the page alike. */
     filter: drop-shadow(1.4px 0 0 #fff) drop-shadow(-1.4px 0 0 #fff) drop-shadow(0 1.4px 0 #fff)
       drop-shadow(0 -1.4px 0 #fff) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
-    transform-origin: 47.3% 98%;
+    transform-origin: 50% 100%;
   }
   .pnav__lids {
     transform-box: fill-box;
@@ -169,16 +158,12 @@ const links = [
     transform: scaleY(0);
     animation: me-blink 5.2s 1.6s infinite;
   }
-  /* Going somewhere, he leans back as he sets off, swings past and settles; then taps it twice. */
+  /* Going somewhere, he leans back as he sets off, swings past and settles. */
   .pnav__mark.is-going-r .pnav__me {
     animation: me-lean-r 0.7s var(--ease-out);
   }
   .pnav__mark.is-going-l .pnav__me {
     animation: me-lean-l 0.7s var(--ease-out);
-  }
-  .pnav__mark.is-going-r .pnav__hand,
-  .pnav__mark.is-going-l .pnav__hand {
-    animation: me-tap 0.56s 0.62s ease-in-out;
   }
   @keyframes me-float {
     from {
@@ -200,41 +185,30 @@ const links = [
   }
   @keyframes me-lean-r {
     0% {
-      transform: rotate(0) translateY(0);
+      transform: rotate(0);
     }
     30% {
-      transform: rotate(-11deg) translateY(-6px);
+      transform: rotate(-9deg);
     }
     68% {
-      transform: rotate(4deg) translateY(0);
+      transform: rotate(3deg);
     }
     100% {
-      transform: rotate(0) translateY(0);
+      transform: rotate(0);
     }
   }
   @keyframes me-lean-l {
     0% {
-      transform: rotate(0) translateY(0);
+      transform: rotate(0);
     }
     30% {
-      transform: rotate(11deg) translateY(-6px);
+      transform: rotate(9deg);
     }
     68% {
-      transform: rotate(-4deg) translateY(0);
+      transform: rotate(-3deg);
     }
     100% {
-      transform: rotate(0) translateY(0);
-    }
-  }
-  @keyframes me-tap {
-    0%,
-    50%,
-    100% {
-      transform: translateY(0);
-    }
-    25%,
-    75% {
-      transform: translateY(4px);
+      transform: rotate(0);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -243,8 +217,7 @@ const links = [
     }
     .pnav__float,
     .pnav__lids,
-    .pnav__mark .pnav__me,
-    .pnav__mark .pnav__hand {
+    .pnav__mark .pnav__me {
       animation: none;
     }
   }
@@ -265,13 +238,14 @@ const links = [
     .pnav__a {
       min-height: 44px;
     }
-    .pnav__hl {
+    .pnav__hl,
+    .pnav__ghost {
       height: 44px;
     }
     .pnav__mark {
       --me-w: 58px;
     }
-    /* Waits below the hero's own buttons, then rises once you scroll. */
+    /* Waits until you're past the opening page, then rises. */
     .pnav.is-tucked:not(:focus-within) {
       translate: -50% calc(100% + 40px);
       opacity: 0;
@@ -296,9 +270,12 @@ const links = [
 
 <script>
   import { onScrollFrame } from '../scripts/frame';
+  import { slidePill } from '../scripts/pill';
 
   const nav = document.querySelector<HTMLElement>('[data-pnav]');
   const hl = nav?.querySelector<HTMLElement>('.pnav__hl');
+  const ghost = nav?.querySelector<HTMLElement>('.pnav__ghost');
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
   const mark = nav?.querySelector<HTMLElement>('.pnav__mark');
   const links = nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>('.pnav__a')) : [];
   let current: HTMLAnchorElement | null = null;
@@ -316,11 +293,11 @@ const links = [
     const wasShown = nav.classList.contains('has-on');
     nav.classList.toggle('has-on', shown);
     if (!a || !shown) return;
-    hl.style.transform = `translateX(${a.offsetLeft}px)`;
-    hl.style.width = `${a.offsetWidth}px`;
+    slidePill(hl, a.offsetLeft, a.offsetWidth, !wasShown);
+    if (ghost && a === hovered) nav.classList.remove('is-hovering');
 
-    // His fingertip goes over the middle of the section's name.
-    const x = a.offsetLeft + a.offsetWidth / 2 - mark.offsetWidth * (79.5 / 168);
+    // He stands over the middle of the section's name.
+    const x = a.offsetLeft + a.offsetWidth / 2 - mark.offsetWidth / 2;
     if (!wasShown) {
       // Appearing, he's simply there: no slide in from the side.
       mark.style.transition = 'none';
@@ -342,6 +319,23 @@ const links = [
     .map((l) => ({ l, s: document.getElementById(l.dataset.for ?? '') }))
     .filter((p): p is { l: HTMLAnchorElement; s: HTMLElement } => !!p.s);
 
+  // Hovering another section shows a faint pill there first, sliding as the cursor moves along.
+  let hovered: HTMLAnchorElement | null = null;
+  if (nav && ghost && matchMedia('(hover: hover)').matches) {
+    for (const l of links)
+      l.addEventListener('pointerenter', () => {
+        const fresh = !nav.classList.contains('is-hovering');
+        hovered = l;
+        if (l === current) return nav.classList.remove('is-hovering');
+        slidePill(ghost, l.offsetLeft, l.offsetWidth, fresh);
+        nav.classList.add('is-hovering');
+      });
+    nav.addEventListener('pointerleave', () => {
+      hovered = null;
+      nav.classList.remove('is-hovering');
+    });
+  }
+
   // A tap answers at once: the highlight moves to what you chose and holds there while the page
   // glides to it, instead of flickering through the sections on the way.
   let holdUntil = 0;
@@ -354,7 +348,9 @@ const links = [
   if (nav) {
     onScrollFrame(
       () => {
-        nav.classList.toggle('is-tucked', window.scrollY < window.innerHeight * 0.4);
+        // On a phone or tablet it waits out the opening page (its own buttons are there), then rises.
+        const until = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.75 : window.innerHeight * 0.4;
+        nav.classList.toggle('is-tucked', window.scrollY < until);
         const line = window.innerHeight * 0.45;
         let on: HTMLAnchorElement | null = null;
         for (const p of pairs) if (p.s.getBoundingClientRect().top <= line) on = p.l;

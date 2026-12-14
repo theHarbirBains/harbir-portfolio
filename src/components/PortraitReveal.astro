@@ -28,7 +28,6 @@ const bp = await getImage({ src: isPhoto ? blueprintFull : blueprint, width: 960
 
 <figure class:list={['pr', `pr--${variant}`, className]} data-portrait>
   <div class="pr__stage">
-    {!isPhoto && <span class="pr__light" aria-hidden="true" />}
     <img
       class="pr__base"
       src={img.src}
@@ -81,12 +80,6 @@ const bp = await getImage({ src: isPhoto ? blueprintFull : blueprint, width: 960
     object-fit: cover;
     -webkit-mask-image: none;
     mask-image: none;
-  }
-  .pr__light {
-    position: absolute;
-    inset: 2% -30% 8%;
-    border-radius: 50%;
-    background: radial-gradient(closest-side, rgb(var(--moon-rgb) / 0.09), rgb(var(--moon-rgb) / 0));
   }
   /* Moonlight from up and to the right catches his edge, so he stands in the night, not on it. */
   .pr--cutout .pr__base {

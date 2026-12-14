@@ -45,6 +45,8 @@ const ogImage = new URL('/og.png', Astro.site ?? Astro.url).href;
 
     <script>
       import '../scripts/motion';
+      import '../scripts/hero';
+      import '../scripts/tilt';
 
       // Content is visible by default; this only adds the rise-in as each part arrives.
       const els = document.querySelectorAll<HTMLElement>('[data-reveal]');

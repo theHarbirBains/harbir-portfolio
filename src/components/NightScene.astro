@@ -14,7 +14,7 @@ const bright = twinkles(29, 14);
 ---
 
 <div class="night" data-scene aria-hidden="true">
-  <div class="night__sky"></div>
+  <div class="night__sky grain"></div>
   <div class="night__stars" data-parallax="0.62" style={`background-image: ${tiles}`}>
     {
       bright.map((t) => (
@@ -163,8 +163,8 @@ const bright = twinkles(29, 14);
   @media (max-width: 979px) {
     /* Beside his head, clear of his name. */
     .night__moon {
-      left: 79%;
-      top: 31%;
+      left: 76%;
+      top: 13%;
     }
     .night__layer {
       min-height: 46%;
