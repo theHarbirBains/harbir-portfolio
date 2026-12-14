@@ -1,0 +1,303 @@
+---
+name: Harbir Bains
+description: A dark design canvas where whatever you point at gets selected, framed and named.
+colors:
+  canvas: "#1b1b1d"
+  tile: "#242427"
+  tile-2: "#2e2e32"
+  tile-3: "#38383d"
+  line: "#38383d"
+  float: "#2c2c30"
+  float-hover: "#36363b"
+  float-line: "#404046"
+  ink: "#f3f2ee"
+  ink-2: "#b0b0b9"
+  ink-3: "#9a9aa4"
+  select: "#6a88ff"
+  select-fill: "#3b58ee"
+  yellow: "#f2d64b"
+  on-yellow: "#141411"
+  progresso: "#12110f"
+typography:
+  display-hero:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "clamp(4.25rem, 26.5vw, 8.5rem)"
+    fontWeight: 860
+    lineHeight: 0.84
+    letterSpacing: "-0.045em"
+  display-xl:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "clamp(4.25rem, 12.4vw, 12.5rem)"
+    fontWeight: 860
+    lineHeight: 0.84
+    letterSpacing: "-0.04em"
+  display-l:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "clamp(3rem, 8.2vw, 7.25rem)"
+    fontWeight: 840
+    lineHeight: 0.88
+    letterSpacing: "-0.04em"
+  display-m:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "clamp(2.25rem, 5vw, 4.25rem)"
+    fontWeight: 820
+    lineHeight: 0.92
+    letterSpacing: "-0.035em"
+  lede:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "clamp(1.375rem, 2.2vw, 1.875rem)"
+    fontWeight: 560
+    lineHeight: 1.22
+    letterSpacing: "-0.015em"
+  body:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.55
+  label:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "0.8125rem"
+    fontWeight: 560
+    lineHeight: 1.3
+    letterSpacing: "0.005em"
+  tag:
+    fontFamily: "Mona Sans, system-ui, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.1
+    letterSpacing: "0.005em"
+rounded:
+  tag: "4px"
+  field: "12px"
+  tile: "22px"
+  pill: "999px"
+spacing:
+  gutter: "clamp(20px, 4vw, 56px)"
+  max: "1440px"
+  section: "clamp(96px, 11vw, 168px)"
+  section-head: "clamp(40px, 5vw, 72px)"
+  tile-pad: "22px"
+  grid-gap: "14px"
+components:
+  pill-yellow:
+    backgroundColor: "{colors.yellow}"
+    textColor: "{colors.on-yellow}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.15em"
+    height: "44px"
+  pill-yellow-hover:
+    backgroundColor: "#f7e06a"
+  pill-light:
+    backgroundColor: "{colors.ink}"
+    textColor: "{colors.canvas}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.15em"
+    height: "44px"
+  pill-light-hover:
+    backgroundColor: "#ffffff"
+  pill-ghost:
+    backgroundColor: "transparent"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "0 1.15em"
+    height: "44px"
+  pill-ghost-hover:
+    backgroundColor: "{colors.tile}"
+  pill-sm:
+    rounded: "{rounded.pill}"
+    padding: "0 0.95em"
+    height: "36px"
+  chip:
+    backgroundColor: "{colors.tile-2}"
+    textColor: "{colors.ink-2}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "0 0.8em"
+    height: "30px"
+  tile:
+    backgroundColor: "{colors.tile}"
+    rounded: "{rounded.tile}"
+    padding: "22px"
+  selection-tag:
+    backgroundColor: "{colors.select-fill}"
+    textColor: "#ffffff"
+    typography: "{typography.tag}"
+    rounded: "{rounded.tag}"
+    padding: "3px 7px 4px"
+  menu-pill:
+    backgroundColor: "{colors.float}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.pill}"
+    padding: "0 10px 0 22px"
+    height: "48px"
+  menu-pill-hover:
+    backgroundColor: "{colors.float-hover}"
+---
+
+# Design System: Harbir Bains
+
+## Overview
+
+**Creative North Star: "The Dark Canvas, Selected"**
+
+The site is a design-tool board turned dark. A true charcoal canvas holds flat raised tiles, an off-white heavy grotesk set huge and tight, and one electric-blue selection frame with square handles and a layer-name tag that follows whatever the visitor points at: hover with a mouse, focus with a keyboard, the element crossing mid-screen on a phone. Content is framed, named and measured the way work is on a Framer board, so the product decisions it shows read as inspectable objects rather than paragraphs.
+
+Density is low and scale is high. Display type runs to 12.5rem with tracking near -0.04em and leading under 0.9; everything around it is quiet: tonal tiles a few steps off the canvas, grey ink for secondary text, and two accents with strict jobs (blue selects, yellow acts). Depth comes from tone first and from soft, long, low shadows only on things that float or are laid on top (the menu pill, the tilted sticker card, the board's sketches).
+
+This is a dark take on Victoria's Framer-portfolio language, pinned by Harbir. It refuses the developer-portfolio default of a dark hero over a grid of tech-badge cards.
+
+**Key Characteristics:**
+- Charcoal canvas, tiles raised by tone in three steps.
+- One selection blue for frames, lines and links; its deeper fill only under white tag text.
+- Highlighter yellow for the primary action and for marks of success.
+- Mona Sans alone, from 400 to 880, with display type set huge, tight and balanced.
+- Pills for actions, chips for facts, frames for focus.
+- Motion is an ease-out glide plus a small spring overshoot; nothing moves under Reduce Motion.
+
+## Colors
+
+A near-neutral charcoal ladder with one cool selection blue and one warm highlighter yellow.
+
+### Primary
+- **Selection Blue** (select): every selection frame's line and handles, keyboard focus outlines, the caret, the accent colour of native controls, arrow links, the blue half of the hero line, and small strokes in drawn diagrams. It is a line and text colour.
+- **Deep Selection Fill** (select-fill): the filled layer tags and live-size readouts on frames, and `::selection`, always under white text. It exists because Selection Blue is too light to carry white.
+
+### Secondary
+- **Highlighter Yellow** (yellow): the primary action pill (Email me), the skip link, the closing word on hover, and small marks of a result (a bracket's champion, a stock badge, a diagram's "Undo"). Text on it is always Ink on Yellow (on-yellow).
+
+### Tertiary
+- **Progresso Ground** (progresso): reserved for Progresso's own surfaces, the tilted sticker card and the phone placeholder, matching the app icon's ground. It appears nowhere else.
+
+### Neutral
+- **Charcoal Canvas** (canvas): the page itself, and the fill inside frame handles so they read as cut out of it.
+- **Tile** (tile): raised surfaces: contact tiles, project tiles, the board's sketches, the ghost pill's hover.
+- **Tile 2** (tile-2): surfaces inside a tile (fields, rows, chips, the avatar mark).
+- **Tile 3 / Line** (tile-3, line, the same value): the highest tonal step, hairline borders between list rows, the ghost pill's outline.
+- **Float / Float Hover / Float Line** (float, float-hover, float-line): the floating menu pill and its panel, one step above the tiles, with their own hover and ring.
+- **Ink** (ink): headings, body text, the light pill's fill.
+- **Ink 2** (ink-2): secondary text: captions, explanations, chip text.
+- **Ink 3** (ink-3): labels, footnotes, icons at rest.
+
+### Named Rules
+**The Blue Selects Rule.** Selection Blue means "this is selected, focused or a link". It never fills a button and never appears as decoration; the one text use beyond links is the half-blue, half-white statement line (the hero lede, the contact line, the case study's closing offer).
+
+**The Two Blues Rule.** Lines and text use select; filled tags under white text use select-fill. Never put white text on select.
+
+**The Yellow Acts Rule.** Yellow is for the one primary action on a screen and for marks of a good outcome. A screen has one yellow pill per group of actions, never two.
+
+**The Progresso Ground Rule.** #12110f belongs to Progresso's card and phone alone, so the app reads as its own object laid on the canvas.
+
+## Typography
+
+**Display Font:** Mona Sans (with system-ui, sans-serif), self-hosted variable, weights 200-900.
+**Body Font:** Mona Sans, the same family.
+
+**Character:** One grotesk across every role, carried by weight and tracking rather than a second family: 820-880 and tight for display, 560-680 for labels and pills, 400 for reading.
+
+### Hierarchy
+- **Hero Name** (860, clamp(4.25rem, 26.5vw, 8.5rem), 0.84): the name in the first viewport, one word a line, inside a static frame.
+- **Display XL** (860, clamp(4.25rem, 12.4vw, 12.5rem), 0.84): the largest page titles.
+- **Display L** (840, clamp(3rem, 8.2vw, 7.25rem), 0.88): a lead section's title (Progresso).
+- **Display M** (820, clamp(2.25rem, 5vw, 4.25rem), 0.92): section titles.
+- **Lede** (560, clamp(1.375rem, 2.2vw, 1.875rem), 1.22): the one-line introductions under a title, 30-34ch.
+- **Body** (400, 1.0625rem, 1.55): reading text, 52-56ch.
+- **Label** (560, 0.8125rem, 1.3, +0.005em, Ink 3): definition terms, footnotes, the footer. Sentence case, never uppercase.
+- **Tag** (600, 0.75rem, 1.1): layer tags and size readouts on frames; size readouts in tabular figures at 0.6875rem.
+
+Headings h1-h3 default to 800, -0.035em, 0.95 and `text-wrap: balance`; paragraphs use `text-wrap: pretty`. The closing word goes to 880 at -0.05em.
+
+### Named Rules
+**The Tight Display Rule.** Display type is always tracked between -0.035em and -0.045em with leading under 1. Loosening it breaks the poster scale the canvas depends on.
+
+**The No Caps Rule.** No uppercase labels anywhere. Labels are small, grey and in sentence case.
+
+## Layout
+
+Content sits in one wrap: up to 1440px wide, centred, with a fluid gutter (clamp(20px, 4vw, 56px)). Sections are separated by large top padding (clamp(96px, 11vw, 168px)) and open with a head row that puts the title on the left and an optional link on the right, wrapping on small screens, with clamp(40px, 5vw, 72px) below it.
+
+The hero is one column on phones and splits at 980px: the framed name and the lede on the left, the decision board on the right. The tilted sticker card sits over the name's last letters on wide screens and drops to the frame's lower corner below 980px. Long content pages (the case study) use a split layout from 980px: a 4fr title column, sticky 40px from the top, beside 8fr of content (gaps 28px by 64px). Grids of tiles go from one column to two at 720px and to a weighted 2fr 1fr 1fr 1fr row at 1100px (contact); project tiles split 7fr 5fr from 900px. Grid gaps are 14px for tiles and 24px for larger blocks.
+
+The page ends on the closing word: "Let's talk" sized from its container's width (100cqi / 4.16) and cropped at 62% of its own height, so it runs off the foot of the page.
+
+## Elevation & Depth
+
+Depth is tonal first. The canvas, tile, tile-2 and tile-3 steps carry almost all layering, and lists divide with 1px hairlines in Line. Shadows exist only for objects that float above the canvas or are laid on top of something, and they are always soft, long and dropped low (large negative spread), never hard or offset.
+
+### Shadow Vocabulary
+- **Pill lift** (`box-shadow: 0 10px 24px -12px rgba(0,0,0,0.55)`): a pill on hover, as it rises 2px.
+- **Sketch** (`box-shadow: 0 0 0 1px #313136, 0 18px 40px -22px rgba(0,0,0,0.75)`): the board's small drawn tiles.
+- **Sticker** (`box-shadow: 0 0 0 1px rgba(243,242,238,0.1), 0 22px 44px -16px rgba(0,0,0,0.75)`): the tilted Progresso card laid over the name.
+- **Float** (`box-shadow: 0 0 0 1px var(--float-line), 0 14px 34px -14px rgba(0,0,0,0.7)`): the menu pill; its open panel uses 0 24px 60px -20px rgba(0,0,0,0.75).
+
+### Named Rules
+**The Tone Before Shadow Rule.** A surface is raised by moving one tile step, not by a shadow. A shadow means the object floats or is laid on top.
+
+## Shapes
+
+Three radii carry the system: fully round pills (999px) for every action and chip, gently rounded tiles (22px) for surfaces, and small fields (12px) for rows and inputs inside tiles. Layer tags use a near-square 4px. The selection frame itself is square: a 1px box with four 9px square handles (1.5px stroke, canvas fill) at its corners, never rounded. Floating objects round more generously (the menu panel 26px, the sticker 18px, the phone 46px). One object is allowed a tilt: the Progresso sticker at -8deg, easing to -2deg on hover.
+
+## Components
+
+### Buttons (Pills)
+Confident and tactile: round, solid, and quick to respond.
+- **Shape:** fully round (999px), 44px tall by default, 0.9375rem at 640.
+- **Yellow:** the primary action, Highlighter Yellow with Ink on Yellow; lightens to #f7e06a on hover.
+- **Light:** the secondary action, Ink fill with Canvas text; pure white on hover.
+- **Ghost:** transparent with a 1px inset Line ring and Ink text; fills with Tile and a lighter ring on hover.
+- **Small:** 36px tall, 0.875rem, for the top bar and inside tiles (Copy).
+- **Hover / Active:** rise 2px on the spring with the pill-lift shadow; press scales to 0.97 in 0.1s. Icons sit at 1.05em beside the label.
+
+### Arrow Link
+A text link in Selection Blue at 620 with a trailing arrow that slides 4px on the spring on hover; the text underlines on hover.
+
+### Chips
+- **Style:** Tile 2 fill, Ink 2 text, Label type, 30px tall, fully round.
+- **State:** none. Chips are facts (a stack, a date), never buttons, and never take hover or a pointer.
+
+### Tiles
+- **Corner Style:** 22px.
+- **Background:** Tile, flat, no border and no shadow at rest.
+- **Internal Padding:** 22px (contact tiles 22px 22px 24px).
+- A tile that can be selected carries a `data-layer` name and is framed by the moving selection.
+
+### Static Frame
+A design-tool frame drawn around content that is always "selected": a 1px Selection Blue box set out by a fluid pad (clamp(8px, 1vw, 14px)), four square handles, an optional layer tag above its top-left corner, and an optional live size readout centred under it that reports the framed element's real pixel size as the window changes. Used for the hero name and page titles.
+
+### Moving Selection (signature)
+One frame per page that follows the visitor. Any element with `data-layer` is a target; the tag shows its layer name, and `data-pad` overrides the gap (0 for list rows that already have their own padding; 12px by default). It follows hover with a mouse, keyboard focus (and stays while focus is inside), and on touch screens the target crossing the middle of the viewport as they scroll. It glides between targets (transform, width and height over 0.38s ease-out), appears in place with a fade rather than flying in, handles settle on the spring, and the selected element gets `is-selected` (its secondary text brightens to Ink). It is decoration, `aria-hidden`, and nothing depends on it.
+
+### Decision Board (signature)
+The hero's board: a dot grid (1.1px dots on a 22px pitch, masked to fade at its edges) with three small sketch tiles, each a drawn diagram of one Progresso behaviour with a caption. Its own selection frame cycles between them every 3.2s while nobody points, and each sketch plays its behaviour as it is selected (a figure types in and "Saved" appears; a row swipes away and Undo shows; a faint last-time figure is tapped in). Under Reduce Motion the sketches stay still.
+
+### Navigation (Menu Pill)
+A pill floating at bottom centre (48px, Float fill with a Float Line ring and the float shadow), "Menu" with a round Ink plus that turns 45deg to a close. It opens a panel above it (26px corners) of large links (1.375rem at 760, 52px rows, an arrow that turns blue and slides on hover) and a foot with the Email and Resume pills. Escape, a click outside or a link closes it; the panel is inert while closed.
+
+### Contact Tiles
+A row of tiles, each a grey label over a large value (clamp(1.125rem, 1.6vw, 1.375rem) at 680): the email address with a small ghost Copy pill in its corner that turns to "Copied" with a check for 2.2s and announces it politely; LinkedIn, GitHub and the resume with a Selection Blue arrow that nudges up and right on hover.
+
+### Closing Word
+"Let's talk", the email link, set at container width, 880 weight, cropped at its foot. It rises from 40% below into place as it arrives (1.2s ease-out) and turns Highlighter Yellow on hover.
+
+### Motion
+Two easings: ease-out `cubic-bezier(0.16, 1, 0.3, 1)` for glides and reveals, spring `cubic-bezier(0.34, 1.4, 0.64, 1)` for small overshoots (pill lift, arrows, handles, the sticker, the menu plus). One reveal for section titles and key blocks: content is visible by default, and only with script and no Reduce Motion does it start 28px low and transparent and rise in over 0.9s as it enters view. Under Reduce Motion smooth scrolling is off and every transition and animation is cut to nothing.
+
+### Browser Surfaces
+The page sets `color-scheme: dark`. Text selection is Deep Selection Fill under white; the caret and native control accents are Selection Blue; the scrollbar is #48484f on the canvas. Keyboard focus is a selection: a 1.5px Selection Blue outline 4px out with 4px corners. The skip link is a yellow pill that drops in from above on focus.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** give anything worth inspecting a `data-layer` name so the moving selection can frame and label it.
+- **Do** keep Selection Blue for lines, text and focus, and Deep Selection Fill only under white text.
+- **Do** raise surfaces by tile steps (canvas, tile, tile-2, tile-3) before reaching for a shadow.
+- **Do** set display type in Mona Sans at 820-880 with -0.035em to -0.045em tracking and leading under 1.
+- **Do** keep content visible without script and still under Reduce Motion; motion only adds.
+- **Do** use one yellow pill per action group, paired with a light or ghost pill.
+
+### Don't:
+- **Don't** build a dark hero over a grid of tech-badge cards.
+- **Don't** make a chip clickable; actions are pills.
+- **Don't** put white text on Selection Blue (#6a88ff); use the fill.
+- **Don't** use #12110f anywhere but Progresso's own card and phone.
+- **Don't** set labels in uppercase or add small labels above headings.
+- **Don't** use hard offset shadows or rounded selection frames.

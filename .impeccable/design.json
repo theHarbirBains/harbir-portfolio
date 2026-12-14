@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:00:00Z",
+  "title": "Design System: Harbir Bains",
+  "extensions": {
+    "colorMeta": {
+      "canvas": { "role": "neutral", "displayName": "Charcoal Canvas", "canonical": "#1b1b1d", "tonalRamp": ["#0e0e0f", "#141415", "#1b1b1d", "#242427", "#2e2e32", "#38383d", "#48484f", "#5e5e66"] },
+      "tile": { "role": "neutral", "displayName": "Tile", "canonical": "#242427", "tonalRamp": ["#141415", "#1b1b1d", "#242427", "#2e2e32", "#38383d", "#48484f", "#5e5e66", "#7a7a83"] },
+      "tile-2": { "role": "neutral", "displayName": "Tile 2", "canonical": "#2e2e32", "tonalRamp": ["#1b1b1d", "#242427", "#2e2e32", "#38383d", "#48484f", "#5e5e66", "#7a7a83", "#9a9aa4"] },
+      "tile-3": { "role": "neutral", "displayName": "Tile 3", "canonical": "#38383d", "tonalRamp": ["#242427", "#2e2e32", "#38383d", "#48484f", "#5e5e66", "#7a7a83", "#9a9aa4", "#b0b0b9"] },
+      "line": { "role": "neutral", "displayName": "Line", "canonical": "#38383d", "tonalRamp": ["#242427", "#2e2e32", "#38383d", "#48484f", "#5e5e66", "#7a7a83", "#9a9aa4", "#b0b0b9"] },
+      "float": { "role": "neutral", "displayName": "Float", "canonical": "#2c2c30", "tonalRamp": ["#18181a", "#202023", "#2c2c30", "#36363b", "#404046", "#55555c", "#707078", "#90909a"] },
+      "float-hover": { "role": "neutral", "displayName": "Float Hover", "canonical": "#36363b", "tonalRamp": ["#202023", "#2c2c30", "#36363b", "#404046", "#55555c", "#707078", "#90909a", "#b0b0b9"] },
+      "float-line": { "role": "neutral", "displayName": "Float Line", "canonical": "#404046", "tonalRamp": ["#2c2c30", "#36363b", "#404046", "#55555c", "#707078", "#90909a", "#b0b0b9", "#d4d4da"] },
+      "ink": { "role": "neutral", "displayName": "Ink", "canonical": "#f3f2ee", "tonalRamp": ["#3a3a37", "#5a5955", "#7c7b76", "#9e9d98", "#c0bfba", "#dad9d4", "#f3f2ee", "#fbfaf8"] },
+      "ink-2": { "role": "neutral", "displayName": "Ink 2", "canonical": "#b0b0b9", "tonalRamp": ["#2e2e32", "#48484f", "#62626a", "#7e7e87", "#9a9aa4", "#b0b0b9", "#cbcbd2", "#e6e6ea"] },
+      "ink-3": { "role": "neutral", "displayName": "Ink 3", "canonical": "#9a9aa4", "tonalRamp": ["#2e2e32", "#48484f", "#62626a", "#7e7e87", "#9a9aa4", "#b0b0b9", "#cbcbd2", "#e6e6ea"] },
+      "select": { "role": "primary", "displayName": "Selection Blue", "canonical": "#6a88ff", "tonalRamp": ["#141c4a", "#1f2c78", "#2b3fb0", "#3b58ee", "#6a88ff", "#93a8ff", "#bccaff", "#e3e9ff"] },
+      "select-fill": { "role": "primary", "displayName": "Deep Selection Fill", "canonical": "#3b58ee", "tonalRamp": ["#141c4a", "#1f2c78", "#2b3fb0", "#3b58ee", "#6a88ff", "#93a8ff", "#bccaff", "#e3e9ff"] },
+      "yellow": { "role": "secondary", "displayName": "Highlighter Yellow", "canonical": "#f2d64b", "tonalRamp": ["#3d330c", "#6b5a15", "#9c8420", "#cbad2f", "#f2d64b", "#f7e06a", "#fbeca0", "#fef8d8"] },
+      "on-yellow": { "role": "secondary", "displayName": "Ink on Yellow", "canonical": "#141411", "tonalRamp": ["#0a0a08", "#141411", "#22221d", "#33332c", "#4a4a40", "#66665a", "#888878", "#aaaa99"] },
+      "progresso": { "role": "tertiary", "displayName": "Progresso Ground", "canonical": "#12110f", "tonalRamp": ["#080807", "#12110f", "#1e1c19", "#2c2a25", "#3d3a33", "#524e45", "#6c675b", "#8a8475"] }
+    },
+    "typographyMeta": {
+      "display-hero": { "displayName": "Hero Name", "purpose": "The name in the first viewport, one word a line, inside a static frame." },
+      "display-xl": { "displayName": "Display XL", "purpose": "The largest page titles." },
+      "display-l": { "displayName": "Display L", "purpose": "A lead section's title." },
+      "display-m": { "displayName": "Display M", "purpose": "Section titles." },
+      "lede": { "displayName": "Lede", "purpose": "One-line introductions under a title, 30-34ch." },
+      "body": { "displayName": "Body", "purpose": "Reading text, 52-56ch." },
+      "label": { "displayName": "Label", "purpose": "Definition terms, footnotes, the footer; Ink 3, sentence case." },
+      "tag": { "displayName": "Tag", "purpose": "Layer tags and live size readouts on selection frames." }
+    },
+    "shadows": [
+      { "name": "pill-lift", "value": "0 10px 24px -12px rgba(0, 0, 0, 0.55)", "purpose": "A pill on hover as it rises 2px." },
+      { "name": "sketch", "value": "0 0 0 1px #313136, 0 18px 40px -22px rgba(0, 0, 0, 0.75)", "purpose": "The decision board's drawn tiles." },
+      { "name": "sticker", "value": "0 0 0 1px rgba(243, 242, 238, 0.1), 0 22px 44px -16px rgba(0, 0, 0, 0.75)", "purpose": "The tilted Progresso card laid over the name." },
+      { "name": "float", "value": "0 0 0 1px var(--float-line), 0 14px 34px -14px rgba(0, 0, 0, 0.7)", "purpose": "The floating menu pill." },
+      { "name": "float-panel", "value": "0 0 0 1px var(--float-line), 0 24px 60px -20px rgba(0, 0, 0, 0.75)", "purpose": "The menu's open panel." },
+      { "name": "focus", "value": "outline: 1.5px solid var(--select); outline-offset: 4px; border-radius: 4px", "purpose": "Keyboard focus, drawn as a selection." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Glides and reveals: the moving selection (0.38s), the section reveal (0.9s, 28px rise), the closing word (1.2s)." },
+      { "name": "ease-spring", "value": "cubic-bezier(0.34, 1.4, 0.64, 1)", "purpose": "Small overshoots: pill lift (0.35s), arrows, frame handles, the sticker's tilt, the menu plus." },
+      { "name": "press", "value": "scale(0.97) over 0.1s", "purpose": "Pill and menu press." },
+      { "name": "board-cycle", "value": "3200ms", "purpose": "The decision board's selection moves on while nobody points." },
+      { "name": "reduce-motion", "value": "transition-duration: 0.01ms; animation-duration: 0.01ms; scroll-behavior: auto", "purpose": "Everything still under Reduce Motion; content is visible without motion." }
+    ],
+    "breakpoints": [
+      { "name": "tiles-2", "value": "720px" },
+      { "name": "work", "value": "900px" },
+      { "name": "hero-split", "value": "980px" },
+      { "name": "contact-row", "value": "1100px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Yellow Pill",
+      "kind": "button",
+      "refersTo": "pill-yellow",
+      "description": "The primary action on a screen.",
+      "html": "<a class=\"ds-pill ds-pill--yellow\" href=\"#\">Email me</a>",
+      "css": ".ds-pill { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: 0 1.15em; border-radius: 999px; border: 0; font-family: 'Mona Sans', system-ui, sans-serif; font-size: .9375rem; font-weight: 640; letter-spacing: -.005em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .35s cubic-bezier(.34,1.4,.64,1), background-color .2s ease, box-shadow .3s cubic-bezier(.16,1,.3,1); } .ds-pill--yellow { background: #f2d64b; color: #141411; } .ds-pill--yellow:hover { background: #f7e06a; transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(0,0,0,.55); } .ds-pill:active { transform: scale(.97); transition-duration: .1s; } .ds-pill:focus-visible { outline: 1.5px solid #6a88ff; outline-offset: 4px; }"
+    },
+    {
+      "name": "Light Pill",
+      "kind": "button",
+      "refersTo": "pill-light",
+      "description": "The secondary action beside a yellow pill.",
+      "html": "<a class=\"ds-pill-light\" href=\"#\">Resume</a>",
+      "css": ".ds-pill-light { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.15em; border-radius: 999px; background: #f3f2ee; color: #1b1b1d; font-family: 'Mona Sans', system-ui, sans-serif; font-size: .9375rem; font-weight: 640; text-decoration: none; transition: transform .35s cubic-bezier(.34,1.4,.64,1), background-color .2s ease, box-shadow .3s cubic-bezier(.16,1,.3,1); } .ds-pill-light:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(0,0,0,.55); } .ds-pill-light:active { transform: scale(.97); } .ds-pill-light:focus-visible { outline: 1.5px solid #6a88ff; outline-offset: 4px; }"
+    },
+    {
+      "name": "Ghost Pill",
+      "kind": "button",
+      "refersTo": "pill-ghost",
+      "description": "A quiet action, often small, inside a tile or the menu.",
+      "html": "<button class=\"ds-pill-ghost\" type=\"button\">Copy</button>",
+      "css": ".ds-pill-ghost { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .95em; border-radius: 999px; border: 0; background: transparent; color: #f3f2ee; box-shadow: inset 0 0 0 1px #38383d; font-family: 'Mona Sans', system-ui, sans-serif; font-size: .875rem; font-weight: 640; cursor: pointer; transition: transform .35s cubic-bezier(.34,1.4,.64,1), background-color .2s ease, box-shadow .3s ease; } .ds-pill-ghost:hover { background: #242427; box-shadow: inset 0 0 0 1px #4a4a51; transform: translateY(-2px); } .ds-pill-ghost:focus-visible { outline: 1.5px solid #6a88ff; outline-offset: 4px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "A fact (stack, date), never a button.",
+      "html": "<span class=\"ds-chip\">TypeScript</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 .8em; border-radius: 999px; background: #2e2e32; color: #b0b0b9; font-family: 'Mona Sans', system-ui, sans-serif; font-size: .8125rem; font-weight: 560; white-space: nowrap; }"
+    },
+    {
+      "name": "Tile",
+      "kind": "card",
+      "refersTo": "tile",
+      "description": "A flat raised surface on the canvas.",
+      "html": "<div class=\"ds-tile\"><span class=\"ds-label\">Email</span><span class=\"ds-value\">theharbirbains@gmail.com</span></div>",
+      "css": ".ds-tile { display: flex; flex-direction: column; justify-content: space-between; gap: 36px; min-height: 150px; padding: 22px 22px 24px; border-radius: 22px; background: #242427; color: #f3f2ee; font-family: 'Mona Sans', system-ui, sans-serif; } .ds-label { font-size: .8125rem; font-weight: 560; color: #9a9aa4; } .ds-value { font-size: 1.25rem; font-weight: 680; letter-spacing: -.02em; }"
+    },
+    {
+      "name": "Selection Frame",
+      "kind": "custom",
+      "refersTo": "selection-tag",
+      "description": "The design-tool frame: blue box, square handles, a layer tag and a live size.",
+      "html": "<div class=\"ds-frame\"><span class=\"ds-frame__content\">Harbir</span><span class=\"ds-frame__box\"><span class=\"ds-frame__tag\">Decision 01 · Saves as you type</span><i class=\"ds-h ds-tl\"></i><i class=\"ds-h ds-tr\"></i><i class=\"ds-h ds-bl\"></i><i class=\"ds-h ds-br\"></i><span class=\"ds-frame__dims\">412 × 168</span></span></div>",
+      "css": ".ds-frame { position: relative; display: inline-block; margin: 32px 16px; color: #f3f2ee; font-family: 'Mona Sans', system-ui, sans-serif; } .ds-frame__content { font-size: 4rem; font-weight: 860; letter-spacing: -.045em; line-height: .84; } .ds-frame__box { position: absolute; inset: -12px; border: 1px solid #6a88ff; pointer-events: none; } .ds-h { position: absolute; width: 9px; height: 9px; background: #1b1b1d; border: 1.5px solid #6a88ff; } .ds-tl { left: -5px; top: -5px; } .ds-tr { right: -5px; top: -5px; } .ds-bl { left: -5px; bottom: -5px; } .ds-br { right: -5px; bottom: -5px; } .ds-frame__tag, .ds-frame__dims { position: absolute; border-radius: 4px; background: #3b58ee; color: #fff; font-size: .75rem; font-weight: 600; line-height: 1.1; white-space: nowrap; } .ds-frame__tag { left: -1px; bottom: calc(100% + 6px); padding: 3px 7px 4px; } .ds-frame__dims { left: 50%; top: calc(100% + 7px); translate: -50% 0; padding: 2px 6px 3px; font-size: .6875rem; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Menu Pill",
+      "kind": "nav",
+      "refersTo": "menu-pill",
+      "description": "The floating bottom-centre navigation.",
+      "html": "<button class=\"ds-menu\" type=\"button\"><span>Menu</span><span class=\"ds-menu__plus\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></span></button>",
+      "css": ".ds-menu { display: inline-flex; align-items: center; gap: 14px; min-height: 48px; padding: 0 10px 0 22px; border: 0; border-radius: 999px; background: #2c2c30; color: #f3f2ee; font-family: 'Mona Sans', system-ui, sans-serif; font-size: .9375rem; font-weight: 640; cursor: pointer; box-shadow: 0 0 0 1px #404046, 0 14px 34px -14px rgba(0,0,0,.7); transition: transform .35s cubic-bezier(.34,1.4,.64,1), background-color .2s ease; } .ds-menu:hover { background: #36363b; } .ds-menu:hover .ds-menu__plus { rotate: 45deg; } .ds-menu:active { transform: scale(.97); } .ds-menu:focus-visible { outline: 1.5px solid #6a88ff; outline-offset: 4px; } .ds-menu__plus { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f3f2ee; color: #1b1b1d; transition: rotate .45s cubic-bezier(.34,1.4,.64,1); }"
+    },
+    {
+      "name": "Arrow Link",
+      "kind": "custom",
+      "description": "A blue text link whose arrow slides on the spring.",
+      "html": "<a class=\"ds-arrow\" href=\"#\">See Progresso<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M13 6l6 6-6 6\"/></svg></a>",
+      "css": ".ds-arrow { display: inline-flex; align-items: center; gap: .45em; color: #6a88ff; font-family: 'Mona Sans', system-ui, sans-serif; font-weight: 620; text-decoration: none; text-underline-offset: .22em; } .ds-arrow svg { width: 1em; height: 1em; transition: transform .35s cubic-bezier(.34,1.4,.64,1); } .ds-arrow:hover { text-decoration: underline; } .ds-arrow:hover svg { transform: translateX(4px); } .ds-arrow:focus-visible { outline: 1.5px solid #6a88ff; outline-offset: 4px; border-radius: 4px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Dark Canvas, Selected",
+    "overview": "The site is a design-tool board turned dark. A true charcoal canvas holds flat raised tiles, an off-white heavy grotesk set huge and tight, and one electric-blue selection frame with square handles and a layer-name tag that follows whatever the visitor points at: hover with a mouse, focus with a keyboard, the element crossing mid-screen on a phone. Content is framed, named and measured the way work is on a Framer board, so the product decisions it shows read as inspectable objects rather than paragraphs.\n\nDensity is low and scale is high. Display type runs to 12.5rem with tracking near -0.04em and leading under 0.9; everything around it is quiet: tonal tiles a few steps off the canvas, grey ink for secondary text, and two accents with strict jobs (blue selects, yellow acts). Depth comes from tone first and from soft, long, low shadows only on things that float or are laid on top (the menu pill, the tilted sticker card, the board's sketches).\n\nThis is a dark take on Victoria's Framer-portfolio language, pinned by Harbir. It refuses the developer-portfolio default of a dark hero over a grid of tech-badge cards.",
+    "keyCharacteristics": [
+      "Charcoal canvas, tiles raised by tone in three steps.",
+      "One selection blue for frames, lines and links; its deeper fill only under white tag text.",
+      "Highlighter yellow for the primary action and for marks of success.",
+      "Mona Sans alone, from 400 to 880, with display type set huge, tight and balanced.",
+      "Pills for actions, chips for facts, frames for focus.",
+      "Motion is an ease-out glide plus a small spring overshoot; nothing moves under Reduce Motion."
+    ],
+    "rules": [
+      { "name": "The Blue Selects Rule", "body": "Selection Blue means \"this is selected, focused or a link\". It never fills a button and never appears as decoration; the one text use beyond links is the half-blue, half-white statement line (the hero lede, the contact line, the case study's closing offer).", "section": "colors" },
+      { "name": "The Two Blues Rule", "body": "Lines and text use select; filled tags under white text use select-fill. Never put white text on select.", "section": "colors" },
+      { "name": "The Yellow Acts Rule", "body": "Yellow is for the one primary action on a screen and for marks of a good outcome. A screen has one yellow pill per group of actions, never two.", "section": "colors" },
+      { "name": "The Progresso Ground Rule", "body": "#12110f belongs to Progresso's card and phone alone, so the app reads as its own object laid on the canvas.", "section": "colors" },
+      { "name": "The Tight Display Rule", "body": "Display type is always tracked between -0.035em and -0.045em with leading under 1. Loosening it breaks the poster scale the canvas depends on.", "section": "typography" },
+      { "name": "The No Caps Rule", "body": "No uppercase labels anywhere. Labels are small, grey and in sentence case.", "section": "typography" },
+      { "name": "The Tone Before Shadow Rule", "body": "A surface is raised by moving one tile step, not by a shadow. A shadow means the object floats or is laid on top.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do give anything worth inspecting a `data-layer` name so the moving selection can frame and label it.",
+      "Do keep Selection Blue for lines, text and focus, and Deep Selection Fill only under white text.",
+      "Do raise surfaces by tile steps (canvas, tile, tile-2, tile-3) before reaching for a shadow.",
+      "Do set display type in Mona Sans at 820-880 with -0.035em to -0.045em tracking and leading under 1.",
+      "Do keep content visible without script and still under Reduce Motion; motion only adds.",
+      "Do use one yellow pill per action group, paired with a light or ghost pill."
+    ],
+    "donts": [
+      "Don't build a dark hero over a grid of tech-badge cards.",
+      "Don't make a chip clickable; actions are pills.",
+      "Don't put white text on Selection Blue (#6a88ff); use the fill.",
+      "Don't use #12110f anywhere but Progresso's own card and phone.",
+      "Don't set labels in uppercase or add small labels above headings.",
+      "Don't use hard offset shadows or rounded selection frames."
+    ]
+  }
+}
