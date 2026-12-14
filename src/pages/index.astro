@@ -16,27 +16,21 @@ import pMark from '../assets/progresso-p.png';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
+import vestPhoto from '../assets/harbir-vest.png';
 import { person, hero, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 // His name, a letter at a time, so it can blur in as you scroll (scripts/hero.ts).
 const nameWords = ['Harbir', 'Bains'];
-// Prints pinned beside him on the opening page, each opening its part of the page. The last is
-// nearest him (and, on a phone, in front).
+// Prints that take his place once he's gone, a centred row above his name, his degree in the
+// middle; each opens its part of the page.
 const prints = [
   {
     img: gymPhoto,
     alt: 'Harbir curling dumbbells at the gym',
     title: 'Personal training',
     href: '#training',
-    tilt: -4,
-  },
-  {
-    img: guitarPhoto,
-    alt: 'Harbir playing an acoustic guitar on a picnic bench',
-    title: 'Guitar',
-    href: '#guitar',
-    tilt: 5,
+    tilt: -3,
   },
   {
     img: degreePhoto,
@@ -44,7 +38,14 @@ const prints = [
     title: 'BSc Computer Science',
     note: 'Laurier · 2026',
     href: '#education',
-    tilt: -6,
+    tilt: 0,
+  },
+  {
+    img: guitarPhoto,
+    alt: 'Harbir playing an acoustic guitar on a picnic bench',
+    title: 'Guitar',
+    href: '#guitar',
+    tilt: 3,
   },
 ];
 ---
@@ -71,6 +72,20 @@ const prints = [
         <div class="hero__me" data-me>
           <div class="hero__rise">
             <Portrait variant={hero.photo} />
+          </div>
+        </div>
+
+        <!-- Him again, in a waistcoat, looking down towards the scroll cue: only before you scroll. -->
+        <div class="hero__vest" data-vest>
+          <div class="hero__rise hero__rise--vest">
+            <Image
+              src={vestPhoto}
+              alt="Harbir in a black waistcoat, looking down"
+              widths={[360, 540, 718]}
+              sizes="(min-width: 980px) 34vw, 72vw"
+              class="hero__vest-img"
+              loading="eager"
+            />
           </div>
         </div>
 
@@ -118,7 +133,7 @@ const prints = [
           </div>
         </div>
 
-        <!-- Prints pinned beside him (the gym, his guitar, his degree): they arrive with his words. -->
+        <!-- Prints (the gym, his degree, his guitar): once he's gone, they take his place. -->
         <div class="prints">
           {
             prints.map((p) => (
@@ -127,7 +142,7 @@ const prints = [
                   src={p.img}
                   alt={p.alt}
                   widths={[200, 400, 600]}
-                  sizes="(min-width: 980px) 196px, 96px"
+                  sizes="(min-width: 980px) 230px, 30vw"
                   class="print__photo"
                   loading="eager"
                 />
@@ -323,6 +338,9 @@ const prints = [
     height: auto;
   }
   .hero__stage {
+    /* Where his words start, and how much of the top a bar takes (the nav, or the top bar). */
+    --words-top: 49svh;
+    --clear: 64px;
     position: sticky;
     top: 0;
     height: 100svh;
@@ -364,7 +382,7 @@ const prints = [
     z-index: 4;
     left: 0;
     right: 0;
-    top: 49%;
+    top: var(--words-top);
     display: grid;
     justify-items: center;
     padding-inline: var(--gutter);
@@ -432,23 +450,33 @@ const prints = [
   }
 
 
-  /* Prints pinned beside him, on the side away from the moon. On a phone, a loose cascade with
-     each face showing; on a wider screen, a row, staggered and tilted as if just put up. Each
-     straightens and lifts under the cursor and opens its part of the page. */
+  /* The prints, once he's gone: a centred row in his place, between the top bar and his name,
+     equally spaced, each as large as the room allows. Each straightens and lifts under the
+     cursor and opens its part of the page. */
   .prints {
-    --w: min(96px, 12svh);
-    --dy: calc(var(--w) * 0.55);
+    /* Equal gaps, and tilts that mirror each other (left, straight, right), so the spacing reads even. */
+    --gap: clamp(18px, 4.6vw, 48px);
+    --w: min(
+      230px,
+      calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3),
+      calc((var(--words-top) - var(--clear) - 76px) * 0.72)
+    );
     position: absolute;
     z-index: 4;
-    top: 14%;
-    left: max(8px, calc(50% - 300px));
-    width: calc(var(--w) + 22px);
-    height: calc(var(--w) * 4 / 3 + 30px + var(--dy) * 2);
+    left: 0;
+    right: 0;
+    top: var(--clear);
+    bottom: calc(100% - var(--words-top) + 14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap);
+    pointer-events: none;
   }
   .print {
-    position: absolute;
+    flex: none;
     width: var(--w);
-    padding: 5px 5px 0;
+    padding: clamp(5px, 0.6vw, 9px) clamp(5px, 0.6vw, 9px) 0;
     border-radius: 4px;
     background: var(--paper-3);
     color: var(--paper-ink);
@@ -456,25 +484,13 @@ const prints = [
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.5) inset,
       0 18px 34px -16px rgba(0, 0, 0, 0.85);
+    pointer-events: auto;
     rotate: var(--tilt);
     transition:
       rotate 0.5s var(--ease-spring),
       translate 0.5s var(--ease-spring);
   }
-  .print:nth-child(1) {
-    top: 0;
-    left: 0;
-  }
-  .print:nth-child(2) {
-    top: var(--dy);
-    left: 22px;
-  }
-  .print:nth-child(3) {
-    top: calc(var(--dy) * 2);
-    left: 6px;
-  }
   .print:hover {
-    z-index: 1;
     rotate: 0deg;
     translate: 0 -4px;
   }
@@ -488,24 +504,40 @@ const prints = [
   }
   .print__cap {
     display: grid;
-    padding: 5px 2px 6px;
+    padding: 6px 2px 8px;
     line-height: 1.2;
   }
   .print__cap b {
-    font-size: 0.625rem;
+    font-size: clamp(0.625rem, 0.9vw, 0.8125rem);
     font-weight: 720;
     letter-spacing: -0.005em;
   }
   .print__cap span {
-    font-size: 0.5625rem;
+    font-size: clamp(0.5625rem, 0.8vw, 0.75rem);
     color: rgb(38 36 31 / 0.66);
   }
-  @media (max-width: 979px) and (max-height: 700px) {
-    .prints {
-      --w: 64px;
-      --dy: calc(var(--w) * 0.5);
-      top: 10%;
-    }
+
+  /* Him again, in a waistcoat, low on the left among the undergrowth, before you scroll. */
+  .hero__vest {
+    position: absolute;
+    z-index: 2;
+    left: -14%;
+    bottom: -1%;
+    height: 40%;
+    aspect-ratio: 718 / 727;
+    will-change: transform, opacity;
+  }
+  .hero__vest-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+    filter: brightness(0.92) drop-shadow(1.5px -1px 0 rgb(var(--moon-rgb) / 0.18));
+  }
+  .hero__rise--vest {
+    transition-delay: 0.24s;
   }
 
   /* Before anything else, one quiet line says there's more below. */
@@ -565,44 +597,15 @@ const prints = [
       top: 9%;
       height: min(118%, 1100px);
     }
-    .prints {
-      --w: min(clamp(96px, calc((50vw - 150px - var(--gutter) - 56px) / 3), 196px), 21svh);
-      top: max(128px, 14%);
-      left: auto;
-      right: calc(50% + 150px);
-      display: flex;
-      align-items: flex-start;
-      gap: 28px;
-      width: auto;
-      height: auto;
+    .hero__vest {
+      left: max(-2%, calc(50% - 640px));
+      height: 52%;
     }
-    .print,
-    .print:nth-child(1),
-    .print:nth-child(2),
-    .print:nth-child(3) {
-      position: relative;
-      top: auto;
-      left: auto;
-      padding: 8px 8px 0;
-    }
-    .print:nth-child(2) {
-      margin-top: 30px;
-    }
-    .print:nth-child(3) {
-      margin-top: 8px;
-    }
-    .print__cap {
-      padding: 8px 3px 10px;
-    }
-    .print__cap b {
-      font-size: 0.8125rem;
-    }
-    .print__cap span {
-      font-size: 0.75rem;
+    .hero__stage {
+      --words-top: 57svh;
     }
     .hero__words {
       --ns: min(10.4vw, 15svh);
-      top: 57%;
       width: fit-content;
       margin-inline: auto;
       padding-inline: 0;
@@ -636,8 +639,13 @@ const prints = [
   }
   /* A short phone: the words start higher. */
   @media (max-width: 979px) and (max-height: 700px) {
-    .hero__words {
-      top: 46%;
+    .hero__stage {
+      --words-top: 46svh;
+    }
+  }
+  @media (min-width: 1100px) {
+    .hero__stage {
+      --clear: 128px;
     }
   }
 
