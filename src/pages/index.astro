@@ -300,13 +300,15 @@ const nameWords = ['Harbir', 'Bains'];
     min-height: 560px;
     overflow: hidden;
   }
+  /* Before you scroll, he fills the screen: his head just under the top bar, the rest of him
+     running past the bottom edge into the ground. */
   .hero__me {
     position: absolute;
     z-index: 2;
     left: 0;
     right: 0;
-    bottom: 0;
-    height: 84%;
+    top: 64px;
+    height: 104%;
     aspect-ratio: 570 / 1056;
     margin-inline: auto;
     transform-origin: 50% 0;
@@ -316,7 +318,7 @@ const nameWords = ['Harbir', 'Bains'];
     aspect-ratio: 928 / 1104;
   }
   :global(html:not(.js)) .hero__me {
-    transform: scale(0.45);
+    transform: scale(0.36);
   }
   .hero__fog {
     position: absolute;
@@ -507,7 +509,8 @@ const nameWords = ['Harbir', 'Bains'];
 
   @media (min-width: 980px) {
     .hero__me {
-      height: 94%;
+      top: 9%;
+      height: min(118%, 1100px);
     }
     .degree {
       --w: min(200px, 21svh);
