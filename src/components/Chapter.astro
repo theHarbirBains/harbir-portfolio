@@ -1,0 +1,111 @@
+---
+// A chapter of the page: its big title slides into place as you arrive (the video's pinned
+// title), then stays beside its sections, with an index that lights the one you're reading.
+interface Props {
+  id: string;
+  title: string;
+  index?: { id: string; label: string }[];
+  class?: string;
+  flip?: boolean;
+  /** Title over the content instead of beside it, for chapters that need the full width. */
+  wide?: boolean;
+}
+const { id, title, index = [], class: className, flip = false, wide = false } = Astro.props;
+---
+
+<section class:list={['chapter', { 'chapter--wide': wide }, className]} id={id} aria-labelledby={`${id}-title`} data-flip={flip ? '' : undefined}>
+  <div class="chapter__grid wrap">
+    <div class="chapter__side">
+      <h2 class="chapter__title" id={`${id}-title`} data-chapter-title>{title}</h2>
+      {
+        index.length > 1 && (
+          <ol class="chapter__index" aria-label={`${title}: sections`}>
+            {index.map((s) => (
+              <li>
+                <a href={`#${s.id}`} data-subnav={s.id}>
+                  {s.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        )
+      }
+    </div>
+    <div class="chapter__body">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<style>
+  .chapter {
+    position: relative;
+    padding-top: clamp(96px, 12vw, 176px);
+  }
+  .chapter__grid {
+    display: grid;
+    gap: 36px;
+  }
+  .chapter__grid > * {
+    min-width: 0;
+  }
+  .chapter__title {
+    font-size: clamp(3rem, 9vw, 4.5rem);
+    font-weight: 840;
+    letter-spacing: -0.04em;
+    line-height: 0.9;
+    transform-origin: 0 100%;
+    will-change: transform;
+  }
+  .chapter__index {
+    display: none;
+    margin-top: 28px;
+    gap: 2px;
+  }
+  .chapter__index a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    color: var(--ink-3);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    transition: color 0.25s ease;
+  }
+  .chapter__index a::before {
+    content: '';
+    width: 14px;
+    height: 1.5px;
+    background: currentColor;
+    transition: width 0.35s var(--ease-out);
+  }
+  .chapter__index a:hover,
+  .chapter__index a.is-on {
+    color: var(--ink);
+  }
+  .chapter__index a.is-on::before {
+    width: 28px;
+    background: var(--select);
+  }
+  @media (min-width: 980px) {
+    .chapter:not(.chapter--wide) .chapter__title {
+      font-size: min(4.9vw, 5rem);
+    }
+    .chapter--wide .chapter__title {
+      font-size: clamp(3rem, 7.4vw, 6.25rem);
+    }
+    .chapter:not(.chapter--wide) .chapter__grid {
+      grid-template-columns: minmax(260px, 4fr) minmax(0, 8fr);
+      gap: clamp(48px, 6vw, 104px);
+    }
+    .chapter:not(.chapter--wide) .chapter__side {
+      position: sticky;
+      top: 96px;
+      align-self: start;
+    }
+    .chapter:not(.chapter--wide) .chapter__index {
+      display: grid;
+    }
+  }
+</style>

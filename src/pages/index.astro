@@ -3,17 +3,22 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
+import Chapter from '../components/Chapter.astro';
+import StorySection from '../components/StorySection.astro';
+import Folders from '../components/Folders.astro';
+import PortraitReveal from '../components/PortraitReveal.astro';
 import DecisionBoard from '../components/DecisionBoard.astro';
+import ProjectTabs from '../components/ProjectTabs.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
-import { person, decisions, progresso, projects, experience, toolkit } from '../data/site';
+import { person, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
 <Base
   title="Harbir Bains — Developer who designs for the person using it"
-  description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, and the decisions behind it."
+  description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience and his side hustles."
 >
   <header class="top wrap">
     {/* The photo's place: set person.photo in src/data/site.ts and it replaces the initials. */}
@@ -27,13 +32,34 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   </header>
 
   <main id="main">
-    <!-- ============ Hero ============ -->
-    <section class="hero wrap" aria-labelledby="hero-name">
-      <div class="hero__name">
-        <Frame dims class="name-frame">
-          <h1 class="hero__h1" id="hero-name"><span>Harbir</span><span>Bains</span></h1>
-        </Frame>
-        <a class="sticker" href="#progresso">
+    <!-- ============ Hero: the name sits behind him ============ -->
+    <section class="hero" id="top" data-hero aria-labelledby="hero-name">
+      <div class="hero__name" data-depth="name">
+        <div class="hero__rise">
+          <Frame dims class="name-frame">
+            <h1 class="hero__h1" id="hero-name"><span>Harbir</span> <span>Bains</span></h1>
+          </Frame>
+        </div>
+      </div>
+
+      <div class="hero__me" data-depth="me">
+        <div class="hero__rise hero__rise--me">
+          <PortraitReveal hint={false} />
+        </div>
+      </div>
+
+      <div class="hero__copy">
+        <p class="lede hero__lede">
+          <span class="blue">Developer and computer science grad</span>{' '}who designs for the person using it.
+        </p>
+        <div class="hero__actions">
+          <a class="pill pill--yellow" href={`mailto:${person.email}`}><Icon name="mail" />Email me</a>
+          <a class="pill pill--light" href={person.resume} download>Resume<Icon name="download" /></a>
+        </div>
+      </div>
+
+      <div class="hero__aside">
+        <a class="sticker" href="#work">
           <Image src={pMark} alt="" width={96} class="sticker__p" loading="eager" />
           <span class="sticker__text">
             <b>Progresso</b>
@@ -41,182 +67,58 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
           </span>
           <span class="visually-hidden">: see the fitness app I designed and built</span>
         </a>
-      </div>
-
-      <div class="hero__copy">
-        <p class="lede hero__lede">
-          <span class="blue">Developer and computer science grad</span>{' '}who designs for
-          the person using it.
+        <p class="label hero__hint">
+          <span class="hint-mouse">Hover over me to see the blueprint.</span>
+          <span class="hint-touch">Tap me to see the blueprint.</span>
         </p>
-        <div class="hero__actions">
-          <a class="pill pill--yellow" href={`mailto:${person.email}`}><Icon name="mail" />Email me</a>
-          <a class="pill pill--light" href={person.resume} download>Resume<Icon name="download" /></a>
-          <a class="arrow-link hero__more" href="#progresso">See Progresso<Icon name="arrow-down" /></a>
-        </div>
       </div>
-
-      <div class="hero__board">
-        <DecisionBoard />
-      </div>
-
-      <dl class="hero__now">
-        <dt class="label">Building</dt>
-        <dd>Progresso, a fitness app in TestFlight</dd>
-        <dt class="label">Studied</dt>
-        <dd>BSc Honours Computer Science, Wilfrid Laurier, 2026</dd>
-        <dt class="label">Email</dt>
-        <dd><a class="blue" href={`mailto:${person.email}`}>{person.email}</a></dd>
-      </dl>
     </section>
 
-    <!-- ============ Progresso ============ -->
-    <section class="section progresso wrap" id="progresso" aria-labelledby="progresso-title">
-      <div class="section__head">
-        <h2 class="display-l" id="progresso-title" data-reveal>Progresso</h2>
-        <ul class="chips">
-          <li class="chip">iPhone &amp; Android</li>
-          <li class="chip">{progresso.status}</li>
-          <li class="chip">{progresso.since}</li>
-        </ul>
-      </div>
-
-      <div class="progresso__grid">
-        <div class="progresso__side">
-          <div class="phone" data-layer="Progresso · its mark">
-            <span class="phone__island" aria-hidden="true"></span>
-            <!-- Swap in a screen recording here once there is one, e.g.
-                 <video src="/progresso.mp4" autoplay muted loop playsinline></video> -->
-            <Image src={pMark} alt="Progresso’s P mark" width={160} class="phone__p" />
+    <!-- ============ About ============ -->
+    <Chapter id="about" title="About me">
+      <div class="about">
+        <p class="about__hi">Hi, I’m <span class="blue">Harbir</span>.</p>
+        <p class="lede about__lede">I build software, and I care most about how it feels to use.</p>
+        <p class="about__body">
+          I lead Progresso, a fitness app for iPhone and Android, and I’ve built full-stack apps like a tournament app
+          used across three Shoppers Drug Mart stores. Before that I spent almost two years integrating and testing
+          systems at INETCOM, and I still lead shifts at Shoppers. Outside of code, I train people, play guitar and
+          build websites.
+        </p>
+        <dl class="about__facts">
+          <div class="tile" data-layer="Building">
+            <dt class="label">Building</dt>
+            <dd>Progresso, in TestFlight</dd>
           </div>
-          <p class="label progresso__note">
-            Screens of the app in use are on their way. Until then, I’m happy to{' '}<a
-              class="blue"
-              href={`mailto:${person.email}?subject=Progresso%20walkthrough`}>walk you through it</a
-            >.
-          </p>
-        </div>
-
-        <div class="progresso__main">
-          <p class="lede progresso__intro" data-reveal>{progresso.summary}</p>
-          <p class="progresso__how">
-            Every behaviour in it is a decision about the person using it, and each one is written
-            down with its reason. Here are eight.
-          </p>
-          <ol class="decisions" data-scroll-select>
-            {
-              decisions.map((d, i) => (
-                <li class="decision" data-pad="0" data-layer={`Decision ${pad(i)} · ${d.short}`}>
-                  <h3 class="decision__title">{d.title}</h3>
-                  <p class="decision__why">{d.why}</p>
-                </li>
-              ))
-            }
-          </ol>
-          <div class="progresso__foot">
-            <ul class="stack" aria-label="Built with">
-              {progresso.stack.map((s) => <li class="chip">{s}</li>)}
-            </ul>
-            <a class="arrow-link" href="/progresso">How it’s built, and why<Icon name="arrow-right" /></a>
+          <div class="tile" data-layer="Studied">
+            <dt class="label">Studied</dt>
+            <dd>BSc Honours Computer Science, Laurier, 2026</dd>
           </div>
-        </div>
+          <div class="tile" data-layer="Based">
+            <dt class="label">Based</dt>
+            <dd>{person.place}</dd>
+          </div>
+          <div class="tile" data-layer="Open to">
+            <dt class="label">Open to</dt>
+            <dd>Roles in software, product or IT</dd>
+          </div>
+        </dl>
       </div>
-    </section>
+    </Chapter>
 
-    <!-- ============ More work ============ -->
-    <section class="section wrap" id="work" aria-labelledby="work-title">
-      <div class="section__head">
-        <h2 class="display-m" id="work-title" data-reveal>Also built</h2>
+    <!-- ============ Experience: one section per job ============ -->
+    <Chapter id="experience" title="Experience" index={jobs.map((j) => ({ id: j.id, label: j.org ?? j.title }))}>
+      <div class="stories" data-rail data-scroll-select>
+        <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
+        {jobs.map((j) => <StorySection story={j} kind="job" />)}
       </div>
-      <div class="work">
-        {
-          projects.map((p) => (
-            <article class:list={['tile', 'project', `project--${p.id}`]} data-layer={p.name} data-reveal>
-              <h3 class="project__name">{p.name}</h3>
-              <p class="project__meta">
-                <b>{p.role}</b> · {p.kind} · <span class="tnum">{p.dates}</span>
-              </p>
-              <figure class="project__art">
-                {p.screen ? (
-                  <img src={p.screen} alt={`${p.name}, a screen`} loading="lazy" />
-                ) : p.id === 'sdm' ? (
-                  <svg viewBox="0 0 280 120" class="bracket" aria-hidden="true">
-                    <g class="bracket__lines">
-                      <path d="M64 13H82V39H100M64 39H82M64 79H82V105H100M64 105H82M164 39H182V72H200M164 105H182V72" />
-                    </g>
-                    <path class="bracket__win" d="M64 79H82V105H100M164 105H182V72H200" />
-                    <g class="bracket__slots">
-                      <rect x="0" y="6" width="64" height="14" rx="7" />
-                      <rect x="0" y="32" width="64" height="14" rx="7" />
-                      <rect x="0" y="72" width="64" height="14" rx="7" class="win" />
-                      <rect x="0" y="98" width="64" height="14" rx="7" />
-                      <rect x="100" y="32" width="64" height="14" rx="7" />
-                      <rect x="100" y="98" width="64" height="14" rx="7" class="win" />
-                    </g>
-                    <rect x="200" y="63" width="76" height="18" rx="9" class="bracket__champ" />
-                  </svg>
-                ) : (
-                  <div class="stock" aria-hidden="true">
-                    <div class="stock__row stock__head">
-                      <span>Item</span>
-                      <span>On hand</span>
-                    </div>
-                    <div class="stock__row">
-                      <i style="--w:62%" />
-                      <b class="tnum">248</b>
-                    </div>
-                    <div class="stock__row is-low">
-                      <i style="--w:44%" />
-                      <b class="tnum">12</b>
-                      <em>Low</em>
-                    </div>
-                    <div class="stock__row">
-                      <i style="--w:72%" />
-                      <b class="tnum">86</b>
-                    </div>
-                  </div>
-                )}
-                {!p.screen && (
-                  <figcaption class="label project__note">
-                    A sketch of what it does. Screens{p.link ? '' : ' and a link'} are on their way.
-                  </figcaption>
-                )}
-              </figure>
-              <ul class="project__lines">
-                {p.lines.map((l) => <li>{l}</li>)}
-              </ul>
-              {p.link && (
-                <a class="arrow-link" href={p.link} rel="noopener" target="_blank">
-                  See {p.name}
-                  <Icon name="arrow-up-right" />
-                </a>
-              )}
-            </article>
-          ))
-        }
-      </div>
-    </section>
 
-    <!-- ============ Experience ============ -->
-    <section class="section wrap" id="experience" aria-labelledby="exp-title">
-      <div class="section__head">
-        <h2 class="display-m" id="exp-title" data-reveal>Experience</h2>
+      <div class="edu tile" data-layer="Education">
+        <h3 class="edu__title">Education</h3>
+        <p class="edu__name">{education.title}</p>
+        <p class="edu__meta">{education.org} · {education.place} · <span class="tnum">{education.dates}</span></p>
+        <p class="edu__line">{education.line}</p>
       </div>
-      <ol class="roles" data-scroll-select>
-        {
-          experience.map((r) => (
-            <li class="role" data-pad="0" data-layer={r.org}>
-              <p class="role__dates label tnum">{r.dates}</p>
-              <div class="role__who">
-                <h3 class="role__title">{r.title}</h3>
-                <p class="role__org">
-                  {r.org} · {r.place}
-                </p>
-              </div>
-              <p class="role__line">{r.line}</p>
-            </li>
-          ))
-        }
-      </ol>
 
       <div class="toolkit">
         <h3 class="toolkit__title">Toolkit</h3>
@@ -231,7 +133,72 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
           }
         </dl>
       </div>
-    </section>
+    </Chapter>
+
+    <!-- ============ Side hustles: a folder each, then a section each ============ -->
+    <Chapter id="hustles" title="Side hustles" index={hustles.map((h) => ({ id: h.id, label: h.title }))}>
+      <p class="hustles__lede">What I do outside of my day job. Open a folder to jump to it.</p>
+      <Folders items={hustles} />
+      <div class="stories" data-rail data-scroll-select>
+        <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
+        {hustles.map((h) => <StorySection story={h} kind="hustle" />)}
+      </div>
+    </Chapter>
+
+    <!-- ============ Work: the word slides across, then the page flips into Progresso ============ -->
+    <Chapter id="work" title="Work" wide flip class="work">
+      <div class="bigslide" data-slide aria-hidden="true"><span>Progresso</span></div>
+
+      <div class="progresso" id="progresso">
+        <h3 class="visually-hidden">Progresso</h3>
+        <ul class="chips">
+          <li class="chip">iPhone &amp; Android</li>
+          <li class="chip">{progresso.status}</li>
+          <li class="chip">{progresso.since}</li>
+        </ul>
+
+        <div class="progresso__grid">
+          <div class="progresso__side">
+            <DecisionBoard />
+            <p class="label progresso__note">
+              Screens of the app in use are on their way. Until then, I’m happy to{' '}<a
+                class="blue"
+                href={`mailto:${person.email}?subject=Progresso%20walkthrough`}>walk you through it</a
+              >.
+            </p>
+          </div>
+
+          <div class="progresso__main">
+            <p class="lede progresso__intro">{progresso.summary}</p>
+            <p class="progresso__how">
+              Every behaviour in it is a decision about the person using it, and each one is written down with its
+              reason. Here are eight.
+            </p>
+            <ol class="decisions" data-scroll-select>
+              {
+                decisions.map((d, i) => (
+                  <li class="decision" data-pad="0" data-layer={`Decision ${pad(i)} · ${d.short}`}>
+                    <h4 class="decision__title">{d.title}</h4>
+                    <p class="decision__why">{d.why}</p>
+                  </li>
+                ))
+              }
+            </ol>
+            <div class="progresso__foot">
+              <ul class="stack" aria-label="Built with">
+                {progresso.stack.map((s) => <li class="chip">{s}</li>)}
+              </ul>
+              <a class="arrow-link" href="/progresso">How it’s built, and why<Icon name="arrow-right" /></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="also" id="also">
+        <h3 class="also__title">Also built</h3>
+        <ProjectTabs />
+      </div>
+    </Chapter>
 
     <!-- ============ Contact ============ -->
     <ContactBlock>
@@ -247,6 +214,8 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 <style>
   /* ---------- Top ---------- */
   .top {
+    position: relative;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -279,39 +248,139 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     gap: 8px;
   }
 
-  /* ---------- Hero ---------- */
+  /* ---------- Hero: the name behind him ---------- */
   .hero {
-    --ns: clamp(4.25rem, 26.5vw, 8.5rem);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 36px;
-    padding-top: clamp(40px, 7vh, 80px);
-    padding-bottom: 32px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px var(--gutter) 40px;
+    overflow: clip;
   }
   .hero__name {
     position: relative;
-    justify-self: start;
-    padding: 14px 0 0 14px;
+    z-index: 1;
+    will-change: transform;
   }
   .name-frame {
     width: fit-content;
     --frame-pad: clamp(10px, 1.1vw, 16px);
   }
   .hero__h1 {
+    --ns: clamp(4.5rem, 25vw, 9rem);
     font-size: var(--ns);
     font-weight: 860;
     letter-spacing: -0.045em;
     line-height: 0.84;
     padding-bottom: 0.04em;
+    text-align: center;
   }
   .hero__h1 span {
     display: block;
   }
+  .hero__me {
+    position: relative;
+    z-index: 2;
+    width: min(60vw, 300px);
+    margin-top: -13vw;
+    will-change: transform;
+  }
+  .hero__copy {
+    position: relative;
+    z-index: 3;
+    margin-top: 8px;
+    text-align: center;
+  }
+  .hero__lede {
+    max-width: 24ch;
+    margin-inline: auto;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .hero__aside {
+    display: none;
+  }
+
+  /* One authored entrance: the name rises, then he does. */
+  .hero__rise {
+    transition:
+      opacity 1s var(--ease-out),
+      translate 1.2s var(--ease-out);
+  }
+  .hero__rise--me {
+    transition-delay: 0.18s;
+  }
+  :global(.js) .hero:not(.is-ready) .hero__rise {
+    opacity: 0;
+    translate: 0 32px;
+  }
+  :global(.js) .hero:not(.is-ready) .hero__rise--me {
+    translate: 0 72px;
+  }
+
+  @media (min-width: 980px) {
+    .hero {
+      display: block;
+      height: max(640px, calc(100svh - 84px));
+      padding: 0;
+    }
+    .hero__name {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 17%;
+      display: flex;
+      justify-content: center;
+    }
+    .hero__h1 {
+      --ns: min(11.6vw, 20vh);
+      white-space: nowrap;
+    }
+    .hero__h1 span {
+      display: inline;
+    }
+    .hero__me {
+      position: absolute;
+      bottom: 0;
+      right: max(var(--gutter), calc(50vw - 430px));
+      width: auto;
+      height: 97%;
+      aspect-ratio: 570 / 1056;
+      margin: 0;
+    }
+    .hero__copy {
+      position: absolute;
+      left: var(--gutter);
+      bottom: clamp(28px, 7vh, 72px);
+      max-width: min(30rem, 36vw);
+      margin: 0;
+      text-align: left;
+    }
+    .hero__lede {
+      margin-inline: 0;
+    }
+    .hero__actions {
+      justify-content: flex-start;
+    }
+  }
+  @media (min-width: 1180px) {
+    .hero__aside {
+      position: absolute;
+      z-index: 3;
+      right: var(--gutter);
+      bottom: clamp(28px, 7vh, 72px);
+      display: grid;
+      justify-items: end;
+      gap: 16px;
+    }
+  }
 
   .sticker {
-    position: absolute;
-    left: calc(14px + var(--ns) * 2.05);
-    top: calc(14px + var(--ns) * 0.98);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -322,14 +391,13 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       0 0 0 1px rgba(243, 242, 238, 0.1),
       0 22px 44px -16px rgba(0, 0, 0, 0.75);
     text-decoration: none;
-    rotate: -8deg;
+    rotate: -6deg;
     transition:
       rotate 0.5s var(--ease-spring),
       translate 0.5s var(--ease-spring);
-    z-index: 2;
   }
   .sticker:hover {
-    rotate: -2deg;
+    rotate: -1deg;
     translate: 0 -4px;
   }
   .sticker__p {
@@ -346,98 +414,169 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .sticker__text b {
     font-size: 1rem;
     font-weight: 760;
-    letter-spacing: -0.015em;
   }
   .sticker__text span {
     font-size: 0.8125rem;
     color: var(--ink-2);
   }
+  .hint-touch {
+    display: none;
+  }
+  @media (hover: none) {
+    .hint-mouse {
+      display: none;
+    }
+    .hint-touch {
+      display: inline;
+    }
+  }
 
-  .hero__lede {
-    max-width: 24ch;
+  /* ---------- About ---------- */
+  .about__hi {
+    font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+    font-weight: 820;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .about__lede {
     margin-top: 18px;
+    max-width: 26ch;
   }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px;
-    margin-top: 26px;
+  .about__body {
+    margin-top: 22px;
+    max-width: 58ch;
+    color: var(--ink-2);
+    font-size: 1.125rem;
   }
-  .hero__more {
-    margin-left: 10px;
-    font-size: 0.9375rem;
-  }
-
-  /* The "now" note: a small block at the bottom left, clear of the menu pill. */
-  .hero__now {
+  .about__facts {
     display: grid;
-    grid-template-columns: 5.5rem minmax(0, 1fr);
-    gap: 6px 16px;
-    max-width: 34rem;
-    font-size: 0.9375rem;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .about__facts .tile {
+    padding: 18px 18px 20px;
+  }
+  .about__facts dd {
+    margin-top: 6px;
+    font-weight: 600;
     line-height: 1.35;
   }
-  .hero__now dt {
-    padding-top: 0.1em;
+
+  /* ---------- Stories with their timeline rail ---------- */
+  .stories {
+    position: relative;
   }
-  .hero__now a {
-    text-decoration: none;
+  .rail {
+    position: absolute;
+    left: 6px;
+    top: 54px;
+    bottom: 40px;
+    width: 1.5px;
+    background: var(--tile-3);
   }
-  .hero__now a:hover {
-    text-decoration: underline;
+  .rail__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--select);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+  }
+  .stories :global(.story:first-of-type) {
+    border-top: 0;
+    padding-top: 6px;
+  }
+  .stories :global(.story:first-of-type .story__dot) {
+    top: 14px;
   }
 
-  /* Small screens: the sticker sits on the frame's lower corner instead of over the name. */
-  @media (max-width: 979px) {
-    .sticker {
-      left: auto;
-      right: -10px;
-      top: calc(14px + var(--ns) * 1.62);
-      gap: 10px;
-      padding: 8px 14px 8px 8px;
-      border-radius: 16px;
-    }
-    .sticker__p {
-      width: 36px;
-      border-radius: 10px;
-      padding: 5px;
-    }
-    .hero__name :global(.frame__dims) {
-      left: 30%;
-    }
-    .hero__lede {
-      margin-top: 52px;
-    }
+  .edu {
+    margin-top: 40px;
+    padding: 26px;
+  }
+  .edu__title {
+    font-size: 1.25rem;
+    font-weight: 760;
+    letter-spacing: -0.02em;
+  }
+  .edu__name {
+    margin-top: 14px;
+    font-size: clamp(1.375rem, 2.2vw, 1.75rem);
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .edu__meta {
+    margin-top: 6px;
+    color: var(--ink-3);
+  }
+  .edu__line {
+    margin-top: 12px;
+    color: var(--ink-2);
+    max-width: 56ch;
   }
 
-  @media (min-width: 980px) {
-    .hero {
-      --ns: clamp(6.5rem, 14.6vw, 14rem);
-      grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
-      grid-template-rows: auto auto 1fr;
-      column-gap: clamp(40px, 5vw, 88px);
-      row-gap: 28px;
-      min-height: calc(100svh - 84px);
-      padding-bottom: 32px;
-    }
-    .hero__name,
-    .hero__copy,
-    .hero__now {
-      grid-column: 1;
-    }
-    .hero__board {
-      grid-column: 2;
-      grid-row: 1 / -1;
-      display: grid;
-    }
-    .hero__now {
-      align-self: end;
-      margin-top: 12px;
-    }
+  .toolkit {
+    margin-top: clamp(56px, 7vw, 88px);
+  }
+  .toolkit__title {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    margin-bottom: 24px;
+  }
+  .toolkit__groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px 32px;
+  }
+  .toolkit__groups dd {
+    margin-top: 8px;
+    line-height: 1.5;
   }
 
-  /* ---------- Progresso ---------- */
+  /* ---------- Side hustles ---------- */
+  .hustles__lede {
+    margin-bottom: 28px;
+    max-width: 44ch;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+  }
+
+  /* ---------- Work: the slide, the flip, Progresso ---------- */
+  :global(.work) {
+    padding-bottom: clamp(96px, 12vw, 160px);
+    transition: background-color 0.9s ease;
+  }
+  :global(.work)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 70% 38% at 50% 0%, rgba(232, 160, 72, 0.16), rgba(232, 160, 72, 0) 72%);
+    opacity: 0;
+    transition: opacity 0.9s ease;
+    pointer-events: none;
+  }
+  :global(.work.is-flipped) {
+    background-color: var(--progresso);
+  }
+  :global(.work.is-flipped)::before {
+    opacity: 1;
+  }
+  .bigslide {
+    margin: 12px calc(var(--gutter) * -1) 28px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .bigslide span {
+    display: inline-block;
+    font-size: clamp(5rem, 21vw, 20rem);
+    font-weight: 880;
+    letter-spacing: -0.05em;
+    line-height: 0.86;
+    color: var(--ink);
+    will-change: transform;
+  }
   .chips,
   .stack {
     display: flex;
@@ -446,49 +585,17 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   }
   .progresso__grid {
     display: grid;
-    gap: 64px;
+    gap: 56px;
+    margin-top: 36px;
   }
   .progresso__side {
     display: grid;
-    gap: 22px;
+    gap: 18px;
     align-content: start;
   }
-  .phone {
-    position: relative;
-    justify-self: center;
-    display: grid;
-    place-items: center;
-    width: min(290px, 74vw);
-    aspect-ratio: 9 / 19.2;
-    margin: 12px 0 18px;
-    border-radius: 46px;
-    background:
-      radial-gradient(circle at 50% 50%, rgba(232, 160, 72, 0.16), transparent 46%),
-      var(--progresso);
-    box-shadow:
-      0 0 0 9px #2c2c30,
-      0 0 0 10px #3c3c42,
-      0 50px 90px -40px rgba(0, 0, 0, 0.8);
-  }
-  .phone__island {
-    position: absolute;
-    top: 14px;
-    left: 50%;
-    width: 84px;
-    height: 24px;
-    translate: -50% 0;
-    border-radius: 999px;
-    background: #000;
-  }
-  .phone__p {
-    width: 42%;
-    height: auto;
-  }
   .progresso__note {
-    max-width: 34ch;
+    max-width: 40ch;
     font-size: 0.875rem;
-    justify-self: center;
-    text-align: center;
   }
   .progresso__note a {
     font-weight: 600;
@@ -499,7 +606,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   }
   .progresso__how {
     max-width: 52ch;
-    margin-bottom: 36px;
+    margin-bottom: 30px;
     color: var(--ink-2);
     font-size: 1.125rem;
   }
@@ -511,14 +618,14 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .decision {
     display: grid;
     gap: 10px;
-    padding: 28px 4px 30px;
+    padding: 26px 4px 28px;
     border-top: 1px solid var(--line);
   }
   .decision:last-child {
     border-bottom: 1px solid var(--line);
   }
   .decision__title {
-    font-size: clamp(1.5rem, 2.5vw, 2.125rem);
+    font-size: clamp(1.5rem, 2.4vw, 2rem);
     font-weight: 760;
     letter-spacing: -0.03em;
     line-height: 1.05;
@@ -531,217 +638,26 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .decision:global(.is-selected) .decision__why {
     color: var(--ink);
   }
-
-  @media (max-width: 979px) {
-    .progresso__side {
-      order: 2;
-    }
-    .phone {
-      width: min(210px, 56vw);
-      border-radius: 36px;
-    }
-  }
-
   @media (min-width: 980px) {
     .progresso__grid {
-      grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr);
-      gap: clamp(56px, 7vw, 120px);
+      grid-template-columns: minmax(320px, 5fr) minmax(0, 7fr);
+      gap: clamp(48px, 6vw, 104px);
     }
     .progresso__side {
       position: sticky;
-      top: max(40px, calc(50svh - 330px));
+      top: 96px;
       align-self: start;
     }
-    .phone {
-      width: min(270px, 22vw);
-    }
   }
 
-  /* ---------- More work ---------- */
-  .work {
-    display: grid;
-    gap: 20px;
+  .also {
+    margin-top: clamp(80px, 10vw, 140px);
   }
-  .project {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: clamp(24px, 3vw, 40px);
-  }
-  .project__name {
-    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+  .also__title {
+    font-size: clamp(2.25rem, 5vw, 4.25rem);
     font-weight: 820;
-    letter-spacing: -0.04em;
-    line-height: 0.95;
-  }
-  .project__meta {
-    color: var(--ink-2);
-    font-size: 0.9375rem;
-  }
-  .project__meta b {
-    color: var(--select);
-    font-weight: 640;
-  }
-  .project__art {
-    display: grid;
-    gap: 12px;
-    margin-block: 12px 4px;
-  }
-  .project__art img {
-    width: 100%;
-    border-radius: var(--r-field);
-  }
-  .project__note {
-    font-size: 0.8125rem;
-  }
-  .project__lines {
-    display: grid;
-    gap: 8px;
-    color: var(--ink-2);
-  }
-  .project__lines li {
-    padding-left: 18px;
-    position: relative;
-  }
-  .project__lines li::before {
-    content: '';
-    position: absolute;
-    left: 2px;
-    top: 0.72em;
-    width: 7px;
-    height: 1.5px;
-    background: var(--ink-3);
-  }
-
-  .bracket {
-    width: 100%;
-    max-width: 380px;
-    height: auto;
-  }
-  .bracket__lines path {
-    fill: none;
-    stroke: #4a4a52;
-    stroke-width: 1.5;
-  }
-  .bracket__win {
-    fill: none;
-    stroke: var(--select);
-    stroke-width: 2;
-  }
-  .bracket__slots rect {
-    fill: var(--tile-3);
-  }
-  .bracket__slots rect.win {
-    fill: #333a6c;
-    stroke: var(--select);
-    stroke-width: 1.5;
-  }
-  .bracket__champ {
-    fill: var(--yellow);
-  }
-
-  .stock {
-    display: grid;
-    gap: 8px;
-    max-width: 360px;
-  }
-  .stock__row {
-    display: grid;
-    grid-template-columns: 1fr 56px 44px;
-    align-items: center;
-    gap: 12px;
-    height: 38px;
-    padding: 0 14px;
-    border-radius: var(--r-field);
-    background: var(--tile-2);
-  }
-  .stock__head {
-    height: 24px;
-    background: transparent;
-    font-size: 0.75rem;
-    color: var(--ink-3);
-    font-weight: 560;
-  }
-  .stock__head span:last-child {
-    grid-column: 2 / span 2;
-  }
-  .stock__row i {
-    display: block;
-    width: var(--w);
-    height: 8px;
-    border-radius: 4px;
-    background: #4a4a52;
-  }
-  .stock__row b {
-    font-size: 0.9375rem;
-    font-weight: 700;
-    text-align: right;
-  }
-  .stock__row em {
-    font-style: normal;
-    font-size: 0.6875rem;
-    font-weight: 700;
-    color: var(--on-yellow);
-    background: var(--yellow);
-    border-radius: 999px;
-    padding: 2px 7px;
-    justify-self: end;
-  }
-
-  @media (min-width: 900px) {
-    .work {
-      grid-template-columns: 7fr 5fr;
-      gap: 24px;
-    }
-  }
-
-  /* ---------- Experience ---------- */
-  .role {
-    display: grid;
-    gap: 8px 32px;
-    padding: 28px 4px;
-    border-top: 1px solid var(--line);
-  }
-  .role:last-child {
-    border-bottom: 1px solid var(--line);
-  }
-  .role__title {
-    font-size: clamp(1.375rem, 2.1vw, 1.75rem);
-    font-weight: 760;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
-  }
-  .role__org {
-    margin-top: 6px;
-    color: var(--ink-2);
-  }
-  .role__line {
-    color: var(--ink-2);
-    max-width: 56ch;
-  }
-  @media (min-width: 900px) {
-    .role {
-      grid-template-columns: 2fr 5fr 5fr;
-      align-items: baseline;
-    }
-  }
-
-  .toolkit {
-    margin-top: clamp(64px, 8vw, 104px);
-  }
-  .toolkit__title {
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 800;
     letter-spacing: -0.035em;
+    line-height: 0.92;
     margin-bottom: 28px;
-  }
-  .toolkit__groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 28px 32px;
-  }
-  .toolkit__groups dd {
-    margin-top: 8px;
-    line-height: 1.5;
   }
 </style>

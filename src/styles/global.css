@@ -18,6 +18,13 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* The portrait reveal's radius animates, so it is a typed property. */
+@property --r {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
 :root {
   /* The canvas: a true charcoal, with tiles that read as raised on it */
   --canvas: #1b1b1d;

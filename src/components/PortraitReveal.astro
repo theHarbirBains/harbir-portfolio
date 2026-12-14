@@ -1,0 +1,157 @@
+---
+// The video's portrait reveal: a circle that follows the cursor shows another version of the
+// person. Here it's the blueprint of him, as if selected on the canvas: his outline on a grid
+// in selection blue. Touch: tap to look, tap again to hide. Nothing moves under Reduce Motion.
+import { getImage } from 'astro:assets';
+import cutout from '../assets/harbir-cutout.png';
+
+interface Props {
+  class?: string;
+  hint?: boolean;
+}
+const { class: className, hint = true } = Astro.props;
+const img = await getImage({ src: cutout, width: 900, format: 'webp' });
+---
+
+<figure class:list={['pr', className]} data-portrait style={`--cut: url(${img.src})`}>
+  <div class="pr__stage">
+    <span class="pr__light" aria-hidden="true"></span>
+    <img
+      class="pr__base"
+      src={img.src}
+      width={img.attributes.width}
+      height={img.attributes.height}
+      alt="Harbir Bains, arms crossed, in a navy turtleneck"
+      loading="eager"
+      fetchpriority="high"
+      decoding="async"
+    />
+    <div class="pr__alt" aria-hidden="true">
+      <img src={img.src} alt="" decoding="async" />
+      <span class="pr__tint"></span>
+      <span class="pr__grid"></span>
+    </div>
+    <span class="pr__ring" aria-hidden="true"></span>
+  </div>
+  {
+    hint && (
+      <figcaption class="label pr__hint">
+        <span class="pr__hint-mouse">Hover over me to see the blueprint.</span>
+        <span class="pr__hint-touch">Tap me to see the blueprint.</span>
+      </figcaption>
+    )
+  }
+</figure>
+
+<style>
+  .pr {
+    margin: 0;
+  }
+  .pr__stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 570 / 1056;
+    cursor: crosshair;
+    touch-action: manipulation;
+  }
+  .pr__light {
+    position: absolute;
+    inset: 2% -30% 8%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(243, 242, 238, 0.11), rgba(243, 242, 238, 0));
+  }
+  .pr__base,
+  .pr__alt,
+  .pr__alt img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+  }
+  .pr__alt {
+    -webkit-mask-image: radial-gradient(circle var(--r) at var(--mx, 50%) var(--my, 40%), #000 96%, transparent 100%);
+    mask-image: radial-gradient(circle var(--r) at var(--mx, 50%) var(--my, 40%), #000 96%, transparent 100%);
+    transition: --r 0.45s var(--ease-out);
+  }
+  .pr.is-on .pr__alt {
+    --r: 118px;
+  }
+  .pr__alt img {
+    filter: grayscale(1) contrast(1.25) brightness(1.08);
+  }
+  .pr__tint,
+  .pr__grid {
+    position: absolute;
+    inset: 0;
+    -webkit-mask: var(--cut) center / contain no-repeat;
+    mask: var(--cut) center / contain no-repeat;
+  }
+  .pr__tint {
+    background: var(--select-fill);
+    mix-blend-mode: color;
+  }
+  .pr__grid {
+    background:
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 18px),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 18px);
+    mix-blend-mode: screen;
+  }
+  .pr__ring {
+    position: absolute;
+    left: var(--mx, 50%);
+    top: var(--my, 40%);
+    width: calc(var(--r) * 2);
+    height: calc(var(--r) * 2);
+    translate: -50% -50%;
+    border: 1px solid var(--select);
+    border-radius: 50%;
+    pointer-events: none;
+    transition: --r 0.45s var(--ease-out);
+  }
+  .pr.is-on .pr__ring {
+    --r: 118px;
+  }
+  .pr__hint {
+    margin-top: 14px;
+    text-align: center;
+  }
+  .pr__hint-touch {
+    display: none;
+  }
+  @media (hover: none) {
+    .pr__hint-mouse {
+      display: none;
+    }
+    .pr__hint-touch {
+      display: inline;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-portrait]').forEach((fig) => {
+    const stage = fig.querySelector<HTMLElement>('.pr__stage');
+    if (!stage) return;
+    const at = (e: PointerEvent) => {
+      const r = stage.getBoundingClientRect();
+      fig.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      fig.style.setProperty('--my', `${e.clientY - r.top}px`);
+    };
+    stage.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch') return;
+      at(e);
+      fig.classList.add('is-on');
+    });
+    stage.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'touch') fig.classList.remove('is-on');
+    });
+    stage.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch') return;
+      at(e);
+      fig.classList.toggle('is-on');
+    });
+  });
+</script>

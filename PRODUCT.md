@@ -78,6 +78,16 @@ The one thing a visitor should remember: **he designs for the person using it.**
 - **Integrity:** personal records are kept correct by database triggers, whichever client wrote the set. Each user's data is isolated in the database, never only hidden in the UI. Rate limits stop anyone from finding out who's on Progresso by trying phone numbers.
 - **Brand assets:** the app icon (a cream P on #12110F with an amber glow) and the Progresso wordmark, in the Progresso repo's apps/mobile/assets.
 
+**Added 2026-12-13 (Harbir):**
+- A photo of himself (supplied for the main page). The site uses a cut-out of it, `src/assets/harbir-cutout.png`, with its background removed. The original photo isn't shipped.
+- New things to tell, with details still to come from him:
+  - his time at RahimStudios, doing calls to boost sales and inquiries (a job)
+  - personal training
+  - his guitar page and its social accounts
+  - other websites he has built
+- Each job and each side hustle gets a section of its own: what he did and what he learned. Until he sends the details, each missing part shows as a marked "To fill in" spot. Those spots must be filled before the site goes live.
+- The animation style follows a reference video he sent (a scroll-driven portfolio). He chose to keep the site's own look and take only the video's motion.
+
 **Absent:** screenshots, recordings, photos, testimonials, Progresso usage figures, and public links or repos for StockFlow and SDM World Cup (unconfirmed). None of these may be fabricated. Where the design needs them, the place is marked as a placeholder.
 
 ## Product Principles

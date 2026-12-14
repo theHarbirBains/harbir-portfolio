@@ -131,37 +131,105 @@ export const projects: Project[] = [
   },
 ];
 
-export type Role = {
+// One job or side hustle, told as its own section: what it is, what I did, what I learned.
+// `draft: true` marks a section whose details Harbir hasn't sent yet: the page shows each
+// missing part as a marked "to fill in" spot, never made-up text.
+export type Story = {
+  id: string;
   title: string;
-  org: string;
-  place: string;
-  dates: string;
-  line: string;
+  org?: string;
+  place?: string;
+  dates?: string;
+  summary: string;
+  did: string[];
+  learned: string[];
+  links?: { label: string; href: string }[];
+  draft?: boolean;
 };
 
-export const experience: Role[] = [
+// Jobs, newest first. Facts come from the resume; "learned" is Harbir's to write.
+export const jobs: Story[] = [
   {
+    id: 'inetcom',
     title: 'Systems Integration Engineer',
     org: 'INETCOM Inc.',
     place: 'Brampton, ON',
     dates: 'Aug 2024 – May 2026',
-    line: 'Configured and integrated connected systems, traced faults to their root cause, and tested hardware, network and communication interfaces end to end.',
+    summary: 'Configured and integrated connected systems, and made sure they worked together end to end.',
+    did: [
+      'Configured and integrated interconnected systems, applying networking, TCP/IP and system configuration.',
+      'Traced faults to their root cause to fix configuration errors and make systems more reliable.',
+      'Tested hardware, network and communication interfaces, and documented every defect and fix.',
+      'Streamlined troubleshooting and documentation so deployments went the same way every time.',
+    ],
+    learned: [],
   },
   {
+    id: 'rahimstudios',
+    title: 'Sales calls',
+    org: 'RahimStudios',
+    summary: 'Calls to boost sales and inquiries.',
+    did: [],
+    learned: [],
+    draft: true,
+  },
+  {
+    id: 'shoppers',
     title: 'Supervisor, Merchandiser & Fragrance Sales',
     org: 'Shoppers Drug Mart',
     place: 'Brampton, ON',
     dates: 'Jun 2021 – now, part time',
-    line: 'Lead daily operations and the people on shift, solving customers’ problems in a fast-paced store.',
-  },
-  {
-    title: 'BSc Honours, Computer Science',
-    org: 'Wilfrid Laurier University',
-    place: 'Waterloo, ON',
-    dates: 'Graduated Aug 2026',
-    line: 'Data structures & algorithms, databases, operating systems, machine learning and artificial intelligence.',
+    summary: 'Leading daily operations and the people on shift in a fast-paced store.',
+    did: [
+      'Lead daily operations and customer-facing work: prioritizing tasks, solving problems and supporting the team.',
+      'Keep workflows and records accurate while juggling customer and operational priorities.',
+      'Work with supervisors and teammates to troubleshoot customer and operational issues.',
+      'Find out what each customer needs, and explain the answer clearly.',
+    ],
+    learned: [],
   },
 ];
+
+export const education = {
+  title: 'BSc Honours, Computer Science',
+  org: 'Wilfrid Laurier University',
+  place: 'Waterloo, ON',
+  dates: 'Graduated Aug 2026',
+  line: 'Data structures & algorithms, databases, operating systems, machine learning and artificial intelligence.',
+};
+
+// Side hustles: each gets a folder in the index and a section of its own.
+export const hustles: Story[] = [
+  {
+    id: 'training',
+    title: 'Personal training',
+    summary: 'Training people one on one.',
+    did: [],
+    learned: [],
+    draft: true,
+  },
+  {
+    id: 'guitar',
+    title: 'Guitar',
+    summary: 'My guitar page and the people who follow it.',
+    did: [],
+    learned: [],
+    links: [],
+    draft: true,
+  },
+  {
+    id: 'websites',
+    title: 'Websites I’ve built',
+    summary: 'Sites I’ve designed and built outside of my apps.',
+    did: [],
+    learned: [],
+    links: [],
+    draft: true,
+  },
+];
+
+// Social accounts beyond LinkedIn and GitHub (guitar and the rest), as Harbir sends them.
+export const socials: { label: string; href: string }[] = [];
 
 export const toolkit: { group: string; items: string[] }[] = [
   { group: 'Languages', items: ['TypeScript', 'JavaScript', 'Python', 'Java', 'SQL'] },

@@ -1,0 +1,323 @@
+---
+// The video's tabs: a highlight slides to the project you pick, and its panel takes over.
+// Real tabs: arrow keys move between them, and each panel is labelled by its tab.
+import Icon from './Icon.astro';
+import { projects } from '../data/site';
+---
+
+<div class="ptabs" data-ptabs>
+  <div class="ptabs__list" role="tablist" aria-label="Other projects">
+    <span class="ptabs__hl" aria-hidden="true"></span>
+    {
+      projects.map((p, i) => (
+        <button
+          class="ptabs__tab"
+          role="tab"
+          type="button"
+          id={`tab-${p.id}`}
+          aria-controls={`panel-${p.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+        >
+          {p.name}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    projects.map((p, i) => (
+      <section
+        class="tile ptabs__panel"
+        role="tabpanel"
+        id={`panel-${p.id}`}
+        aria-labelledby={`tab-${p.id}`}
+        hidden={i !== 0}
+        data-layer={p.name}
+      >
+        <div class="ptabs__copy">
+          <h3 class="ptabs__name">{p.name}</h3>
+          <p class="ptabs__meta">
+            <b>{p.role}</b> · {p.kind} · <span class="tnum">{p.dates}</span>
+          </p>
+          <ul class="ptabs__lines">
+            {p.lines.map((l) => (
+              <li>{l}</li>
+            ))}
+          </ul>
+          {p.link && (
+            <a class="arrow-link" href={p.link} rel="noopener" target="_blank">
+              See {p.name}
+              <Icon name="arrow-up-right" />
+            </a>
+          )}
+        </div>
+        <figure class="ptabs__art">
+          {p.screen ? (
+            <img src={p.screen} alt={`${p.name}, a screen`} loading="lazy" />
+          ) : p.id === 'sdm' ? (
+            <svg viewBox="0 0 280 120" class="bracket" aria-hidden="true">
+              <g class="bracket__lines">
+                <path d="M64 13H82V39H100M64 39H82M64 79H82V105H100M64 105H82M164 39H182V72H200M164 105H182V72" />
+              </g>
+              <path class="bracket__win" d="M64 79H82V105H100M164 105H182V72H200" />
+              <g class="bracket__slots">
+                <rect x="0" y="6" width="64" height="14" rx="7" />
+                <rect x="0" y="32" width="64" height="14" rx="7" />
+                <rect x="0" y="72" width="64" height="14" rx="7" class="win" />
+                <rect x="0" y="98" width="64" height="14" rx="7" />
+                <rect x="100" y="32" width="64" height="14" rx="7" />
+                <rect x="100" y="98" width="64" height="14" rx="7" class="win" />
+              </g>
+              <rect x="200" y="63" width="76" height="18" rx="9" class="bracket__champ" />
+            </svg>
+          ) : (
+            <div class="stock" aria-hidden="true">
+              <div class="stock__row stock__head">
+                <span>Item</span>
+                <span>On hand</span>
+              </div>
+              <div class="stock__row">
+                <i style="--w:62%" />
+                <b class="tnum">248</b>
+              </div>
+              <div class="stock__row">
+                <i style="--w:44%" />
+                <b class="tnum">12</b>
+                <em>Low</em>
+              </div>
+              <div class="stock__row">
+                <i style="--w:72%" />
+                <b class="tnum">86</b>
+              </div>
+            </div>
+          )}
+          {!p.screen && <figcaption class="label">A sketch of what it does. Screens are on their way.</figcaption>}
+        </figure>
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  .ptabs__list {
+    position: relative;
+    display: inline-flex;
+    gap: 2px;
+    padding: 5px;
+    margin-bottom: 20px;
+    border-radius: 999px;
+    background: var(--tile);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .ptabs__tab {
+    position: relative;
+    z-index: 1;
+    min-height: 42px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: color 0.25s ease;
+  }
+  .ptabs__tab[aria-selected='true'] {
+    color: #fff;
+  }
+  .ptabs__hl {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    height: 42px;
+    border-radius: 999px;
+    background: var(--select-fill);
+    transition:
+      transform 0.55s var(--ease-spring),
+      width 0.55s var(--ease-out);
+  }
+  .ptabs__panel {
+    display: grid;
+    gap: 28px;
+    padding: clamp(24px, 3vw, 40px);
+  }
+  .ptabs__panel[hidden] {
+    display: none;
+  }
+  .ptabs__panel:not([hidden]) {
+    animation: panel-in 0.55s var(--ease-out) both;
+  }
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      translate: 0 14px;
+    }
+  }
+  @media (min-width: 900px) {
+    .ptabs__panel {
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+    }
+  }
+  .ptabs__name {
+    font-size: clamp(2.25rem, 4.2vw, 3.5rem);
+    font-weight: 820;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+  .ptabs__meta {
+    margin-top: 12px;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+  .ptabs__meta b {
+    color: var(--select);
+    font-weight: 640;
+  }
+  .ptabs__lines {
+    display: grid;
+    gap: 8px;
+    margin: 18px 0;
+    color: var(--ink-2);
+  }
+  .ptabs__lines li {
+    position: relative;
+    padding-left: 18px;
+  }
+  .ptabs__lines li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.72em;
+    width: 7px;
+    height: 1.5px;
+    background: var(--ink-3);
+  }
+  .ptabs__art {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+  }
+  .ptabs__art img {
+    width: 100%;
+    border-radius: var(--r-field);
+  }
+  .bracket {
+    width: 100%;
+    max-width: 400px;
+    height: auto;
+  }
+  .bracket__lines path {
+    fill: none;
+    stroke: #4a4a52;
+    stroke-width: 1.5;
+  }
+  .bracket__win {
+    fill: none;
+    stroke: var(--select);
+    stroke-width: 2;
+  }
+  .bracket__slots rect {
+    fill: var(--tile-3);
+  }
+  .bracket__slots rect.win {
+    fill: #333a6c;
+    stroke: var(--select);
+    stroke-width: 1.5;
+  }
+  .bracket__champ {
+    fill: var(--yellow);
+  }
+  .stock {
+    display: grid;
+    gap: 8px;
+    max-width: 380px;
+  }
+  .stock__row {
+    display: grid;
+    grid-template-columns: 1fr 56px 44px;
+    align-items: center;
+    gap: 12px;
+    height: 38px;
+    padding: 0 14px;
+    border-radius: var(--r-field);
+    background: var(--tile-2);
+  }
+  .stock__head {
+    height: 24px;
+    background: transparent;
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    font-weight: 560;
+  }
+  .stock__head span:last-child {
+    grid-column: 2 / span 2;
+  }
+  .stock__row i {
+    display: block;
+    width: var(--w);
+    height: 8px;
+    border-radius: 4px;
+    background: #4a4a52;
+  }
+  .stock__row b {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    text-align: right;
+  }
+  .stock__row em {
+    font-style: normal;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--on-yellow);
+    background: var(--yellow);
+    border-radius: 999px;
+    padding: 2px 7px;
+    justify-self: end;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-ptabs]').forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const hl = root.querySelector<HTMLElement>('.ptabs__hl');
+    const place = (t: HTMLButtonElement) => {
+      if (!hl) return;
+      hl.style.transform = `translateX(${t.offsetLeft - 5}px)`;
+      hl.style.width = `${t.offsetWidth}px`;
+    };
+    const pick = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(x.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      });
+      place(t);
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => pick(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (d) {
+          e.preventDefault();
+          pick(tabs[(i + d + tabs.length) % tabs.length], true);
+        }
+      });
+    });
+    const first = tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+    if (first) {
+      place(first);
+      document.fonts?.ready.then(() => place(first));
+    }
+    window.addEventListener('resize', () => {
+      const on = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+      if (on) place(on);
+    }, { passive: true });
+  });
+</script>

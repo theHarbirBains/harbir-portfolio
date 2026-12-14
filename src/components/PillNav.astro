@@ -1,0 +1,187 @@
+---
+// The video's pill nav, in this site's look: a blue highlight (with a small selection cursor
+// riding on it) slides to the section you're in. Top centre on desktop, bottom on phones.
+const links = [
+  { href: '/#top', id: 'top', long: 'Home', short: 'Home' },
+  { href: '/#about', id: 'about', long: 'About', short: 'About' },
+  { href: '/#experience', id: 'experience', long: 'Experience', short: 'Jobs' },
+  { href: '/#hustles', id: 'hustles', long: 'Side hustles', short: 'Hustles' },
+  { href: '/#work', id: 'work', long: 'Work', short: 'Work' },
+  { href: '/#contact', id: 'contact', long: 'Contact', short: 'Contact' },
+];
+---
+
+<nav class="pnav" aria-label="Sections" data-pnav>
+  <span class="pnav__mark" aria-hidden="true">
+    <svg viewBox="0 0 16 16" width="15" height="15"><path d="M2 1.5l11 5.2-4.6 1.4L6.6 13z" fill="#fff" stroke="#3b58ee" stroke-width="1.4" stroke-linejoin="round"></path></svg>
+  </span>
+  <span class="pnav__hl" aria-hidden="true"></span>
+  {
+    links.map((l) => (
+      <a class="pnav__a" href={l.href} data-for={l.id}>
+        <span class="pnav__long">{l.long}</span>
+        <span class="pnav__short">{l.short}</span>
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .pnav {
+    position: fixed;
+    z-index: 60;
+    left: 50%;
+    top: 18px;
+    translate: -50% 0;
+    display: flex;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--float) 92%, transparent);
+    box-shadow:
+      0 0 0 1px var(--float-line),
+      0 14px 34px -16px rgba(0, 0, 0, 0.7);
+  }
+  .pnav__a {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    min-height: 38px;
+    padding: 0 15px;
+    border-radius: 999px;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    font-weight: 620;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.25s ease;
+  }
+  .pnav__a:hover {
+    color: var(--ink);
+  }
+  .pnav__a.is-on {
+    color: #fff;
+  }
+  .pnav__short {
+    display: none;
+  }
+  .pnav__hl {
+    position: absolute;
+    left: 0;
+    top: 5px;
+    height: 38px;
+    width: 0;
+    border-radius: 999px;
+    background: var(--select-fill);
+    opacity: 0;
+    transition:
+      transform 0.55s var(--ease-spring),
+      width 0.55s var(--ease-out),
+      opacity 0.25s ease;
+  }
+  .pnav__mark {
+    position: absolute;
+    left: 0;
+    top: -9px;
+    width: 15px;
+    height: 15px;
+    opacity: 0;
+    transition:
+      transform 0.6s var(--ease-spring),
+      opacity 0.25s ease;
+  }
+  .pnav.has-on .pnav__hl,
+  .pnav.has-on .pnav__mark {
+    opacity: 1;
+  }
+  @media (max-width: 760px) {
+    .pnav {
+      top: auto;
+      bottom: max(14px, env(safe-area-inset-bottom));
+    }
+    .pnav__a {
+      padding: 0 11px;
+      font-size: 0.8125rem;
+    }
+    .pnav__a[data-for='top'] {
+      display: none;
+    }
+    .pnav__long {
+      display: none;
+    }
+    .pnav__short {
+      display: inline;
+    }
+    .pnav__mark {
+      top: auto;
+      bottom: -9px;
+      rotate: 180deg;
+    }
+    /* On a phone it waits below the hero's own buttons, then rises once you scroll. */
+    .pnav {
+      transition:
+        translate 0.5s var(--ease-out),
+        opacity 0.3s ease;
+    }
+    .pnav.is-tucked:not(:focus-within) {
+      translate: -50% calc(100% + 40px);
+      opacity: 0;
+    }
+  }
+</style>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-pnav]');
+  const hl = nav?.querySelector<HTMLElement>('.pnav__hl');
+  const mark = nav?.querySelector<HTMLElement>('.pnav__mark');
+  const links = nav ? Array.from(nav.querySelectorAll<HTMLAnchorElement>('.pnav__a')) : [];
+  let current: HTMLAnchorElement | null = null;
+
+  const moveTo = (a: HTMLAnchorElement | null) => {
+    if (!nav || !hl || !mark) return;
+    links.forEach((l) => {
+      l.classList.toggle('is-on', l === a);
+      if (l === a) l.setAttribute('aria-current', 'true');
+      else l.removeAttribute('aria-current');
+    });
+    current = a;
+    nav.classList.toggle('has-on', !!a && a.offsetParent !== null);
+    if (!a || a.offsetParent === null) return;
+    hl.style.transform = `translateX(${a.offsetLeft}px)`;
+    hl.style.width = `${a.offsetWidth}px`;
+    mark.style.transform = `translateX(${a.offsetLeft + a.offsetWidth / 2 - 4}px)`;
+  };
+
+  // You're in the last section whose top has passed 45% of the screen (or the first, at the top).
+  const pairs = links
+    .map((l) => ({ l, s: document.getElementById(l.dataset.for ?? '') }))
+    .filter((p): p is { l: HTMLAnchorElement; s: HTMLElement } => !!p.s);
+  if (nav && pairs.length) {
+    let queued = false;
+    const spy = () => {
+      queued = false;
+      nav.classList.toggle('is-tucked', window.scrollY < window.innerHeight * 0.4);
+      const line = window.innerHeight * 0.45;
+      let on: HTMLAnchorElement | null = null;
+      for (const p of pairs) if (p.s.getBoundingClientRect().top <= line) on = p.l;
+      if (on !== current) moveTo(on);
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(spy);
+      }
+    };
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', () => {
+      current = null;
+      queue();
+    }, { passive: true });
+    document.fonts?.ready.then(() => {
+      current = null;
+      queue();
+    });
+    spy();
+  }
+</script>

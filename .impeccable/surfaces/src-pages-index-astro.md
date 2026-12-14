@@ -7,7 +7,7 @@ related_targets: ["src/pages/progresso.astro"]
 
 ## Scope
 
-The home page (`src/pages/index.astro`) and the Progresso case study (`src/pages/progresso.astro`). Mode: Experience. A portfolio where the work leads from the first viewport.
+The home page (`src/pages/index.astro`): hero, About, Experience (one section per job), Side hustles (one section per hustle), Work and Contact. Also the Progresso case study (`src/pages/progresso.astro`). Mode: Experience. A portfolio where the work leads from the first viewport.
 
 ## Audience, job, action
 
@@ -21,7 +21,9 @@ OWN-WORLD: Victoria's Framer-portfolio language turned dark, at Harbir's ask. A 
 
 STORY: A recruiter learns who Harbir is in one line, watches Progresso's decisions get selected one by one, skims his other work and experience, then emails him or downloads his resume.
 
-FIRST VIEWPORT: "Harbir Bains" set huge across the left two-thirds, inside a blue selection frame with its layer tag. The Progresso card sits tilted over the name's last letters. Under it, one line, half blue and half white. Email and Resume pills sit top right and again under that line. A "Now" note at bottom left, and the menu pill floating bottom centre. The signature interaction is a selection frame that follows hover and keyboard focus.
+FIRST VIEWPORT: "Harbir Bains" set huge on one line (two on a phone) inside a blue selection frame with its live size. Harbir's cut-out stands in front of it, so part of his name sits behind him, like a magazine masthead. Hovering him (tapping on a phone) paints a selection-blue blueprint of him inside a circle that follows the cursor. The line "Developer and computer science grad who designs for the person using it" sits bottom left, with the Email and Resume pills under it and in the top bar. The tilted Progresso card and a hint for the hover sit bottom right. A pill nav at top centre (bottom on a phone) slides its blue highlight to the section you're in.
+
+MOTION (added 2026-12-13, after Harbir's reference video, in the site's own look): the hero's depth parallax (the name drifts up faster than he does), chapter titles that grow into place and stay pinned beside their sections with an index that lights the one you're reading, a timeline whose dots light up as each job or hustle arrives, folders that open with their pages fanning out, "Progresso" sliding across the screen before the Work chapter flips into Progresso's own ground, and tabs whose highlight slides between projects. Reduce Motion keeps the lights and the flip; nothing moves.
 
 FORM: Pinned whole by the user. seed: none (pinned). In his words: "https://dribbble.com/victoria_framer — I like this but lets do it dark themed".
 
