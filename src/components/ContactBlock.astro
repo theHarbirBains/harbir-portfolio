@@ -1,0 +1,225 @@
+---
+// The close of every page: a line in the slot, the contact tiles, the footer, and the
+// giant cropped word that is itself the email link.
+import Icon from './Icon.astro';
+import { person } from '../data/site';
+
+const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
+---
+
+<section class="section contact wrap" id="contact" aria-labelledby="contact-title">
+  <h2 class="visually-hidden" id="contact-title">Contact</h2>
+  <div class="contact__lede" data-reveal>
+    <slot />
+  </div>
+
+  <ul class="contact__tiles">
+    <li class="tile ctile ctile--email" data-layer="Email">
+      <span class="label">Email</span>
+      <a class="ctile__value" href={`mailto:${person.email}`}>{person.email}</a>
+      <button class="pill pill--ghost pill--sm ctile__copy" type="button" data-copy={person.email}>
+        <span class="copy-idle"><Icon name="copy" />Copy</span>
+        <span class="copy-done" hidden><Icon name="check" />Copied</span>
+      </button>
+      <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+    </li>
+    <li class="tile ctile" data-layer="LinkedIn">
+      <span class="label">LinkedIn</span>
+      <a class="ctile__value ctile__link" href={person.linkedin} rel="noopener" target="_blank"
+        >{handle(person.linkedin)}<Icon name="arrow-up-right" /></a
+      >
+    </li>
+    <li class="tile ctile" data-layer="GitHub">
+      <span class="label">GitHub</span>
+      <a class="ctile__value ctile__link" href={person.github} rel="noopener" target="_blank"
+        >{handle(person.github)}<Icon name="arrow-up-right" /></a
+      >
+    </li>
+    <li class="tile ctile" data-layer="Resume · PDF">
+      <span class="label">Resume</span>
+      <a class="ctile__value ctile__link" href={person.resume} download
+        >Download PDF<Icon name="download" /></a
+      >
+    </li>
+  </ul>
+
+  <footer class="foot">
+    <p class="label">© 2026 Harbir Bains · Designed and built by me, in Astro.</p>
+    <p class="label">
+      {person.place} · <a href={person.linktree} rel="noopener" target="_blank">Linktree</a>
+    </p>
+  </footer>
+
+  <a class="bigword" href={`mailto:${person.email}`} data-bigword>
+    <span class="bigword__inner">Let’s talk</span>
+  </a>
+</section>
+
+<style>
+  .contact {
+    padding-bottom: 0;
+    container-type: inline-size;
+  }
+  .contact__lede {
+    max-width: 22ch;
+    font-size: clamp(2rem, 4.4vw, 3.75rem);
+    font-weight: 780;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+    margin-bottom: clamp(40px, 5vw, 64px);
+  }
+  .contact__lede :global(p + p) {
+    margin-top: 0.4em;
+  }
+  .contact__tiles {
+    display: grid;
+    gap: 14px;
+  }
+  .ctile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 36px;
+    min-height: 150px;
+    padding: 22px 22px 24px;
+  }
+  .ctile__value {
+    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+    font-weight: 680;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .ctile__value:hover {
+    text-decoration: underline;
+  }
+  .ctile__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ctile__link :global(svg) {
+    width: 20px;
+    height: 20px;
+    color: var(--select);
+    transition: translate 0.35s var(--ease-spring);
+  }
+  .ctile__link:hover :global(svg) {
+    translate: 2px -2px;
+  }
+  .ctile__copy {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+  }
+  .ctile__copy span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .ctile__copy span[hidden] {
+    display: none;
+  }
+  .ctile__copy :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  @media (min-width: 720px) {
+    .contact__tiles {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 1100px) {
+    .contact__tiles {
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+    }
+  }
+
+  .foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: clamp(72px, 10vw, 140px);
+  }
+  .foot a {
+    color: var(--ink-2);
+  }
+
+  .bigword {
+    --bw: calc(100cqi / 4.16);
+    display: block;
+    height: calc(var(--bw) * 0.62);
+    overflow: hidden;
+    margin-top: 12px;
+    font-size: var(--bw);
+    font-weight: 880;
+    letter-spacing: -0.05em;
+    line-height: 0.8;
+    text-decoration: none;
+    white-space: nowrap;
+    color: var(--ink);
+    transition: color 0.3s ease;
+  }
+  .bigword:hover {
+    color: var(--yellow);
+  }
+  .bigword__inner {
+    display: block;
+    padding-top: 0.02em;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .bigword__inner {
+      translate: 0 40%;
+      transition: translate 1.2s var(--ease-out);
+    }
+    :global(.js) .bigword:global(.is-in) .bigword__inner {
+      translate: 0 0;
+    }
+  }
+</style>
+
+<script>
+  // Copy the email address, and say so.
+  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
+    const idle = btn.querySelector<HTMLElement>('.copy-idle');
+    const done = btn.querySelector<HTMLElement>('.copy-done');
+    const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    let t = 0;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        if (idle && done) {
+          idle.hidden = true;
+          done.hidden = false;
+        }
+        if (status) status.textContent = 'Email address copied';
+        window.clearTimeout(t);
+        t = window.setTimeout(() => {
+          if (idle && done) {
+            idle.hidden = false;
+            done.hidden = true;
+          }
+          if (status) status.textContent = '';
+        }, 2200);
+      } catch {
+        if (status) status.textContent = 'Couldn’t copy. The address is ' + (btn.dataset.copy ?? '');
+      }
+    });
+  });
+
+  // The closing word rises into place as it arrives.
+  const big = document.querySelector<HTMLElement>('[data-bigword]');
+  if (big) {
+    new IntersectionObserver(
+      ([en], io) => {
+        if (en.isIntersecting) {
+          big.classList.add('is-in');
+          io.disconnect();
+        }
+      },
+      { threshold: 0.2 },
+    ).observe(big);
+  }
+</script>

@@ -1,8 +1,8 @@
 ---
 // A static design-tool selection frame around its content: blue box, square handles,
-// a layer tag above and (optionally) its live size below.
+// an optional layer tag above and (optionally) its live size below.
 interface Props {
-  tag: string;
+  tag?: string;
   dims?: boolean;
   class?: string;
 }
@@ -12,7 +12,7 @@ const { tag, dims = false, class: className } = Astro.props;
 <div class:list={['frame', className]} data-frame-dims={dims ? '' : undefined}>
   <slot />
   <span class="frame__box" aria-hidden="true">
-    <span class="frame__tag">{tag}</span>
+    {tag && <span class="frame__tag">{tag}</span>}
     <i class="frame__h frame__h--tl"></i>
     <i class="frame__h frame__h--tr"></i>
     <i class="frame__h frame__h--bl"></i>

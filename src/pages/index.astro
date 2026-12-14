@@ -4,11 +4,11 @@ import Base from '../layouts/Base.astro';
 import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
 import DecisionBoard from '../components/DecisionBoard.astro';
+import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
 import { person, decisions, progresso, projects, experience, toolkit } from '../data/site';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
-const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
 ---
 
 <Base
@@ -16,7 +16,10 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
   description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, and the decisions behind it."
 >
   <header class="top wrap">
-    <a class="mark" href="/" aria-label="Harbir Bains, home">HB</a>
+    {/* The photo's place: set person.photo in src/data/site.ts and it replaces the initials. */}
+    <a class="mark" href="/" aria-label="Harbir Bains, home">
+      {person.photo ? <img src={person.photo} alt="" width="44" height="44" /> : 'HB'}
+    </a>
     <div class="top__actions">
       <a class="pill pill--light pill--sm" href={person.resume} download>Resume<Icon name="download" /></a>
       <a class="pill pill--yellow pill--sm" href={`mailto:${person.email}`}>Email me</a>
@@ -25,9 +28,9 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
 
   <main id="main">
     <!-- ============ Hero ============ -->
-    <section class="hero wrap" aria-labelledby="hero-name" data-hero>
+    <section class="hero wrap" aria-labelledby="hero-name">
       <div class="hero__name">
-        <Frame tag="Developer · Brampton, ON" dims class="name-frame">
+        <Frame dims class="name-frame">
           <h1 class="hero__h1" id="hero-name"><span>Harbir</span><span>Bains</span></h1>
         </Frame>
         <a class="sticker" href="#progresso">
@@ -47,7 +50,8 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
         </p>
         <div class="hero__actions">
           <a class="pill pill--yellow" href={`mailto:${person.email}`}><Icon name="mail" />Email me</a>
-          <a class="pill pill--ghost" href="#progresso">See Progresso<Icon name="arrow-down" /></a>
+          <a class="pill pill--light" href={person.resume} download>Resume<Icon name="download" /></a>
+          <a class="arrow-link hero__more" href="#progresso">See Progresso<Icon name="arrow-down" /></a>
         </div>
       </div>
 
@@ -56,18 +60,12 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
       </div>
 
       <dl class="hero__now">
-        <div>
-          <dt class="label">Building</dt>
-          <dd>Progresso, a fitness app in TestFlight</dd>
-        </div>
-        <div>
-          <dt class="label">Studied</dt>
-          <dd>BSc Honours Computer Science, Wilfrid Laurier, 2026</dd>
-        </div>
-        <div>
-          <dt class="label">Better by email?</dt>
-          <dd><a class="blue" href={`mailto:${person.email}`}>{person.email}</a></dd>
-        </div>
+        <dt class="label">Building</dt>
+        <dd>Progresso, a fitness app in TestFlight</dd>
+        <dt class="label">Studied</dt>
+        <dd>BSc Honours Computer Science, Wilfrid Laurier, 2026</dd>
+        <dt class="label">Email</dt>
+        <dd><a class="blue" href={`mailto:${person.email}`}>{person.email}</a></dd>
       </dl>
     </section>
 
@@ -75,7 +73,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     <section class="section progresso wrap" id="progresso" aria-labelledby="progresso-title">
       <div class="section__head">
         <h2 class="display-l" id="progresso-title" data-reveal>Progresso</h2>
-        <ul class="chips" data-reveal style="--d:120ms">
+        <ul class="chips">
           <li class="chip">iPhone &amp; Android</li>
           <li class="chip">{progresso.status}</li>
           <li class="chip">{progresso.since}</li>
@@ -84,13 +82,13 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
 
       <div class="progresso__grid">
         <div class="progresso__side">
-          <div class="phone" data-layer="Progresso · its mark" data-reveal>
+          <div class="phone" data-layer="Progresso · its mark">
             <span class="phone__island" aria-hidden="true"></span>
             <!-- Swap in a screen recording here once there is one, e.g.
                  <video src="/progresso.mp4" autoplay muted loop playsinline></video> -->
             <Image src={pMark} alt="Progresso’s P mark" width={160} class="phone__p" />
           </div>
-          <p class="label progresso__note" data-reveal>
+          <p class="label progresso__note">
             Screens of the app in use are on their way. Until then, I’m happy to{' '}<a
               class="blue"
               href={`mailto:${person.email}?subject=Progresso%20walkthrough`}>walk you through it</a
@@ -100,21 +98,21 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
 
         <div class="progresso__main">
           <p class="lede progresso__intro" data-reveal>{progresso.summary}</p>
-          <p class="progresso__how" data-reveal>
+          <p class="progresso__how">
             Every behaviour in it is a decision about the person using it, and each one is written
             down with its reason. Here are eight.
           </p>
           <ol class="decisions" data-scroll-select>
             {
               decisions.map((d, i) => (
-                <li class="decision" data-pad="0" data-layer={`Decision ${pad(i)} · ${d.short}`} data-reveal>
+                <li class="decision" data-pad="0" data-layer={`Decision ${pad(i)} · ${d.short}`}>
                   <h3 class="decision__title">{d.title}</h3>
                   <p class="decision__why">{d.why}</p>
                 </li>
               ))
             }
           </ol>
-          <div class="progresso__foot" data-reveal>
+          <div class="progresso__foot">
             <ul class="stack" aria-label="Built with">
               {progresso.stack.map((s) => <li class="chip">{s}</li>)}
             </ul>
@@ -132,15 +130,16 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
       <div class="work">
         {
           projects.map((p) => (
-            <article class:list={['tile', 'project', `project--${p.id}`]} data-layer={`${p.name} · ${p.kind}`} data-reveal>
-              <div class="project__top">
-                <span class="chip">{p.kind}</span>
-                <span class="label tnum">{p.dates}</span>
-              </div>
+            <article class:list={['tile', 'project', `project--${p.id}`]} data-layer={p.name} data-reveal>
               <h3 class="project__name">{p.name}</h3>
-              <div class="project__art" aria-hidden="true">
-                {p.id === 'sdm' ? (
-                  <svg viewBox="0 0 360 132" class="bracket">
+              <p class="project__meta">
+                <b>{p.role}</b> · {p.kind} · <span class="tnum">{p.dates}</span>
+              </p>
+              <figure class="project__art">
+                {p.screen ? (
+                  <img src={p.screen} alt={`${p.name}, a screen`} loading="lazy" />
+                ) : p.id === 'sdm' ? (
+                  <svg viewBox="0 0 280 120" class="bracket" aria-hidden="true">
                     <g class="bracket__lines">
                       <path d="M64 13H82V39H100M64 39H82M64 79H82V105H100M64 105H82M164 39H182V72H200M164 105H182V72" />
                     </g>
@@ -156,7 +155,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
                     <rect x="200" y="63" width="76" height="18" rx="9" class="bracket__champ" />
                   </svg>
                 ) : (
-                  <div class="stock">
+                  <div class="stock" aria-hidden="true">
                     <div class="stock__row stock__head">
                       <span>Item</span>
                       <span>On hand</span>
@@ -176,11 +175,21 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
                     </div>
                   </div>
                 )}
-              </div>
-              <p class="project__role">{p.role}</p>
+                {!p.screen && (
+                  <figcaption class="label project__note">
+                    A sketch of what it does. Screens{p.link ? '' : ' and a link'} are on their way.
+                  </figcaption>
+                )}
+              </figure>
               <ul class="project__lines">
                 {p.lines.map((l) => <li>{l}</li>)}
               </ul>
+              {p.link && (
+                <a class="arrow-link" href={p.link} rel="noopener" target="_blank">
+                  See {p.name}
+                  <Icon name="arrow-up-right" />
+                </a>
+              )}
             </article>
           ))
         }
@@ -195,7 +204,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
       <ol class="roles" data-scroll-select>
         {
           experience.map((r) => (
-            <li class="role" data-pad="0" data-layer={`${r.org}`} data-reveal>
+            <li class="role" data-pad="0" data-layer={r.org}>
               <p class="role__dates label tnum">{r.dates}</p>
               <div class="role__who">
                 <h3 class="role__title">{r.title}</h3>
@@ -209,7 +218,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
         }
       </ol>
 
-      <div class="toolkit" data-reveal>
+      <div class="toolkit">
         <h3 class="toolkit__title">Toolkit</h3>
         <dl class="toolkit__groups">
           {
@@ -225,53 +234,13 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     </section>
 
     <!-- ============ Contact ============ -->
-    <section class="section contact wrap" id="contact" aria-labelledby="contact-title">
-      <h2 class="visually-hidden" id="contact-title">Contact</h2>
-      <p class="contact__lede" data-reveal>
-        I’m looking for my next role in software, product or IT,{' '}<span class="blue">especially where how a product feels to use matters.</span>
+    <ContactBlock>
+      <p>
+        I’m looking for my next role in software, product or IT,{' '}<span class="blue"
+          >especially where how a product feels to use matters.</span
+        >
       </p>
-
-      <ul class="contact__tiles">
-        <li class="tile ctile ctile--email" data-layer="Email" data-reveal>
-          <span class="label">Email</span>
-          <a class="ctile__value" href={`mailto:${person.email}`}>{person.email}</a>
-          <button class="pill pill--ghost pill--sm ctile__copy" type="button" data-copy={person.email}>
-            <span class="copy-idle"><Icon name="copy" />Copy</span>
-            <span class="copy-done" hidden><Icon name="check" />Copied</span>
-          </button>
-          <span class="visually-hidden" aria-live="polite" data-copy-status></span>
-        </li>
-        <li class="tile ctile" data-layer="LinkedIn" data-reveal style="--d:60ms">
-          <span class="label">LinkedIn</span>
-          <a class="ctile__value ctile__link" href={person.linkedin} rel="noopener" target="_blank"
-            >{handle(person.linkedin)}<Icon name="arrow-up-right" /></a
-          >
-        </li>
-        <li class="tile ctile" data-layer="GitHub" data-reveal style="--d:120ms">
-          <span class="label">GitHub</span>
-          <a class="ctile__value ctile__link" href={person.github} rel="noopener" target="_blank"
-            >{handle(person.github)}<Icon name="arrow-up-right" /></a
-          >
-        </li>
-        <li class="tile ctile" data-layer="Resume · PDF" data-reveal style="--d:180ms">
-          <span class="label">Resume</span>
-          <a class="ctile__value ctile__link" href={person.resume} download
-            >Download PDF<Icon name="download" /></a
-          >
-        </li>
-      </ul>
-
-      <footer class="foot">
-        <p class="label">© 2026 Harbir Bains · Designed and built by me, in Astro.</p>
-        <p class="label">
-          {person.place} · <a href={person.linktree} rel="noopener" target="_blank">Linktree</a>
-        </p>
-      </footer>
-
-      <a class="bigword" href={`mailto:${person.email}`} data-bigword>
-        <span class="bigword__inner">Let’s talk</span>
-      </a>
-    </section>
+    </ContactBlock>
   </main>
 </Base>
 
@@ -289,6 +258,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     width: 44px;
     height: 44px;
     border-radius: 50%;
+    overflow: hidden;
     background: var(--tile-2);
     font-size: 0.9375rem;
     font-weight: 820;
@@ -296,8 +266,13 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     text-decoration: none;
     transition: background-color 0.2s ease;
   }
+  .mark img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .mark:hover {
-    background: #2a2a30;
+    background: var(--tile-3);
   }
   .top__actions {
     display: flex;
@@ -310,13 +285,13 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
-    padding-top: clamp(48px, 9vh, 96px);
+    padding-top: clamp(40px, 7vh, 80px);
     padding-bottom: 32px;
   }
   .hero__name {
     position: relative;
     justify-self: start;
-    padding: 30px 0 0 14px;
+    padding: 14px 0 0 14px;
   }
   .name-frame {
     width: fit-content;
@@ -336,7 +311,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
   .sticker {
     position: absolute;
     left: calc(14px + var(--ns) * 2.05);
-    top: calc(30px + var(--ns) * 0.98);
+    top: calc(14px + var(--ns) * 0.98);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -344,8 +319,8 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     border-radius: 18px;
     background: var(--progresso);
     box-shadow:
-      0 0 0 1px rgba(243, 242, 238, 0.09),
-      0 22px 44px -16px rgba(0, 0, 0, 0.85);
+      0 0 0 1px rgba(243, 242, 238, 0.1),
+      0 22px 44px -16px rgba(0, 0, 0, 0.75);
     text-decoration: none;
     rotate: -8deg;
     transition:
@@ -382,13 +357,43 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     max-width: 24ch;
     margin-top: 18px;
   }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-top: 26px;
+  }
+  .hero__more {
+    margin-left: 10px;
+    font-size: 0.9375rem;
+  }
+
+  /* The "now" note: a small block at the bottom left, clear of the menu pill. */
+  .hero__now {
+    display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+    gap: 6px 16px;
+    max-width: 34rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  .hero__now dt {
+    padding-top: 0.1em;
+  }
+  .hero__now a {
+    text-decoration: none;
+  }
+  .hero__now a:hover {
+    text-decoration: underline;
+  }
 
   /* Small screens: the sticker sits on the frame's lower corner instead of over the name. */
   @media (max-width: 979px) {
     .sticker {
       left: auto;
       right: -10px;
-      top: calc(30px + var(--ns) * 1.62);
+      top: calc(14px + var(--ns) * 1.62);
       gap: 10px;
       padding: 8px 14px 8px 8px;
       border-radius: 16px;
@@ -405,56 +410,28 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
       margin-top: 52px;
     }
   }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 26px;
-  }
-
-  .hero__now {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 18px 32px;
-    padding-top: 22px;
-    border-top: 1px solid var(--line);
-    font-size: 0.9375rem;
-    line-height: 1.35;
-  }
-  .hero__now dd {
-    margin-top: 4px;
-  }
-  .hero__now a {
-    text-decoration: none;
-  }
-  .hero__now a:hover {
-    text-decoration: underline;
-  }
 
   @media (min-width: 980px) {
     .hero {
       --ns: clamp(6.5rem, 14.6vw, 14rem);
       grid-template-columns: minmax(0, 1.55fr) minmax(340px, 1fr);
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto 1fr;
       column-gap: clamp(40px, 5vw, 88px);
-      row-gap: 32px;
+      row-gap: 28px;
       min-height: calc(100svh - 84px);
-      padding-top: clamp(40px, 7vh, 80px);
-      padding-bottom: 40px;
+      padding-bottom: 32px;
     }
     .hero__name,
-    .hero__copy {
+    .hero__copy,
+    .hero__now {
       grid-column: 1;
     }
     .hero__board {
       grid-column: 2;
-      grid-row: 1 / span 2;
+      grid-row: 1 / -1;
       display: grid;
-      align-self: stretch;
-      padding-top: 8px;
     }
     .hero__now {
-      grid-column: 1 / -1;
       align-self: end;
       margin-top: 12px;
     }
@@ -489,9 +466,9 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
       radial-gradient(circle at 50% 50%, rgba(232, 160, 72, 0.16), transparent 46%),
       var(--progresso);
     box-shadow:
-      0 0 0 9px #1c1c20,
-      0 0 0 10px #2d2d33,
-      0 50px 90px -40px rgba(0, 0, 0, 0.95);
+      0 0 0 9px #2c2c30,
+      0 0 0 10px #3c3c42,
+      0 50px 90px -40px rgba(0, 0, 0, 0.8);
   }
   .phone__island {
     position: absolute;
@@ -513,6 +490,13 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     justify-self: center;
     text-align: center;
   }
+  .progresso__note a {
+    font-weight: 600;
+  }
+  .progresso__intro {
+    max-width: 30ch;
+    margin-bottom: 18px;
+  }
   .progresso__how {
     max-width: 52ch;
     margin-bottom: 36px;
@@ -523,14 +507,6 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     display: grid;
     gap: 22px;
     margin-top: 36px;
-  }
-  .progresso__note a {
-    font-weight: 600;
-  }
-
-  .progresso__intro {
-    max-width: 30ch;
-    margin-bottom: 18px;
   }
   .decision {
     display: grid;
@@ -589,14 +565,8 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
   .project {
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
     padding: clamp(24px, 3vw, 40px);
-  }
-  .project__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
   }
   .project__name {
     font-size: clamp(2.25rem, 4.2vw, 3.5rem);
@@ -604,12 +574,25 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     letter-spacing: -0.04em;
     line-height: 0.95;
   }
-  .project__art {
-    margin-block: 10px 6px;
+  .project__meta {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
   }
-  .project__role {
+  .project__meta b {
     color: var(--select);
-    font-weight: 620;
+    font-weight: 640;
+  }
+  .project__art {
+    display: grid;
+    gap: 12px;
+    margin-block: 12px 4px;
+  }
+  .project__art img {
+    width: 100%;
+    border-radius: var(--r-field);
+  }
+  .project__note {
+    font-size: 0.8125rem;
   }
   .project__lines {
     display: grid;
@@ -632,12 +615,12 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
 
   .bracket {
     width: 100%;
-    max-width: 420px;
+    max-width: 380px;
     height: auto;
   }
   .bracket__lines path {
     fill: none;
-    stroke: #3a3a42;
+    stroke: #4a4a52;
     stroke-width: 1.5;
   }
   .bracket__win {
@@ -646,10 +629,10 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     stroke-width: 2;
   }
   .bracket__slots rect {
-    fill: #26262b;
+    fill: var(--tile-3);
   }
   .bracket__slots rect.win {
-    fill: #2e3355;
+    fill: #333a6c;
     stroke: var(--select);
     stroke-width: 1.5;
   }
@@ -670,7 +653,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     height: 38px;
     padding: 0 14px;
     border-radius: var(--r-field);
-    background: #202024;
+    background: var(--tile-2);
   }
   .stock__head {
     height: 24px;
@@ -687,7 +670,7 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     width: var(--w);
     height: 8px;
     border-radius: 4px;
-    background: #34343c;
+    background: #4a4a52;
   }
   .stock__row b {
     font-size: 0.9375rem;
@@ -761,169 +744,4 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     margin-top: 8px;
     line-height: 1.5;
   }
-
-  /* ---------- Contact ---------- */
-  .contact {
-    padding-bottom: 0;
-    container-type: inline-size;
-  }
-  .contact__lede {
-    max-width: 22ch;
-    font-size: clamp(2rem, 4.4vw, 3.75rem);
-    font-weight: 780;
-    letter-spacing: -0.035em;
-    line-height: 1.02;
-    margin-bottom: clamp(40px, 5vw, 64px);
-  }
-  .contact__tiles {
-    display: grid;
-    gap: 14px;
-  }
-  .ctile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 36px;
-    min-height: 150px;
-    padding: 22px 22px 24px;
-  }
-  .ctile__value {
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-    font-weight: 680;
-    letter-spacing: -0.02em;
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-  .ctile__value:hover {
-    text-decoration: underline;
-  }
-  .ctile__link {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .ctile__link :global(svg) {
-    width: 20px;
-    height: 20px;
-    color: var(--select);
-    transition: translate 0.35s var(--ease-spring);
-  }
-  .ctile__link:hover :global(svg) {
-    translate: 2px -2px;
-  }
-  .ctile__copy {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-  }
-  .ctile__copy span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .ctile__copy span[hidden] {
-    display: none;
-  }
-  .ctile__copy :global(svg) {
-    width: 16px;
-    height: 16px;
-  }
-  @media (min-width: 720px) {
-    .contact__tiles {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 1100px) {
-    .contact__tiles {
-      grid-template-columns: 2fr 1fr 1fr 1fr;
-    }
-  }
-
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    margin-top: clamp(72px, 10vw, 140px);
-  }
-  .foot a {
-    color: var(--ink-2);
-  }
-
-  .bigword {
-    display: block;
-    height: calc(var(--bw) * 0.62);
-    overflow: hidden;
-    margin-top: 12px;
-    --bw: calc(100cqi / 4.16);
-    font-size: var(--bw);
-    font-weight: 880;
-    letter-spacing: -0.05em;
-    line-height: 0.8;
-    text-decoration: none;
-    white-space: nowrap;
-    color: var(--ink);
-    transition: color 0.3s ease;
-  }
-  .bigword:hover {
-    color: var(--yellow);
-  }
-  .bigword__inner {
-    display: block;
-    padding-top: 0.02em;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .bigword__inner {
-      translate: 0 40%;
-      transition: translate 1.2s var(--ease-out);
-    }
-    :global(.js) .bigword:global(.is-in) .bigword__inner {
-      translate: 0 0;
-    }
-  }
 </style>
-
-<script>
-  // Copy the email address, and say so.
-  document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
-    const idle = btn.querySelector<HTMLElement>('.copy-idle');
-    const done = btn.querySelector<HTMLElement>('.copy-done');
-    const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
-    let t = 0;
-    btn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
-        if (idle && done) {
-          idle.hidden = true;
-          done.hidden = false;
-        }
-        if (status) status.textContent = 'Email address copied';
-        window.clearTimeout(t);
-        t = window.setTimeout(() => {
-          if (idle && done) {
-            idle.hidden = false;
-            done.hidden = true;
-          }
-          if (status) status.textContent = '';
-        }, 2200);
-      } catch {
-        if (status) status.textContent = 'Couldn’t copy. The address is ' + (btn.dataset.copy ?? '');
-      }
-    });
-  });
-
-  // The closing word rises into place as it arrives.
-  const big = document.querySelector<HTMLElement>('[data-bigword]');
-  if (big) {
-    new IntersectionObserver(
-      ([en], io) => {
-        if (en.isIntersecting) {
-          big.classList.add('is-in');
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    ).observe(big);
-  }
-</script>

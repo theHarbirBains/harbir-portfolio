@@ -11,6 +11,8 @@ export const person = {
   linktree: 'https://linktr.ee/HarBunz',
   // The resume download. Put the phone-free PDF at public/Harbir-Bains-Resume.pdf.
   resume: '/Harbir-Bains-Resume.pdf',
+  // The photo's place: put a square photo in public/ (e.g. /harbir.jpg) and name it here.
+  photo: undefined as string | undefined,
 };
 
 export type Decision = {
@@ -96,6 +98,10 @@ export type Project = {
   dates: string;
   role: string;
   lines: string[];
+  // The screen's place: a picture in public/ (e.g. /sdm.png) replaces the sketch.
+  screen?: string;
+  // A live link or public repo, if there is one.
+  link?: string;
 };
 
 export const projects: Project[] = [
@@ -162,5 +168,5 @@ export const toolkit: { group: string; items: string[] }[] = [
   { group: 'Apps & web', items: ['React', 'React Native', 'Expo', 'Next.js', 'Node.js', 'NestJS', 'Astro'] },
   { group: 'Data & cloud', items: ['PostgreSQL', 'Supabase', 'MySQL', 'AWS', 'Azure', 'Google Cloud'] },
   { group: 'Systems', items: ['TCP/IP', 'LAN/WAN', 'VoIP', 'Integration testing', 'Troubleshooting'] },
-  { group: 'How I work', items: ['Git', 'Testing', 'Code review', 'Technical writing', 'Claude Code'] },
+  { group: 'How I work', items: ['Git', 'Testing', 'Code review', 'Technical documentation', 'Claude Code'] },
 ];

@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
+import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
 import { person, progresso } from '../data/site';
 
@@ -127,13 +128,16 @@ const facts = [
 >
   <header class="top wrap">
     <a class="pill pill--ghost pill--sm" href="/"><Icon name="arrow-left" />Harbir Bains</a>
-    <a class="pill pill--yellow pill--sm" href={`mailto:${person.email}`}>Email me</a>
+    <div class="top__actions">
+      <a class="pill pill--light pill--sm" href={person.resume} download>Resume<Icon name="download" /></a>
+      <a class="pill pill--yellow pill--sm" href={`mailto:${person.email}`}>Email me</a>
+    </div>
   </header>
 
   <main id="main">
-    <section class="cs-hero wrap" aria-labelledby="cs-title" data-hero>
+    <section class="cs-hero wrap" aria-labelledby="cs-title">
       <div class="cs-hero__title">
-        <Frame tag="Case study · Team lead & developer" dims class="cs-frame">
+        <Frame dims class="cs-frame">
           <h1 class="cs-h1" id="cs-title">Progresso</h1>
         </Frame>
       </div>
@@ -160,7 +164,7 @@ const facts = [
     <section class="section wrap" aria-labelledby="what-title">
       <div class="split">
         <h2 class="display-m split__head" id="what-title" data-reveal>What it does</h2>
-        <div class="what" data-reveal>
+        <div class="what">
           <p>
             <b>Training.</b> Workout splits and programs, guided live workouts, warm-up and drop sets, cardio,
             history, personal records and 1 rep maxes, and a muscle heat map built from the sets you log.
@@ -186,7 +190,7 @@ const facts = [
         <div class="split__head">
           <h2 class="display-m" id="decide-title" data-reveal>How I decide</h2>
         </div>
-        <div class="decide" data-reveal>
+        <div class="decide">
           <p class="lede">
             Progresso has a written rulebook: how each part of the app behaves, why, and often the day it
             was decided. The app is built to match it.
@@ -201,12 +205,12 @@ const facts = [
       {
         groups.map((g) => (
           <div class="group split">
-            <h3 class="group__name split__head" data-reveal>
+            <h3 class="group__name split__head">
               {g.name}
             </h3>
             <ul class="group__items" data-scroll-select>
               {g.items.map((it, j) => (
-                <li class="item" data-pad="0" data-layer={`${g.name} · ${String(j + 1).padStart(2, '0')}`} data-reveal>
+                <li class="item" data-pad="0" data-layer={`${g.name} · ${String(j + 1).padStart(2, '0')}`}>
                   <h4 class="item__title">{it.title}</h4>
                   <p class="item__why">{it.why}</p>
                 </li>
@@ -224,32 +228,24 @@ const facts = [
           <ul class="hood" data-scroll-select>
             {
               hood.map((h) => (
-                <li class="hood__row" data-pad="0" data-layer={h.title} data-reveal>
+                <li class="hood__row" data-pad="0" data-layer={h.title}>
                   <h3 class="hood__title">{h.title}</h3>
                   <p class="hood__text">{h.text}</p>
                 </li>
               ))
             }
           </ul>
-          <ul class="stack" aria-label="Built with" data-reveal>
+          <ul class="stack" aria-label="Built with">
             {progresso.stack.map((s) => <li class="chip">{s}</li>)}
           </ul>
         </div>
       </div>
     </section>
 
-    <section class="section wrap cs-end" aria-labelledby="end-title">
-      <h2 class="display-l" id="end-title" data-reveal>Want a walkthrough?</h2>
-      <p class="lede cs-end__lede" data-reveal>
-        The code is private, but I’m glad to show you around it, and the app, on a call.
-      </p>
-      <div class="cs-end__actions" data-reveal>
-        <a class="pill pill--yellow" href={`mailto:${person.email}?subject=Progresso%20walkthrough`}
-          ><Icon name="mail" />Email me</a
-        >
-        <a class="pill pill--ghost" href="/"><Icon name="arrow-left" />Back to the home page</a>
-      </div>
-    </section>
+    <ContactBlock>
+      <p>Want a walkthrough?</p>
+      <p class="blue">The code is private, but I’m glad to show you around it, and the app, on a call.</p>
+    </ContactBlock>
   </main>
 </Base>
 
@@ -259,6 +255,10 @@ const facts = [
     align-items: center;
     justify-content: space-between;
     padding-block: 20px;
+  }
+  .top__actions {
+    display: flex;
+    gap: 8px;
   }
 
   .cs-hero {
@@ -429,17 +429,4 @@ const facts = [
     gap: 8px;
   }
 
-  .cs-end {
-    padding-bottom: clamp(140px, 16vw, 220px);
-  }
-  .cs-end__lede {
-    max-width: 30ch;
-    margin-top: 24px;
-  }
-  .cs-end__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 32px;
-  }
 </style>

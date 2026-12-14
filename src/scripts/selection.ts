@@ -68,9 +68,16 @@ export function createSelection(opts: Options) {
     current = el;
   }
 
+  // Keyboard focus inside the selected element keeps it selected.
+  const holdsFocus = () => {
+    const a = document.activeElement;
+    return !!current && a instanceof HTMLElement && current.contains(a) && a.matches(':focus-visible');
+  };
+
   function clear(delay = 140) {
     window.clearTimeout(hideTimer);
     hideTimer = window.setTimeout(() => {
+      if (holdsFocus()) return;
       frame.classList.remove('is-on');
       current?.classList.remove('is-selected');
       current = null;
@@ -96,7 +103,8 @@ export function createSelection(opts: Options) {
     if (ev.pointerType === 'touch') return;
     const from = within(ev.target);
     const to = within(ev.relatedTarget);
-    if (from && from !== to && !inScope(to)) {
+    // Only leaving the selected element clears it (a pointer moved by scrolling elsewhere doesn't).
+    if (from && from === current && from !== to && !inScope(to)) {
       pointing = false;
       if (opts.cycle) return; // the cycle carries on from here
       clear();
