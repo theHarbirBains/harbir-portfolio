@@ -34,11 +34,11 @@ const spots: Spot[] = [
 const tones = {
   back: {
     fill: [
-      ['#27393a', '#141f21'],
-      ['#213234', '#111b1d'],
-      ['#2c3f3e', '#172324'],
+      ['#2e4743', '#16231f'],
+      ['#283f3c', '#131e1c'],
+      ['#344c46', '#1a2925'],
     ],
-    rib: '#34494b',
+    rib: '#41605a',
     stem: '#172224',
   },
   front: {
@@ -99,14 +99,20 @@ const drawn = spots.map((s) => ({ ...s, c: cluster(s.seed, s.kind, 600, s.branch
     inset: 0;
     pointer-events: none;
   }
+  /* Each cluster pops in on its own beat, swinging in from beyond the edge and settling with a
+     little overshoot, as if the branches had just been let go. */
   .leaves__spot {
+    --pop: cubic-bezier(0.2, 1.35, 0.4, 1);
     position: absolute;
-    width: clamp(240px, 32vw, 560px);
+    width: clamp(260px, 36vw, 620px);
     aspect-ratio: 1;
     will-change: transform;
     transition:
-      translate 1.1s var(--ease-out),
-      opacity 0.9s ease;
+      translate 1.3s var(--pop),
+      rotate 1.3s var(--pop),
+      scale 1.3s var(--pop),
+      opacity 0.5s ease;
+    transition-delay: var(--beat, 0ms);
   }
   .leaves__svg {
     width: 100%;
@@ -130,7 +136,7 @@ const drawn = spots.map((s) => ({ ...s, c: cluster(s.seed, s.kind, 600, s.branch
   }
   .leaves--front {
     z-index: 3;
-    width: clamp(200px, 24vw, 430px);
+    width: clamp(220px, 26vw, 470px);
   }
   .leaves--front .leaves__svg {
     filter: blur(2.4px);
@@ -169,29 +175,68 @@ const drawn = spots.map((s) => ({ ...s, c: cluster(s.seed, s.kind, 600, s.branch
     bottom: -10%;
   }
 
-  /* Before the hero's entrance, the leaves wait just outside and fade in as they settle. */
+  .leaves__spot--tl {
+    --beat: 0ms;
+  }
+  .leaves__spot--tr {
+    --beat: 80ms;
+  }
+  .leaves__spot--bl {
+    --beat: 150ms;
+  }
+  .leaves__spot--br {
+    --beat: 210ms;
+  }
+  .leaves__spot--l {
+    --beat: 270ms;
+  }
+  .leaves__spot--r {
+    --beat: 320ms;
+  }
+  .leaves__spot--trf {
+    --beat: 400ms;
+  }
+  .leaves__spot--brf {
+    --beat: 460ms;
+  }
+
+  /* Before the hero's entrance, the leaves wait beyond the edges, turned away and smaller. */
   :global(.js) :global(.hero:not(.is-ready)) .leaves__spot {
     opacity: 0;
+    scale: 0.78;
+    transition: none;
   }
   :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--tl {
-    translate: -6% -6%;
+    translate: -34% -34%;
+    rotate: -16deg;
   }
   :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--tr,
   :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--trf {
-    translate: 6% -6%;
+    translate: 34% -34%;
+    rotate: 16deg;
   }
   :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--bl {
-    translate: -6% 6%;
+    translate: -34% 34%;
+    rotate: 16deg;
   }
   :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--br,
   :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--brf {
-    translate: 6% 6%;
+    translate: 34% 34%;
+    rotate: -16deg;
+  }
+  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--l {
+    translate: -44% 0;
+    rotate: -10deg;
+  }
+  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--r {
+    translate: 44% 0;
+    rotate: 10deg;
   }
 
   /* A phone keeps the four back corners, smaller, behind everything. */
   @media (max-width: 979px) {
     .leaves__spot {
-      width: 52vw;
+      width: 62vw;
     }
     .leaves__spot--l,
     .leaves__spot--r,
