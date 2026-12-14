@@ -1,0 +1,64 @@
+---
+// His portrait on the opening page. 'cutout': him cut out of the background, standing in the
+// night (harbir-cutout.png), caught by the moonlight along one edge. 'photo': his photo with
+// the room blurred (harbir-portrait.jpg), framed. Switch with `hero.photo` in src/data/site.ts.
+import { getImage } from 'astro:assets';
+import cutout from '../assets/harbir-cutout.png';
+import portrait from '../assets/harbir-portrait.jpg';
+
+interface Props {
+  class?: string;
+  variant?: 'photo' | 'cutout';
+}
+const { class: className, variant = 'cutout' } = Astro.props;
+const base = variant === 'photo' ? portrait : cutout;
+const widths = [480, 720, 960];
+const img = await getImage({ src: base, width: 960, format: 'webp' });
+const srcset = (
+  await Promise.all(widths.map((w) => getImage({ src: base, width: w, format: 'webp' }).then((i) => `${i.src} ${w}w`)))
+).join(', ');
+---
+
+<figure class:list={['pr', `pr--${variant}`, className]}>
+  <img
+    class="pr__img"
+    src={img.src}
+    srcset={srcset}
+    sizes="(min-width: 980px) 40vw, 80vw"
+    width={img.attributes.width}
+    height={img.attributes.height}
+    alt="Harbir Bains, arms crossed, in a navy turtleneck"
+    loading="eager"
+    fetchpriority="high"
+    decoding="async"
+  />
+</figure>
+
+<style>
+  .pr {
+    margin: 0;
+  }
+  .pr__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 570 / 1056;
+    object-fit: contain;
+    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+  }
+  /* Moonlight from up and to the right catches his edge, so he stands in the night, not on it. */
+  .pr--cutout .pr__img {
+    filter: drop-shadow(1.5px -1px 0 rgb(var(--moon-rgb) / 0.2));
+  }
+  .pr--photo .pr__img {
+    aspect-ratio: 928 / 1104;
+    object-fit: cover;
+    border-radius: 28px;
+    -webkit-mask-image: none;
+    mask-image: none;
+    box-shadow:
+      0 0 0 1px rgba(243, 242, 238, 0.08),
+      0 40px 80px -40px rgba(0, 0, 0, 0.85);
+  }
+</style>
