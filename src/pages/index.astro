@@ -8,11 +8,11 @@ import StorySection from '../components/StorySection.astro';
 import Folders from '../components/Folders.astro';
 import Portrait from '../components/Portrait.astro';
 import DecisionBoard from '../components/DecisionBoard.astro';
-import Foliage from '../components/Foliage.astro';
-import NightScene from '../components/NightScene.astro';
 import ProjectTabs from '../components/ProjectTabs.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
+import forestPhoto from '../assets/hero-forest.jpg';
+import orbLight from '../assets/hero-orb.png';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
 import { person, hero, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
@@ -50,15 +50,32 @@ const prints = [
 
 <Base
   title="Harbir Bains — Developer who designs for the person using it"
-  themeColor="#05070e"
+  themeColor="#0b1517"
   description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience and his side hustles."
 >
   <main id="main">
     <!-- ============ Hero: him alone on the night; scroll, and his name and words arrive below him ============ -->
     <section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
       <div class="hero__stage" data-stage>
-        <NightScene />
-        <Foliage />
+        <!-- The forest behind him, its leaves framing the edges, and the glowing sphere beside him. -->
+        <div class="hero__bg" data-bg aria-hidden="true">
+          <div class="hero__bg-in">
+            <Image
+              src={forestPhoto}
+              alt=""
+              widths={[960, 1254]}
+              sizes="100vw"
+              class="hero__bg-img"
+              loading="eager"
+              fetchpriority="high"
+            />
+          </div>
+        </div>
+        <div class="hero__orb" data-orb aria-hidden="true">
+          <div class="hero__orb-in">
+            <Image src={orbLight} alt="" widths={[240, 360]} sizes="(min-width: 980px) 18vw, 34vw" class="hero__orb-img" loading="eager" />
+          </div>
+        </div>
 
         <div class="hero__me" data-me>
           <div class="hero__rise">
@@ -299,6 +316,83 @@ const prints = [
   }
   /* Before you scroll, he fills the screen: his head just under the top bar, the rest of him
      running past the bottom edge into the ground. */
+  /* Before you scroll: his forest photo fills the stage, its leaves framing the edges, a little
+     larger than the stage so it can drift with the cursor; the sphere, lifted out of it as light,
+     floats beside him (screen-blended, so only its light adds). Both arrive as the page does,
+     and fade away as you scroll. */
+  .hero__bg {
+    position: absolute;
+    inset: -3%;
+    z-index: 0;
+    will-change: transform, opacity;
+  }
+  .hero__bg-in,
+  .hero__bg-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .hero__bg-img {
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+  .hero__orb {
+    position: absolute;
+    z-index: 1;
+    left: 77%;
+    top: max(14%, 122px);
+    width: clamp(150px, 17vw, 300px);
+    aspect-ratio: 360 / 440;
+    translate: -50% 0;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+  .hero__orb-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    animation: orb-float 7s ease-in-out infinite alternate;
+  }
+  @keyframes orb-float {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-12px);
+    }
+  }
+  .hero__bg-in,
+  .hero__orb-in {
+    transition:
+      opacity 1.2s var(--ease-out),
+      scale 1.8s var(--ease-out);
+  }
+  .hero__orb-in {
+    transition-delay: 0.35s;
+  }
+  :global(.js) .hero:not(.is-ready) .hero__bg-in {
+    opacity: 0;
+    scale: 1.08;
+  }
+  :global(.js) .hero:not(.is-ready) .hero__orb-in {
+    opacity: 0;
+    scale: 0.6;
+  }
+  /* On a narrow screen he fills it, so the sphere floats in the space he's looking into. */
+  @media (max-width: 979px) {
+    .hero__orb {
+      left: 15%;
+      top: 7%;
+      width: 26vw;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__orb-img {
+      animation: none;
+    }
+  }
+
   .hero__me {
     position: absolute;
     z-index: 2;

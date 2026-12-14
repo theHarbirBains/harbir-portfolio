@@ -4,8 +4,9 @@
 //   0.40-0.48  its selection frame draws around it
 //   0.40-0.52  he fades away completely (the trees and undergrowth have parted)
 //   0.42-0.75  his words, what to do, then the prints in his place
-// then the stage lets go, and his words fade as they scroll away. Meanwhile the night's layers
-// sink at their own pace, and with a mouse every layer shifts against the cursor by its depth.
+// then the stage lets go, and his words fade as they scroll away. His forest and its glowing
+// sphere fade away over the first stretch, the forest easing in closer as it goes; with a mouse,
+// the forest, the sphere and he shift against the cursor by their depth.
 // Under Reduce Motion nothing travels: he stands at his final size and things only fade.
 
 import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
@@ -21,15 +22,13 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const words = stage.querySelector<HTMLElement>('[data-words]');
   const name = stage.querySelector<HTMLElement>('[data-name]');
   const cue = stage.querySelector<HTMLElement>('[data-cue]');
-  const scene = stage.querySelector<HTMLElement>('[data-scene]');
+  const bg = stage.querySelector<HTMLElement>('[data-bg]');
+  const orb = stage.querySelector<HTMLElement>('[data-orb]');
   const chars = q('[data-ch]');
   const caps = q('[data-cap]');
-  const layers = q('[data-parallax]');
-  const leaves = q('[data-leaves]');
   if (!me || !words || !name) return;
 
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
-  const smooth = (t: number) => t * t * (3 - 2 * t);
 
   // Where he ends up: his head clear of the bar above (the nav, where it's at the top), his feet
   // clear of his name, with a little air at both ends.
@@ -98,42 +97,24 @@ function run(hero: HTMLElement, stage: HTMLElement) {
 
     words.style.opacity = exit.toFixed(3);
 
-    // The night: each layer sinks at its own pace and shifts against the cursor by its depth;
-    // once the stage lets go, it dims away with everything else.
-    if (scene) scene.style.opacity = (1 - (1 - exit) * 0.65).toFixed(3);
-    // (On a narrow screen the moon barely sets: there it would pass behind him.)
-    const narrow = window.innerWidth < 980;
-    for (const l of layers) {
-      const f = Number(l.dataset.parallax);
-      const pin = narrow && l.classList.contains('night__moon') ? 0.05 : 0.18;
-      const sink = reduce ? 0 : Math.min(y, runway) * f * pin + past * f * 0.4;
-      const depth = (1 - f) * 18;
-      l.style.transform = `translate3d(${(-px * depth).toFixed(1)}px, ${(sink - py * depth * 0.6).toFixed(1)}px, 0)`;
-    }
-
-    // The trees and undergrowth part as he steps back, tucking into their corners and edges;
-    // nearest, furthest.
-    const part = smooth(clamp(p / 0.45));
-    const w = window.innerWidth;
-    for (const l of leaves) {
-      const dx = Number(l.dataset.dx);
-      const dy = Number(l.dataset.dy);
-      const depth = Number(l.dataset.depth ?? 1);
-      if (reduce) {
-        l.style.opacity = (1 - part).toFixed(3);
-        continue;
+    // His forest and its sphere: gone over the first stretch of scrolling, the forest easing in
+    // a little closer as it fades, the sphere rising away.
+    const away = ease(clamp(p / 0.35));
+    if (bg) {
+      bg.style.opacity = (1 - away).toFixed(3);
+      bg.style.visibility = away >= 1 ? 'hidden' : '';
+      if (!reduce) {
+        bg.style.transform = `translate3d(${(-px * 12).toFixed(1)}px, ${(-py * 8).toFixed(1)}px, 0) scale(${(1 + away * 0.08).toFixed(4)})`;
       }
-      // Each travels at least most of its own width, so a big tree on a narrow screen still clears.
-      const reach = Math.max(w * 0.3, l.offsetWidth * 0.75);
-      const x = dx * part * reach * depth - px * 26 * depth;
-      const yy = dy * part * vh * 0.3 * depth - py * 16 * depth;
-      l.style.transform =
-        `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0) ` +
-        `rotate(${(dx * (dy || 0.5) * part * 9).toFixed(2)}deg) scale(${(1 + part * 0.16 * depth).toFixed(3)})`;
     }
-
-    // Once the stage has gone, the stars rest.
-    scene?.classList.toggle('is-away', hero.getBoundingClientRect().bottom < 0);
+    if (orb) {
+      const gone = ease(clamp(p / 0.28));
+      orb.style.opacity = (1 - gone).toFixed(3);
+      orb.style.visibility = gone >= 1 ? 'hidden' : '';
+      if (!reduce) {
+        orb.style.transform = `translate3d(${(-px * 26).toFixed(1)}px, ${(-gone * vh * 0.12 - py * 16).toFixed(1)}px, 0)`;
+      }
+    }
   };
 
   const step = () => {
