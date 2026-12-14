@@ -11,7 +11,7 @@ import DecisionBoard from '../components/DecisionBoard.astro';
 import ProjectTabs from '../components/ProjectTabs.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
-import { person, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
+import { person, hero, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 ---
@@ -32,8 +32,8 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   </header>
 
   <main id="main">
-    <!-- ============ Hero: the name sits behind him ============ -->
-    <section class="hero" id="top" data-hero aria-labelledby="hero-name">
+    <!-- ============ Hero: his name, and him beside it (never covering it) ============ -->
+    <section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
       <div class="hero__name" data-depth="name">
         <div class="hero__rise">
           <Frame dims class="name-frame">
@@ -44,18 +44,23 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
       <div class="hero__me" data-depth="me">
         <div class="hero__rise hero__rise--me">
-          <PortraitReveal hint={false} />
+          <PortraitReveal hint={false} variant={hero.photo} />
         </div>
       </div>
 
       <div class="hero__copy">
         <p class="lede hero__lede">
-          <span class="blue">Developer and computer science grad</span>{' '}who designs for the person using it.
+          <span class="blue">Developer by craft.</span>{' '}<span class="hero__line2">Designer by mindset.</span>
         </p>
+        <p class="hero__sub">Computer science graduate, building for the people behind the screen.</p>
         <div class="hero__actions">
           <a class="pill pill--yellow" href={`mailto:${person.email}`}><Icon name="mail" />Email me</a>
           <a class="pill pill--light" href={person.resume} download>Resume<Icon name="download" /></a>
         </div>
+        <p class="label hero__hint">
+          <span class="hint-mouse">Hover over my photo to see the blueprint.</span>
+          <span class="hint-touch">Tap my photo to see the blueprint.</span>
+        </p>
       </div>
 
       <div class="hero__aside">
@@ -67,10 +72,6 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
           </span>
           <span class="visually-hidden">: see the fitness app I designed and built</span>
         </a>
-        <p class="label hero__hint">
-          <span class="hint-mouse">Hover over me to see the blueprint.</span>
-          <span class="hint-touch">Tap me to see the blueprint.</span>
-        </p>
       </div>
     </section>
 
@@ -281,8 +282,8 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
   .hero__me {
     position: relative;
     z-index: 2;
-    width: min(60vw, 300px);
-    margin-top: -13vw;
+    width: min(54vw, 270px);
+    margin-top: 28px;
     will-change: transform;
   }
   .hero__copy {
@@ -295,6 +296,19 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     max-width: 24ch;
     margin-inline: auto;
   }
+  .hero__lede span {
+    display: block;
+  }
+  .hero--photo .hero__me {
+    width: min(80vw, 340px);
+  }
+  .hero__sub {
+    max-width: 34ch;
+    margin: 10px auto 0;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+    line-height: 1.45;
+  }
   .hero__actions {
     display: flex;
     flex-wrap: wrap;
@@ -302,8 +316,15 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     gap: 10px;
     margin-top: 22px;
   }
+  .hero__hint {
+    margin-top: 16px;
+  }
   .hero__aside {
-    display: none;
+    position: relative;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    margin-top: 26px;
   }
 
   /* One authored entrance: the name rises, then he does. */
@@ -331,18 +352,12 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
     }
     .hero__name {
       position: absolute;
-      left: 0;
-      right: 0;
-      top: 17%;
-      display: flex;
-      justify-content: center;
+      left: calc(var(--gutter) + 14px);
+      top: 13%;
     }
     .hero__h1 {
-      --ns: min(11.6vw, 20vh);
-      white-space: nowrap;
-    }
-    .hero__h1 span {
-      display: inline;
+      --ns: min(12.6vw, 22vh);
+      text-align: left;
     }
     .hero__me {
       position: absolute;
@@ -353,6 +368,15 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       aspect-ratio: 570 / 1056;
       margin: 0;
     }
+    .hero--photo .hero__me {
+      top: 50%;
+      bottom: auto;
+      right: max(var(--gutter), calc(50vw - 520px));
+      width: auto;
+      height: min(80%, 700px);
+      aspect-ratio: 928 / 1104;
+      translate: 0 -50%;
+    }
     .hero__copy {
       position: absolute;
       left: var(--gutter);
@@ -361,22 +385,26 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
       margin: 0;
       text-align: left;
     }
-    .hero__lede {
+    .hero__lede,
+    .hero__sub {
       margin-inline: 0;
     }
     .hero__actions {
       justify-content: flex-start;
     }
   }
+  @media (min-width: 980px) {
+    .hero__aside {
+      display: none;
+    }
+  }
   @media (min-width: 1180px) {
     .hero__aside {
       position: absolute;
-      z-index: 3;
       right: var(--gutter);
       bottom: clamp(28px, 7vh, 72px);
-      display: grid;
-      justify-items: end;
-      gap: 16px;
+      display: flex;
+      margin: 0;
     }
   }
 
@@ -545,7 +573,7 @@ const pad = (n: number) => String(n + 1).padStart(2, '0');
 
   /* ---------- Work: the slide, the flip, Progresso ---------- */
   :global(.work) {
-    padding-bottom: clamp(96px, 12vw, 160px);
+    padding-bottom: 56px;
     transition: background-color 0.9s ease;
   }
   :global(.work)::before {

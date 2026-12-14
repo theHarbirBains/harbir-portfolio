@@ -78,21 +78,21 @@ import { projects } from '../data/site';
                 <span>On hand</span>
               </div>
               <div class="stock__row">
-                <i style="--w:62%" />
+                <span>Shipping boxes</span>
                 <b class="tnum">248</b>
               </div>
               <div class="stock__row">
-                <i style="--w:44%" />
+                <span>Label rolls</span>
                 <b class="tnum">12</b>
                 <em>Low</em>
               </div>
               <div class="stock__row">
-                <i style="--w:72%" />
+                <span>Packing tape</span>
                 <b class="tnum">86</b>
               </div>
             </div>
           )}
-          {!p.screen && <figcaption class="label">A sketch of what it does. Screens are on their way.</figcaption>}
+          {!p.screen && <figcaption class="label">A sketch with sample data. Real screens are on their way.</figcaption>}
         </figure>
       </section>
     ))
@@ -256,12 +256,9 @@ import { projects } from '../data/site';
   .stock__head span:last-child {
     grid-column: 2 / span 2;
   }
-  .stock__row i {
-    display: block;
-    width: var(--w);
-    height: 8px;
-    border-radius: 4px;
-    background: #4a4a52;
+  .stock__row > span {
+    color: var(--ink-2);
+    font-size: 0.875rem;
   }
   .stock__row b {
     font-size: 0.9375rem;

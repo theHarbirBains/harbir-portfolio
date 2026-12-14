@@ -1,24 +1,39 @@
 ---
 // The video's portrait reveal: a circle that follows the cursor shows another version of the
-// person. Here it's the blueprint of him, as if selected on the canvas: his outline on a grid
-// in selection blue. Touch: tap to look, tap again to hide. Nothing moves under Reduce Motion.
+// person. Here it's his blueprint: a line drawing traced from the photo (harbir-blueprint.png,
+// edge detection of his own cut-out) on a blueprint grid. Touch: tap to look, tap again to hide.
+// 'photo': his photo with the room blurred (harbir-portrait.jpg) and a blueprint traced in the
+// same frame. 'cutout': him cut out of the background, standing on the page.
 import { getImage } from 'astro:assets';
 import cutout from '../assets/harbir-cutout.png';
+import blueprint from '../assets/harbir-blueprint.png';
+import portrait from '../assets/harbir-portrait.jpg';
+import blueprintFull from '../assets/harbir-blueprint-full.png';
 
 interface Props {
   class?: string;
   hint?: boolean;
+  variant?: 'photo' | 'cutout';
 }
-const { class: className, hint = true } = Astro.props;
-const img = await getImage({ src: cutout, width: 900, format: 'webp' });
+const { class: className, hint = true, variant = 'cutout' } = Astro.props;
+const isPhoto = variant === 'photo';
+const base = isPhoto ? portrait : cutout;
+const widths = [480, 720, 960];
+const img = await getImage({ src: base, width: 960, format: 'webp' });
+const srcset = (
+  await Promise.all(widths.map((w) => getImage({ src: base, width: w, format: 'webp' }).then((i) => `${i.src} ${w}w`)))
+).join(', ');
+const bp = await getImage({ src: isPhoto ? blueprintFull : blueprint, width: 960, format: 'webp' });
 ---
 
-<figure class:list={['pr', className]} data-portrait style={`--cut: url(${img.src})`}>
+<figure class:list={['pr', `pr--${variant}`, className]} data-portrait>
   <div class="pr__stage">
-    <span class="pr__light" aria-hidden="true"></span>
+    {!isPhoto && <span class="pr__light" aria-hidden="true" />}
     <img
       class="pr__base"
       src={img.src}
+      srcset={srcset}
+      sizes="(min-width: 980px) 40vw, 80vw"
       width={img.attributes.width}
       height={img.attributes.height}
       alt="Harbir Bains, arms crossed, in a navy turtleneck"
@@ -27,9 +42,8 @@ const img = await getImage({ src: cutout, width: 900, format: 'webp' });
       decoding="async"
     />
     <div class="pr__alt" aria-hidden="true">
-      <img src={img.src} alt="" decoding="async" />
-      <span class="pr__tint"></span>
-      <span class="pr__grid"></span>
+      <span class="pr__ground"></span>
+      <img class="pr__bp" src={bp.src} alt="" decoding="async" />
     </div>
     <span class="pr__ring" aria-hidden="true"></span>
   </div>
@@ -54,6 +68,20 @@ const img = await getImage({ src: cutout, width: 900, format: 'webp' });
     cursor: crosshair;
     touch-action: manipulation;
   }
+  .pr--photo .pr__stage {
+    aspect-ratio: 928 / 1104;
+    overflow: hidden;
+    border-radius: 28px;
+    box-shadow:
+      0 0 0 1px rgba(243, 242, 238, 0.08),
+      0 40px 80px -40px rgba(0, 0, 0, 0.85);
+  }
+  .pr--photo .pr__base,
+  .pr--photo .pr__bp {
+    object-fit: cover;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   .pr__light {
     position: absolute;
     inset: 2% -30% 8%;
@@ -62,7 +90,7 @@ const img = await getImage({ src: cutout, width: 900, format: 'webp' });
   }
   .pr__base,
   .pr__alt,
-  .pr__alt img {
+  .pr__bp {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -79,25 +107,13 @@ const img = await getImage({ src: cutout, width: 900, format: 'webp' });
   .pr.is-on .pr__alt {
     --r: 118px;
   }
-  .pr__alt img {
-    filter: grayscale(1) contrast(1.25) brightness(1.08);
-  }
-  .pr__tint,
-  .pr__grid {
+  .pr__ground {
     position: absolute;
     inset: 0;
-    -webkit-mask: var(--cut) center / contain no-repeat;
-    mask: var(--cut) center / contain no-repeat;
-  }
-  .pr__tint {
-    background: var(--select-fill);
-    mix-blend-mode: color;
-  }
-  .pr__grid {
     background:
-      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 18px),
-      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px 18px);
-    mix-blend-mode: screen;
+      linear-gradient(rgba(150, 172, 255, 0.13) 1px, transparent 1px) 0 0 / 20px 20px,
+      linear-gradient(90deg, rgba(150, 172, 255, 0.13) 1px, transparent 1px) 0 0 / 20px 20px,
+      #10163a;
   }
   .pr__ring {
     position: absolute;

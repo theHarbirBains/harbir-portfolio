@@ -1,23 +1,34 @@
 ---
-// The video's folders: one per side hustle. Hover or focus opens it and its pages fan out;
-// a click goes to that hustle's own section.
+// The video's folders: one per side hustle. Its pages are small artboards of that hustle's
+// section (what I did, what I learned, links), or its "to fill in" marker until Harbir sends
+// the details. Hover or focus opens it and the pages fan up; on a phone it opens as it scrolls
+// into view. A click goes to the hustle's own section.
 import type { Story } from '../data/site';
 interface Props {
   items: Story[];
 }
 const { items } = Astro.props;
+
+const pagesFor = (h: Story) => [
+  { tag: 'What I did', text: h.did[0] },
+  { tag: 'What I learned', text: h.learned[0] },
+  { tag: 'Links', text: h.links && h.links.length ? h.links.map((l) => l.label).join(' · ') : undefined },
+];
 ---
 
-<ul class="folders">
+<ul class="folders" data-folders>
   {
     items.map((h) => (
       <li>
         <a class="folder" href={`#${h.id}`} data-layer={`Folder · ${h.title}`}>
           <span class="folder__back" aria-hidden="true" />
           <span class="folder__papers" aria-hidden="true">
-            <i />
-            <i />
-            <i />
+            {pagesFor(h).map((p) => (
+              <span class="paper">
+                <span class="paper__tag">{p.tag}</span>
+                {p.text ? <span class="paper__text">{p.text}</span> : <span class="paper__todo">To fill in</span>}
+              </span>
+            ))}
           </span>
           <span class="folder__front">
             <b>{h.title}</b>
@@ -35,6 +46,7 @@ const { items } = Astro.props;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 156px), 1fr));
     gap: 22px;
     margin-bottom: 40px;
+    padding-top: 64px;
   }
   .folder {
     position: relative;
@@ -63,25 +75,54 @@ const { items } = Astro.props;
   }
   .folder__papers {
     position: absolute;
-    inset: 17% 9% 22% 9%;
+    inset: 16% 8% 22% 8%;
   }
-  .folder__papers i {
+  .paper {
     position: absolute;
     inset: 0;
+    box-sizing: border-box;
+    padding: 12px 12px 10px;
     border-radius: 8px;
-    background:
-      repeating-linear-gradient(180deg, transparent 0 15px, rgba(20, 20, 22, 0.12) 15px 16px) 16px 30px / calc(100% - 32px) 60%
-        no-repeat,
-      #efeadf;
-    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.5);
+    background: #f1ece1;
+    color: #26241f;
+    box-shadow: 0 10px 22px -12px rgba(0, 0, 0, 0.55);
     transform-origin: 50% 100%;
-    transition: transform 0.55s var(--ease-spring);
+    transition: transform 0.6s var(--ease-spring);
+    display: grid;
+    align-content: start;
+    gap: 6px;
   }
-  .folder__papers i:nth-child(1) {
-    background-color: #e4ddcc;
+  .paper:nth-child(1) {
+    background: #e6dfcf;
   }
-  .folder__papers i:nth-child(2) {
-    background-color: #f4efe4;
+  .paper:nth-child(2) {
+    background: #f6f1e6;
+  }
+  .paper__tag {
+    justify-self: start;
+    padding: 2px 6px 3px;
+    border-radius: 4px;
+    background: var(--select-fill);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 650;
+  }
+  .paper__text {
+    font-size: 0.75rem;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .paper__todo {
+    justify-self: start;
+    padding: 3px 8px;
+    border: 1px dashed #3b58ee;
+    border-radius: 6px;
+    color: #3b4a9a;
+    font-size: 0.75rem;
+    font-weight: 600;
   }
   .folder__front {
     position: absolute;
@@ -114,22 +155,29 @@ const { items } = Astro.props;
     font-size: 0.875rem;
     line-height: 1.35;
   }
-  .folder:hover .folder__papers i:nth-child(1),
-  .folder:focus-visible .folder__papers i:nth-child(1) {
-    transform: translateY(-30%) rotate(-8deg);
+
+  /* Open: the pages fan up, clear of the folder, and the front tips forward. */
+  .folder:hover .paper:nth-child(1),
+  .folder:focus-visible .paper:nth-child(1),
+  .folder.is-open .paper:nth-child(1) {
+    transform: translate(-14%, -58%) rotate(-10deg);
   }
-  .folder:hover .folder__papers i:nth-child(2),
-  .folder:focus-visible .folder__papers i:nth-child(2) {
-    transform: translateY(-46%);
+  .folder:hover .paper:nth-child(2),
+  .folder:focus-visible .paper:nth-child(2),
+  .folder.is-open .paper:nth-child(2) {
+    transform: translateY(-74%);
   }
-  .folder:hover .folder__papers i:nth-child(3),
-  .folder:focus-visible .folder__papers i:nth-child(3) {
-    transform: translateY(-34%) rotate(7deg);
+  .folder:hover .paper:nth-child(3),
+  .folder:focus-visible .paper:nth-child(3),
+  .folder.is-open .paper:nth-child(3) {
+    transform: translate(14%, -60%) rotate(9deg);
   }
   .folder:hover .folder__front,
-  .folder:focus-visible .folder__front {
+  .folder:focus-visible .folder__front,
+  .folder.is-open .folder__front {
     transform: rotateX(-16deg);
   }
+
   @media (max-width: 520px) {
     .folder {
       aspect-ratio: 4 / 5;
@@ -137,5 +185,21 @@ const { items } = Astro.props;
     .folder__front b {
       font-size: 1.0625rem;
     }
+    .paper {
+      padding: 9px 9px 8px;
+    }
   }
 </style>
+
+<script>
+  // Phones have no hover: each folder opens once it's well inside the screen.
+  if (window.matchMedia('(hover: none)').matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) en.target.classList.toggle('is-open', en.isIntersecting);
+      },
+      { threshold: 0.75 },
+    );
+    document.querySelectorAll<HTMLElement>('[data-folders] .folder').forEach((f) => io.observe(f));
+  }
+</script>

@@ -1,6 +1,12 @@
 // Everything the site says lives here, so it can be changed in one place.
 // Every fact comes from Harbir's resume or Progresso's own documentation (see PRODUCT.md).
 
+// How the hero shows Harbir: 'photo' is his photo with the room blurred behind him (portrait
+// mode); 'cutout' is him cut out of the background, standing on the page. Change it here to compare.
+export const hero = {
+  photo: 'photo' as 'photo' | 'cutout',
+};
+
 export const person = {
   name: 'Harbir Bains',
   role: 'Developer',
@@ -203,7 +209,7 @@ export const hustles: Story[] = [
   {
     id: 'training',
     title: 'Personal training',
-    summary: 'Training people one on one.',
+    summary: 'The personal training I do.',
     did: [],
     learned: [],
     draft: true,
@@ -211,7 +217,7 @@ export const hustles: Story[] = [
   {
     id: 'guitar',
     title: 'Guitar',
-    summary: 'My guitar page and the people who follow it.',
+    summary: 'My guitar page and its social accounts.',
     did: [],
     learned: [],
     links: [],
@@ -220,7 +226,7 @@ export const hustles: Story[] = [
   {
     id: 'websites',
     title: 'Websites I’ve built',
-    summary: 'Sites I’ve designed and built outside of my apps.',
+    summary: 'Other websites I’ve built.',
     did: [],
     learned: [],
     links: [],
