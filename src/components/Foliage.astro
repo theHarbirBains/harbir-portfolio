@@ -1,36 +1,39 @@
 ---
-// The hero's frame of leaves, after the reference video: branches reach in from the corners
-// and edges, then part and tuck away into them as you scroll (motion.ts, `leaves`).
-// Back leaves sit behind his name and him, softly out of focus; a few darker front leaves sit
-// in front of him in the right-hand corners, for depth. They never cover his name or a button.
-import { cluster } from '../lib/foliage';
+// The hero's frame of nature, after his reference: an old tree at each side whose limbs arch in
+// over the top, and undergrowth along the bottom (lib/trees.ts) -- the trees and the low bushes
+// behind him, the nearest leaves in front of him, dark and out of focus, for depth. All in the
+// moonlit greens the site already uses. They pop in as the page arrives, then part and tuck away
+// as you scroll (scripts/hero.ts, by each piece's dx / dy / depth).
+import { TREE_H, TREE_W, tree, undergrowth } from '../lib/trees';
 
-type Spot = {
+type Piece = {
   id: string;
-  kind: 'corner' | 'side';
+  kind: 'tree' | 'bush';
   seed: number;
   layer: 'back' | 'front';
-  flipX?: boolean;
-  flipY?: boolean;
-  /** Which way it tucks away as you scroll. */
+  flip?: boolean;
+  /** Which way it tucks away as you scroll, and how far (nearer travels further). */
   dx: number;
   dy: number;
-  branches?: number;
+  depth: number;
 };
 
-const spots: Spot[] = [
-  { id: 'tl', kind: 'corner', seed: 11, layer: 'back', dx: -1, dy: -1 },
-  { id: 'tr', kind: 'corner', seed: 23, layer: 'back', flipX: true, dx: 1, dy: -1 },
-  { id: 'bl', kind: 'corner', seed: 37, layer: 'back', flipY: true, dx: -1, dy: 1 },
-  { id: 'br', kind: 'corner', seed: 41, layer: 'back', flipX: true, flipY: true, dx: 1, dy: 1 },
-  { id: 'l', kind: 'side', seed: 53, layer: 'back', dx: -1, dy: 0, branches: 3 },
-  { id: 'r', kind: 'side', seed: 67, layer: 'back', flipX: true, dx: 1, dy: 0, branches: 3 },
-  { id: 'trf', kind: 'corner', seed: 71, layer: 'front', flipX: true, dx: 1, dy: -0.6, branches: 3 },
-  { id: 'brf', kind: 'corner', seed: 83, layer: 'front', flipX: true, flipY: true, dx: 1, dy: 0.7, branches: 3 },
+const pieces: Piece[] = [
+  { id: 'tree-l', kind: 'tree', seed: 7, layer: 'back', dx: -1.6, dy: -0.25, depth: 1 },
+  { id: 'tree-r', kind: 'tree', seed: 19, layer: 'back', flip: true, dx: 1.6, dy: -0.25, depth: 1 },
+  { id: 'bush-l', kind: 'bush', seed: 31, layer: 'back', dx: -0.4, dy: 1, depth: 1 },
+  { id: 'bush-r', kind: 'bush', seed: 43, layer: 'back', flip: true, dx: 0.4, dy: 1, depth: 1 },
+  { id: 'near-l', kind: 'bush', seed: 57, layer: 'front', dx: -0.3, dy: 1.1, depth: 1.25 },
+  { id: 'near-r', kind: 'bush', seed: 71, layer: 'front', flip: true, dx: 0.3, dy: 1.1, depth: 1.25 },
 ];
 
-// Moonlit: the back leaves catch the light along one half (a gradient across each leaf, so it
-// turns with the leaf); the front leaves are the dark, out-of-focus shapes nearest the eye.
+const BUSH_W = 600;
+const BUSH_H = 360;
+
+// Moonlit: leaves catch the light along one half (a gradient across each leaf, so it turns with
+// the leaf). The trees are brown (his call): bark in the moonlight, darker away from the sky, with
+// darker grain down it and a pale edge where the moon catches it. The near leaves are the dark
+// shapes closest to the eye.
 const tones = {
   back: {
     fill: [
@@ -39,7 +42,10 @@ const tones = {
       ['#344c46', '#1a2925'],
     ],
     rib: '#41605a',
-    stem: '#172224',
+    wood: ['#170f0a', '#35251a'],
+    grain: '#0f0906',
+    lit: '#5e4a3a',
+    stalk: '#1a2622',
   },
   front: {
     fill: [
@@ -48,44 +54,86 @@ const tones = {
       ['#090d0f', '#050709'],
     ],
     rib: '#121b1e',
-    stem: '#080c0e',
+    wood: ['#0b0805', '#140e09'],
+    grain: '#060403',
+    lit: '#1c150f',
+    stalk: '#080c0e',
   },
 };
 
-const drawn = spots.map((s) => ({ ...s, c: cluster(s.seed, s.kind, 600, s.branches ?? 4) }));
+const drawn = pieces.map((p) => ({
+  ...p,
+  g: p.kind === 'tree' ? tree(p.seed) : undergrowth(p.seed, BUSH_W, BUSH_H, p.layer === 'front' ? { mound: 34, stalks: 2, blades: 10 } : {}),
+  box: p.kind === 'tree' ? `0 0 ${TREE_W} ${TREE_H}` : `0 0 ${BUSH_W} ${BUSH_H}`,
+}));
 ---
 
-<div class="leaves" aria-hidden="true">
+<div class="nature" aria-hidden="true">
   {
-    drawn.map((s) => (
+    drawn.map((p) => (
       <div
-        class:list={['leaves__spot', `leaves__spot--${s.id}`, `leaves--${s.layer}`]}
+        class:list={['nature__piece', `nature__piece--${p.id}`, `nature--${p.layer}`]}
         data-leaves
-        data-dx={s.dx}
-        data-dy={s.dy}
-        data-depth={s.layer === 'front' ? 1.25 : 1}
+        data-dx={p.dx}
+        data-dy={p.dy}
+        data-depth={p.depth}
       >
         <svg
-          viewBox="0 0 600 600"
-          class:list={['leaves__svg', { 'flip-x': s.flipX, 'flip-y': s.flipY }]}
+          viewBox={p.box}
+          preserveAspectRatio="xMinYMax meet"
+          class:list={['nature__svg', { flip: p.flip }]}
           focusable="false"
         >
           <defs>
-            {tones[s.layer].fill.map(([lit, shade], i) => (
-              <linearGradient id={`leaf-${s.id}-${i}`} x1="0" y1="0" x2="0" y2="1">
+            {tones[p.layer].fill.map(([lit, shade], i) => (
+              <linearGradient id={`leaf-${p.id}-${i}`} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0.15" stop-color={lit} />
                 <stop offset="0.85" stop-color={shade} />
               </linearGradient>
             ))}
+            <linearGradient
+              id={`wood-${p.id}`}
+              gradientUnits="userSpaceOnUse"
+              x1={p.flip ? 420 : 0}
+              y1="0"
+              x2={p.flip ? 0 : 420}
+              y2="0"
+            >
+              <stop offset="0" stop-color={tones[p.layer].wood[0]} />
+              <stop offset="1" stop-color={tones[p.layer].wood[1]} />
+            </linearGradient>
+            {p.g.shapes.map((sh, k) => (
+              <g id={`${p.id}-k${k}`}>
+                <path d={sh.d} />
+                {sh.rib && <path d={sh.rib} fill="none" stroke={tones[p.layer].rib} stroke-width="1.4" />}
+              </g>
+            ))}
           </defs>
-          {s.c.stems.map((d) => (
-            <path d={d} fill="none" stroke={tones[s.layer].stem} stroke-width="4" stroke-linecap="round" />
-          ))}
-          {s.c.leaves.map((l) => (
-            <g transform={`translate(${l.x} ${l.y}) rotate(${l.angle})`}>
-              <path d={l.d} fill={`url(#leaf-${s.id}-${l.tone})`} />
-              <path d={l.rib} fill="none" stroke={tones[s.layer].rib} stroke-width="1.4" />
+          <g fill={p.kind === 'tree' ? `url(#wood-${p.id})` : tones[p.layer].stalk}>
+            {p.g.wood.map((d) => (
+              <path d={d} />
+            ))}
+          </g>
+          {p.g.grain.length > 0 && (
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g stroke={tones[p.layer].grain} stroke-width="2.5" opacity="0.55">
+                {p.g.grain.map((d) => (
+                  <path d={d} />
+                ))}
+              </g>
+              <g stroke={tones[p.layer].lit} stroke-width="2.5" opacity="0.45">
+                {p.g.lit.map((d) => (
+                  <path d={d} />
+                ))}
+              </g>
             </g>
+          )}
+          {p.g.leaves.map((l) => (
+            <use
+              href={`#${p.id}-k${l.k}`}
+              transform={`translate(${l.x} ${l.y}) rotate(${l.angle}) scale(${l.s})`}
+              fill={`url(#leaf-${p.id}-${l.tone})`}
+            />
           ))}
         </svg>
       </div>
@@ -94,18 +142,16 @@ const drawn = spots.map((s) => ({ ...s, c: cluster(s.seed, s.kind, 600, s.branch
 </div>
 
 <style>
-  .leaves {
+  .nature {
     position: absolute;
     inset: 0;
     pointer-events: none;
   }
-  /* Each cluster pops in on its own beat, swinging in from beyond the edge and settling with a
-     little overshoot, as if the branches had just been let go. */
-  .leaves__spot {
+  /* Each piece pops in on its own beat, swinging in from beyond the edge and settling with a
+     little overshoot, the trees first; the trees swing from their roots. */
+  .nature__piece {
     --pop: cubic-bezier(0.2, 1.35, 0.4, 1);
     position: absolute;
-    width: clamp(260px, 36vw, 620px);
-    aspect-ratio: 1;
     will-change: transform;
     transition:
       translate 1.3s var(--pop),
@@ -114,134 +160,125 @@ const drawn = spots.map((s) => ({ ...s, c: cluster(s.seed, s.kind, 600, s.branch
       opacity 0.5s ease;
     transition-delay: var(--beat, 0ms);
   }
-  .leaves__svg {
+  .nature__svg {
+    display: block;
     width: 100%;
     height: 100%;
     overflow: visible;
   }
-  .flip-x {
+  .flip {
     transform: scaleX(-1);
   }
-  .flip-y {
-    transform: scaleY(-1);
-  }
-  .flip-x.flip-y {
-    transform: scale(-1, -1);
-  }
-  .leaves--back {
+  .nature--back {
     z-index: 0;
   }
-  .leaves--back .leaves__svg {
-    filter: blur(0.8px);
+  .nature--back .nature__svg {
+    filter: blur(0.5px);
   }
-  .leaves--front {
+  .nature--front {
     z-index: 3;
+  }
+  .nature--front .nature__svg {
+    filter: blur(2px);
+  }
+
+  .nature__piece--tree-l,
+  .nature__piece--tree-r {
+    bottom: -3%;
+    height: 108%;
+    aspect-ratio: 700 / 1000;
+  }
+  .nature__piece--tree-l {
+    --beat: 0ms;
+    left: -5%;
+    transform-origin: 20% 100%;
+  }
+  .nature__piece--tree-r {
+    --beat: 90ms;
+    right: -5%;
+    height: 102%;
+    transform-origin: 80% 100%;
+  }
+  .nature__piece--bush-l,
+  .nature__piece--bush-r,
+  .nature__piece--near-l,
+  .nature__piece--near-r {
+    aspect-ratio: 600 / 360;
+    transform-origin: 50% 100%;
+  }
+  .nature__piece--bush-l {
+    --beat: 200ms;
+    left: -2%;
+    bottom: -1%;
+    width: clamp(280px, 36vw, 640px);
+  }
+  .nature__piece--bush-r {
+    --beat: 250ms;
+    right: -2%;
+    bottom: -1%;
+    width: clamp(260px, 32vw, 580px);
+  }
+  .nature__piece--near-l {
+    --beat: 330ms;
+    left: -4%;
+    bottom: -5%;
     width: clamp(220px, 26vw, 470px);
   }
-  .leaves--front .leaves__svg {
-    filter: blur(2.4px);
+  .nature__piece--near-r {
+    --beat: 390ms;
+    right: -4%;
+    bottom: -6%;
+    width: clamp(200px, 24vw, 430px);
   }
 
-  .leaves__spot--tl {
-    left: -6%;
-    top: -10%;
-  }
-  .leaves__spot--tr {
-    right: -6%;
-    top: -12%;
-  }
-  .leaves__spot--bl {
-    left: -7%;
-    bottom: -12%;
-  }
-  .leaves__spot--br {
-    right: -7%;
-    bottom: -14%;
-  }
-  .leaves__spot--l {
-    left: -14%;
-    top: 30%;
-  }
-  .leaves__spot--r {
-    right: -14%;
-    top: 26%;
-  }
-  .leaves__spot--trf {
-    right: -8%;
-    top: 4%;
-  }
-  .leaves__spot--brf {
-    right: -9%;
-    bottom: -10%;
-  }
-
-  .leaves__spot--tl {
-    --beat: 0ms;
-  }
-  .leaves__spot--tr {
-    --beat: 80ms;
-  }
-  .leaves__spot--bl {
-    --beat: 150ms;
-  }
-  .leaves__spot--br {
-    --beat: 210ms;
-  }
-  .leaves__spot--l {
-    --beat: 270ms;
-  }
-  .leaves__spot--r {
-    --beat: 320ms;
-  }
-  .leaves__spot--trf {
-    --beat: 400ms;
-  }
-  .leaves__spot--brf {
-    --beat: 460ms;
-  }
-
-  /* Before the hero's entrance, the leaves wait beyond the edges, turned away and smaller. */
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot {
+  /* Before the hero's entrance, everything waits beyond the edges: the trees leaning out, the
+     undergrowth below. */
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece {
     opacity: 0;
-    scale: 0.78;
     transition: none;
   }
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--tl {
-    translate: -34% -34%;
-    rotate: -16deg;
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--tree-l {
+    translate: -24% 0;
+    rotate: -7deg;
+    scale: 0.94;
   }
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--tr,
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--trf {
-    translate: 34% -34%;
-    rotate: 16deg;
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--tree-r {
+    translate: 24% 0;
+    rotate: 7deg;
+    scale: 0.94;
   }
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--bl {
-    translate: -34% 34%;
-    rotate: 16deg;
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--bush-l,
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--bush-r {
+    translate: 0 45%;
+    scale: 0.9;
   }
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--br,
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--brf {
-    translate: 34% 34%;
-    rotate: -16deg;
-  }
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--l {
-    translate: -44% 0;
-    rotate: -10deg;
-  }
-  :global(.js) :global(.hero:not(.is-ready)) .leaves__spot--r {
-    translate: 44% 0;
-    rotate: 10deg;
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--near-l,
+  :global(.js) :global(.hero:not(.is-ready)) .nature__piece--near-r {
+    translate: 0 60%;
+    scale: 0.85;
   }
 
-  /* A phone keeps the four back corners, smaller, behind everything. */
+  /* A phone: the trunks beyond the edges, only their limbs and leaves reaching in over the top
+     corners, and the undergrowth smaller. */
   @media (max-width: 979px) {
-    .leaves__spot {
+    .nature__piece--tree-l,
+    .nature__piece--tree-r {
+      height: 96%;
+    }
+    .nature__piece--tree-l {
+      left: -58%;
+    }
+    .nature__piece--tree-r {
+      right: -58%;
+      height: 90%;
+    }
+    .nature__piece--bush-l,
+    .nature__piece--bush-r {
       width: 62vw;
     }
-    .leaves__spot--l,
-    .leaves__spot--r,
-    .leaves--front {
-      display: none;
+    .nature__piece--near-l,
+    .nature__piece--near-r {
+      width: 48vw;
     }
   }
 </style>

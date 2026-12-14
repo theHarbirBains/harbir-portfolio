@@ -2,7 +2,7 @@
 //   0.00-0.36  he steps back and up, from filling the screen to standing above his name
 //   0.12-0.44  his name blurs in below him, a letter at a time
 //   0.40-0.48  its selection frame draws around it
-//   0.42-0.66  his words, then what to do, then the Progresso sticker
+//   0.42-0.82  his words, then what to do, the prints beside him, the Progresso sticker
 //   0.60-1.00  everything above slowly fades as you go: he dims, the leaves have parted
 // then the stage lets go, and his words fade as they scroll away. Meanwhile the night's layers
 // sink at their own pace, and with a mouse every layer shifts against the cursor by its depth.
@@ -83,7 +83,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     // His words, then what to do, then the sticker; once the stage lets go, they fade as they leave.
     const exit = 1 - clamp(past / (vh * 0.55));
     caps.forEach((c, i) => {
-      const e = ease(clamp((p - (0.42 + i * 0.07)) / 0.12));
+      const e = ease(clamp((p - (0.42 + i * 0.055)) / 0.12));
       c.style.opacity = (words.contains(c) ? e : e * exit).toFixed(3);
       if (reduce) return;
       c.style.filter = e < 1 ? `blur(${((1 - e) * 6).toFixed(2)}px)` : '';
@@ -95,14 +95,18 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     // The night: each layer sinks at its own pace and shifts against the cursor by its depth;
     // once the stage lets go, it dims away with everything else.
     if (scene) scene.style.opacity = (1 - (1 - exit) * 0.65).toFixed(3);
+    // (On a narrow screen the moon barely sets: there it would pass behind him.)
+    const narrow = window.innerWidth < 980;
     for (const l of layers) {
       const f = Number(l.dataset.parallax);
-      const sink = reduce ? 0 : Math.min(y, runway) * f * 0.18 + past * f * 0.4;
+      const pin = narrow && l.classList.contains('night__moon') ? 0.05 : 0.18;
+      const sink = reduce ? 0 : Math.min(y, runway) * f * pin + past * f * 0.4;
       const depth = (1 - f) * 18;
       l.style.transform = `translate3d(${(-px * depth).toFixed(1)}px, ${(sink - py * depth * 0.6).toFixed(1)}px, 0)`;
     }
 
-    // The leaves part as he steps back, tucking into their corners; nearest, furthest.
+    // The trees and undergrowth part as he steps back, tucking into their corners and edges;
+    // nearest, furthest.
     const part = smooth(clamp(p / 0.45));
     const w = window.innerWidth;
     for (const l of leaves) {
@@ -113,7 +117,9 @@ function run(hero: HTMLElement, stage: HTMLElement) {
         l.style.opacity = (1 - part).toFixed(3);
         continue;
       }
-      const x = dx * part * w * 0.3 * depth - px * 26 * depth;
+      // Each travels at least most of its own width, so a big tree on a narrow screen still clears.
+      const reach = Math.max(w * 0.3, l.offsetWidth * 0.75);
+      const x = dx * part * reach * depth - px * 26 * depth;
       const yy = dy * part * vh * 0.3 * depth - py * 16 * depth;
       l.style.transform =
         `translate3d(${x.toFixed(1)}px, ${yy.toFixed(1)}px, 0) ` +

@@ -14,11 +14,39 @@ import ProjectTabs from '../components/ProjectTabs.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
 import degreePhoto from '../assets/harbir-degree.jpg';
+import gymPhoto from '../assets/harbir-gym.jpg';
+import guitarPhoto from '../assets/harbir-guitar.jpg';
 import { person, hero, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 // His name, a letter at a time, so it can blur in as you scroll (scripts/hero.ts).
 const nameWords = ['Harbir', 'Bains'];
+// Prints pinned beside him on the opening page, each opening its part of the page. The last is
+// nearest him (and, on a phone, in front).
+const prints = [
+  {
+    img: gymPhoto,
+    alt: 'Harbir curling dumbbells at the gym',
+    title: 'Personal training',
+    href: '#training',
+    tilt: -4,
+  },
+  {
+    img: guitarPhoto,
+    alt: 'Harbir playing an acoustic guitar on a picnic bench',
+    title: 'Guitar',
+    href: '#guitar',
+    tilt: 5,
+  },
+  {
+    img: degreePhoto,
+    alt: 'Harbir holding his Bachelor of Science degree from Wilfrid Laurier University',
+    title: 'BSc Computer Science',
+    note: 'Laurier · 2026',
+    href: '#education',
+    tilt: -6,
+  },
+];
 ---
 
 <Base
@@ -90,22 +118,27 @@ const nameWords = ['Harbir', 'Bains'];
           </div>
         </div>
 
-        <!-- His degree, as a print pinned beside him: it arrives with his words. -->
-        <a class="degree" href="#education" data-cap>
-          <Image
-            src={degreePhoto}
-            alt="Harbir holding his Bachelor of Science degree from Wilfrid Laurier University"
-            widths={[240, 400, 600]}
-            sizes="(min-width: 980px) 200px, 110px"
-            class="degree__photo"
-            loading="eager"
-          />
-          <span class="degree__cap">
-            <b>BSc Computer Science</b>
-            <span>Laurier · 2026</span>
-          </span>
-          <span class="visually-hidden">: see my education</span>
-        </a>
+        <!-- Prints pinned beside him (the gym, his guitar, his degree): they arrive with his words. -->
+        <div class="prints">
+          {
+            prints.map((p) => (
+              <a class="print" href={p.href} data-cap style={`--tilt: ${p.tilt}deg`}>
+                <Image
+                  src={p.img}
+                  alt={p.alt}
+                  widths={[200, 400, 600]}
+                  sizes="(min-width: 980px) 196px, 96px"
+                  class="print__photo"
+                  loading="eager"
+                />
+                <span class="print__cap">
+                  <b>{p.title}</b>
+                  {p.note && <span>{p.note}</span>}
+                </span>
+              </a>
+            ))
+          }
+        </div>
 
         <a class="sticker hero__sticker" href="#work" data-cap>
           <Image src={pMark} alt="" width={96} class="sticker__p" loading="eager" />
@@ -398,34 +431,54 @@ const nameWords = ['Harbir', 'Bains'];
     display: none;
   }
 
-  /* His degree: a print pinned beside him, on the side away from the moon, tilted like it was
-     just put there; it straightens and lifts under the cursor. */
-  .degree {
-    --w: 108px;
+
+  /* Prints pinned beside him, on the side away from the moon. On a phone, a loose cascade with
+     each face showing; on a wider screen, a row, staggered and tilted as if just put up. Each
+     straightens and lifts under the cursor and opens its part of the page. */
+  .prints {
+    --w: min(96px, 12svh);
+    --dy: calc(var(--w) * 0.55);
     position: absolute;
     z-index: 4;
-    top: 15%;
-    /* Beside him, but never past the screen's edge on a narrow phone. */
-    right: min(calc(50% + 62px), calc(100% - var(--w) - 16px));
+    top: 14%;
+    left: max(8px, calc(50% - 300px));
+    width: calc(var(--w) + 22px);
+    height: calc(var(--w) * 4 / 3 + 30px + var(--dy) * 2);
+  }
+  .print {
+    position: absolute;
     width: var(--w);
-    padding: 6px 6px 0;
+    padding: 5px 5px 0;
     border-radius: 4px;
     background: var(--paper-3);
     color: var(--paper-ink);
     text-decoration: none;
     box-shadow:
       0 1px 0 rgb(255 255 255 / 0.5) inset,
-      0 22px 40px -18px rgba(0, 0, 0, 0.8);
-    rotate: -7deg;
+      0 18px 34px -16px rgba(0, 0, 0, 0.85);
+    rotate: var(--tilt);
     transition:
       rotate 0.5s var(--ease-spring),
       translate 0.5s var(--ease-spring);
   }
-  .degree:hover {
-    rotate: -2deg;
+  .print:nth-child(1) {
+    top: 0;
+    left: 0;
+  }
+  .print:nth-child(2) {
+    top: var(--dy);
+    left: 22px;
+  }
+  .print:nth-child(3) {
+    top: calc(var(--dy) * 2);
+    left: 6px;
+  }
+  .print:hover {
+    z-index: 1;
+    rotate: 0deg;
     translate: 0 -4px;
   }
-  .degree__photo {
+  .print__photo {
     display: block;
     width: 100%;
     height: auto;
@@ -433,19 +486,26 @@ const nameWords = ['Harbir', 'Bains'];
     object-fit: cover;
     border-radius: 2px;
   }
-  .degree__cap {
+  .print__cap {
     display: grid;
-    padding: 6px 2px 7px;
+    padding: 5px 2px 6px;
     line-height: 1.2;
   }
-  .degree__cap b {
+  .print__cap b {
     font-size: 0.625rem;
     font-weight: 720;
     letter-spacing: -0.005em;
   }
-  .degree__cap span {
+  .print__cap span {
     font-size: 0.5625rem;
     color: rgb(38 36 31 / 0.66);
+  }
+  @media (max-width: 979px) and (max-height: 700px) {
+    .prints {
+      --w: 64px;
+      --dy: calc(var(--w) * 0.5);
+      top: 10%;
+    }
   }
 
   /* Before anything else, one quiet line says there's more below. */
@@ -505,19 +565,39 @@ const nameWords = ['Harbir', 'Bains'];
       top: 9%;
       height: min(118%, 1100px);
     }
-    .degree {
-      --w: min(200px, 21svh);
-      top: max(132px, 15%);
+    .prints {
+      --w: min(clamp(96px, calc((50vw - 150px - var(--gutter) - 56px) / 3), 196px), 21svh);
+      top: max(128px, 14%);
+      left: auto;
       right: calc(50% + 150px);
-      padding: 9px 9px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 28px;
+      width: auto;
+      height: auto;
     }
-    .degree__cap {
-      padding: 9px 3px 11px;
+    .print,
+    .print:nth-child(1),
+    .print:nth-child(2),
+    .print:nth-child(3) {
+      position: relative;
+      top: auto;
+      left: auto;
+      padding: 8px 8px 0;
     }
-    .degree__cap b {
+    .print:nth-child(2) {
+      margin-top: 30px;
+    }
+    .print:nth-child(3) {
+      margin-top: 8px;
+    }
+    .print__cap {
+      padding: 8px 3px 10px;
+    }
+    .print__cap b {
       font-size: 0.8125rem;
     }
-    .degree__cap span {
+    .print__cap span {
       font-size: 0.75rem;
     }
     .hero__words {
