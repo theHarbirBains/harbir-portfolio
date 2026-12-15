@@ -275,6 +275,9 @@ A pill floating at bottom centre (48px, Float fill with a Float Line ring and th
 ### Contact Tiles
 A row of tiles, each a grey label over a large value (clamp(1.125rem, 1.6vw, 1.375rem) at 680): the email address with a small ghost Copy pill in its corner that turns to "Copied" with a check for 2.2s and announces it politely; LinkedIn, GitHub and the resume with a Selection Blue arrow that nudges up and right on hover.
 
+### Personal Philosophy
+About's closing statement (`src/components/Philosophy.astro`, in the chapter's full-width `after` slot): "Learn a skill. Create value. Find an opportunity." a line each at 860, clamp(3rem, 8.6vw, 8.75rem), -0.045em, 0.9, half white and half Selection Blue (the statement-line use of blue), then its supporting line set apart below in a 36ch column of its own (right of centre from 900px), its key phrase in Ink. No label, card or icon. The lines rise in turn and each key word turns blue as its line lands; while it's on screen, two pools of moonlight drift behind it and a soft light passes from one key word to the next every 3s (each word's blurred copy brightening). Under Reduce Motion it all rests, the words already blue.
+
 ### Closing Word
 "Let's talk", the email link, set at container width, 880 weight, cropped at its foot. It rises from 40% below into place as it arrives (1.2s ease-out) and turns Highlighter Yellow on hover.
 

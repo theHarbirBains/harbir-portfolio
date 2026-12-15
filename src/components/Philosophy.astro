@@ -1,0 +1,181 @@
+---
+// His personal philosophy, closing the About section: one statement set as large as the page
+// allows, half white and half Selection Blue (the site's one statement-line use of blue), with
+// its supporting line set apart below it. Nothing else: no label, card or icon.
+//
+// Motion, all of it optional: the lines rise in one after another as it arrives, and each key
+// word turns blue just after its line lands. While it's on screen, two pools of moonlight drift
+// slowly behind it, the opening page's light, and a soft light passes from one key word to the
+// next, learn to create to find. Only opacity and transforms move; under Reduce Motion it all
+// rests, the words already blue.
+const lines = [
+  { lead: 'Learn a', key: 'skill.' },
+  { lead: 'Create', key: 'value.' },
+  { lead: 'Find an', key: 'opportunity.' },
+];
+---
+
+<div class="philo wrap" data-philo>
+  <span class="philo__light philo__light--a" aria-hidden="true"></span>
+  <span class="philo__light philo__light--b" aria-hidden="true"></span>
+
+  <h3 class="philo__statement" data-layer="Personal philosophy">
+    {
+      lines.map((l, i) => (
+        <span class="philo__line" data-reveal style={`--d: ${i * 120}ms; --i: ${i}`}>
+          {l.lead}{' '}
+          <span class="philo__key">
+            {l.key}
+            <span class="philo__halo" aria-hidden="true">
+              {l.key}
+            </span>
+          </span>
+        </span>
+      ))
+    }
+  </h3>
+
+  <p class="philo__text" data-reveal style="--d: 420ms">
+    I believe valuable skills extend <em>far beyond a job title</em>. I’m always looking for something new to learn, a
+    problem to solve, or an opportunity to turn what I know into something useful.
+  </p>
+</div>
+
+<style>
+  .philo {
+    position: relative;
+    isolation: isolate;
+    margin-top: clamp(112px, 14vw, 216px);
+    padding-block: clamp(8px, 2vw, 32px);
+  }
+
+  /* Moonlight behind the words: two soft pools, drifting against each other. */
+  .philo__light {
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: 50%;
+    animation: philo-drift 22s ease-in-out infinite alternate paused;
+  }
+  .philo__light--a {
+    left: -6%;
+    top: -18%;
+    width: 72%;
+    height: 120%;
+    background: radial-gradient(closest-side, rgb(var(--moon-rgb) / 0.085), rgb(var(--moon-rgb) / 0.025) 55%, transparent);
+  }
+  .philo__light--b {
+    right: -8%;
+    bottom: -24%;
+    width: 58%;
+    height: 110%;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--blueprint-ink-rgb) / 0.075),
+      rgb(var(--blueprint-ink-rgb) / 0.02) 55%,
+      transparent
+    );
+    animation-duration: 28s;
+    animation-direction: alternate-reverse;
+  }
+  @keyframes philo-drift {
+    from {
+      transform: translate3d(-3%, 3%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(4%, -4%, 0) scale(1.08);
+    }
+  }
+
+  /* The statement: the page's display type, a line each, as large as the longest line allows. */
+  .philo__statement {
+    font-size: clamp(3rem, 8.6vw, 8.75rem);
+    font-weight: 860;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
+    text-wrap: balance;
+  }
+  .philo__line {
+    display: block;
+  }
+  .philo__key {
+    position: relative;
+    color: var(--select);
+    transition: color 0.9s var(--ease-out);
+    transition-delay: calc(var(--d, 0ms) + 380ms);
+  }
+  /* Before its line has risen, the word is still white; it turns blue as the line lands. */
+  :global(.js .philo__line[data-reveal]:not(.is-in) .philo__key) {
+    color: var(--ink);
+  }
+  /* The light passing through it: its own blurred copy, brightening in turn. */
+  .philo__halo {
+    position: absolute;
+    inset: 0;
+    /* The word's own box is as tall as the font, not the tight line; matching it keeps the copy
+       exactly on the word. */
+    line-height: normal;
+    color: var(--select);
+    filter: blur(0.26em);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+    animation: philo-key 9s ease-in-out infinite paused;
+    animation-delay: calc(var(--i) * 3s + 1s);
+  }
+  @keyframes philo-key {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    16% {
+      opacity: 0.55;
+    }
+    36% {
+      opacity: 0;
+    }
+  }
+  .philo.is-live .philo__light,
+  .philo.is-live .philo__halo {
+    animation-play-state: running;
+  }
+
+  /* Its supporting line, set apart: under the statement, in a column of its own. */
+  .philo__text {
+    max-width: 36ch;
+    margin-top: clamp(36px, 5vw, 72px);
+    color: var(--ink-2);
+    font-size: clamp(1.25rem, 2vw, 1.75rem);
+    font-weight: 500;
+    line-height: 1.32;
+    letter-spacing: -0.012em;
+  }
+  .philo__text em {
+    color: var(--ink);
+    font-style: normal;
+    white-space: nowrap;
+  }
+  @media (min-width: 900px) {
+    .philo__text {
+      margin-left: auto;
+      margin-right: 4%;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .philo__light,
+    .philo__halo {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // Its light only moves while it's on screen.
+  const philo = document.querySelector<HTMLElement>('[data-philo]');
+  if (philo && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => philo.classList.toggle('is-live', e.isIntersecting), {
+      rootMargin: '10% 0px',
+    }).observe(philo);
+  }
+</script>

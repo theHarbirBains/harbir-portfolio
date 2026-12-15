@@ -35,6 +35,8 @@ const { id, title, index = [], class: className, flip = false, wide = false } = 
       <slot />
     </div>
   </div>
+  <!-- Anything that needs the whole width, after the chapter's columns (About's philosophy). -->
+  <slot name="after" />
 </section>
 
 <style>
