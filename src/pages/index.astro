@@ -307,13 +307,29 @@ const prints = [
     <Chapter id="about" title="About me">
       <div class="about">
         <p class="about__hi">Hi, I’m <span class="blue">Harbir</span>.</p>
-        <p class="lede about__lede" data-reveal style="--d: 90ms">I build software, and I care most about how it feels to use.</p>
-        <p class="about__body" data-reveal style="--d: 180ms">
-          I lead Progresso, a fitness app for iPhone and Android, and I’ve built full-stack apps like a tournament app
-          used across three Shoppers Drug Mart stores. Before that I spent almost two years integrating and testing
-          systems at INETCOM, and I still lead shifts at Shoppers. Outside of code, I train people, play guitar and
-          build websites.
-        </p>
+        <p class="lede about__lede" data-reveal style="--d: 90ms">Developer. Creator. Entrepreneur.</p>
+        <div class="about__body">
+          <p data-reveal style="--d: 180ms">
+            I’m a Computer Science graduate with a passion for software engineering, product development and creating
+            thoughtful digital experiences.
+          </p>
+          <p data-reveal style="--d: 250ms">
+            I enjoy taking ideas from concept to reality, combining technical problem-solving with design to build
+            products that are both functional and intuitive. I’m currently building Progresso, an AI-driven fitness
+            platform that brings together workout tracking, nutrition and performance analytics.
+          </p>
+          <p data-reveal style="--d: 320ms">
+            Beyond technology, I’ve always been driven by learning new skills and finding ways to turn them into
+            opportunities. From personal training and tutoring students to car detailing, seasonal tire changes and
+            renovation work, I’ve explored different industries, developed practical skills and found ways to create
+            value through what I know.
+          </p>
+          <p data-reveal style="--d: 390ms">
+            I’m also a guitarist and share my musical journey through my own guitar page. Whether I’m building
+            software, coaching someone toward their fitness goals, working with my hands or learning something
+            completely new, I enjoy challenging myself and finding opportunities to grow.
+          </p>
+        </div>
         <dl class="about__facts">
           <div class="tile" data-layer="Building" data-reveal style="--d: 0ms">
             <dt class="label">Building</dt>
@@ -1059,9 +1075,12 @@ const prints = [
   }
   .about__body {
     margin-top: 22px;
-    max-width: 58ch;
+    max-width: 62ch;
     color: var(--ink-2);
     font-size: 1.125rem;
+  }
+  .about__body p + p {
+    margin-top: 1em;
   }
   .about__facts {
     display: grid;
