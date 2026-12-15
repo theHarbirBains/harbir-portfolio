@@ -3,12 +3,15 @@
 // stretching like liquid as it goes, and a little cartoon Harbir rises from behind the bar over
 // it (his ask) -- his own cartoon, cut from the animation he sent (assets/nav-me.png). Hovering
 // a section shows a faint pill there first. Top centre on desktop; on phones and tablets it sits
-// at the bottom, within thumb reach, and waits until you're past the opening page.
+// at the bottom, within thumb reach, and waits until you're past the opening page. On the home
+// page's opening screen on a desktop it's away too: it drops in once you scroll.
 // The bar is a translucent material: the page shows through as it scrolls underneath.
 import { getImage } from 'astro:assets';
 import meArt from '../assets/nav-me.png';
 
 const me = await getImage({ src: meArt, format: 'webp', width: 168 });
+// The home page opens on him alone: there the bar waits for a scroll.
+const home = Astro.url.pathname === '/';
 
 const links = [
   { href: '/#top', id: 'top', long: 'Home', short: 'Home' },
@@ -20,7 +23,7 @@ const links = [
 ];
 ---
 
-<nav class="pnav" aria-label="Sections" data-pnav>
+<nav class="pnav" aria-label="Sections" data-pnav data-home={home ? '' : undefined}>
   <span class="pnav__mark" aria-hidden="true">
     <span class="pnav__float">
       <svg class="pnav__me" viewBox="0 0 168 183" focusable="false">
@@ -251,6 +254,28 @@ const links = [
       opacity: 0;
     }
   }
+  /* Desktops: the opening screen is his alone; the bar (and he, standing on it) drops in from
+     above once you scroll, and goes back up at the very top. Tabbing to it brings it at once. */
+  @media (min-width: 1100px) {
+    .pnav {
+      transition:
+        translate 0.5s var(--ease-out),
+        opacity 0.3s ease;
+    }
+    :global(.js) .pnav[data-home]:not(.is-shown):not(:focus-within) {
+      translate: -50% calc(-100% - 140px);
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  @media (min-width: 1100px) and (prefers-reduced-motion: reduce) {
+    .pnav {
+      transition: opacity 0.3s ease;
+    }
+    :global(.js) .pnav[data-home]:not(.is-shown):not(:focus-within) {
+      translate: -50% 0;
+    }
+  }
   @media (max-width: 760px) {
     .pnav__a {
       padding: 0 11px;
@@ -351,6 +376,8 @@ const links = [
         // On a phone or tablet it waits out the opening page (its own buttons are there), then rises.
         const until = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.75 : window.innerHeight * 0.4;
         nav.classList.toggle('is-tucked', window.scrollY < until);
+        // On a desktop it drops in as soon as you scroll (see the styles), and goes at the very top.
+        nav.classList.toggle('is-shown', window.scrollY > 24);
         const line = window.innerHeight * 0.45;
         let on: HTMLAnchorElement | null = null;
         for (const p of pairs) if (p.s.getBoundingClientRect().top <= line) on = p.l;

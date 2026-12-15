@@ -42,8 +42,9 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const measure = () => {
     vh = stage.offsetHeight;
     runway = Math.max(1, hero.offsetHeight - vh);
-    const nav = document.querySelector<HTMLElement>('[data-pnav]')?.getBoundingClientRect();
-    const clear = nav && nav.top < vh / 2 ? nav.bottom + 18 : 64;
+    // Where the bar rests when it's showing (its layout, not where it is while it's away).
+    const nav = document.querySelector<HTMLElement>('[data-pnav]');
+    const clear = nav && nav.offsetTop < vh / 2 ? nav.offsetTop + nav.offsetHeight + 18 : 64;
     const top = Math.max(me.offsetTop, clear);
     const gap = Math.max(14, vh * 0.022);
     small = clamp((words.offsetTop - gap - top) / me.offsetHeight, 0.2, 1);
