@@ -488,7 +488,10 @@ a {
 /* ---------- Section rhythm ---------- */
 
 .section {
-  padding-block: clamp(96px, 11vw, 168px) 0;
+  --pad-top: clamp(96px, 11vw, 168px);
+  padding-block: var(--pad-top) 0;
+  /* A link to it lands on its first words, just under the bar, not on the space above them. */
+  scroll-margin-top: calc(16px - var(--pad-top));
 }
 
 /* A list whose items each lead with a short dash */

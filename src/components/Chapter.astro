@@ -41,8 +41,11 @@ const { id, title, index = [], class: className, flip = false, wide = false } = 
 
 <style>
   .chapter {
+    --pad-top: clamp(96px, 12vw, 176px);
     position: relative;
-    padding-top: clamp(96px, 12vw, 176px);
+    padding-top: var(--pad-top);
+    /* A link to it lands on its title, just under the bar, not on the space above it. */
+    scroll-margin-top: calc(16px - var(--pad-top));
   }
   .chapter__grid {
     display: grid;
