@@ -10,6 +10,7 @@
 // Under Reduce Motion nothing travels: he stands at his final size and things only fade.
 
 import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
+import { runOrbs } from './orbs';
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const stage = hero?.querySelector<HTMLElement>('[data-stage]');
@@ -28,6 +29,8 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const chars = q('[data-ch]');
   const caps = q('[data-cap]');
   if (!me || !words || !name) return;
+  // What's inside each orb moves, the glass holding still (src/scripts/orbs.ts).
+  runOrbs(stage);
 
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 

@@ -20,13 +20,17 @@ import { person, hero, decisions, progresso, jobs, education, hustles, toolkit }
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 // Orbs of light round him before you scroll, at different depths (nearer moves more with the
-// cursor); each wanders on its own slow path (see the .orb styles). The first is the forest's own.
+// cursor); each wanders on its own slow path (see the .orb styles), and what's inside each one
+// moves (src/scripts/orbs.ts: `look` says where its glass is in its picture, which way it turns,
+// where in its turn it starts, and how finely it's drawn). The first is the forest's own.
+const lightSphere: [number, number, number] = [0.4838, 0.6026, 0.325];
+const sphere: [number, number, number] = [0.5004, 0.5007, 0.39];
 const orbs = [
-  { id: 'hero', img: orbLight, depth: 1 },
-  { id: 'far', img: orbSphere, depth: 0.45 },
-  { id: 'mid', img: orbSphere, depth: 0.75 },
-  { id: 'tiny', img: orbSphere, depth: 0.3 },
-  { id: 'near', img: orbSphere, depth: 1.5 },
+  { id: 'hero', img: orbLight, depth: 1, look: { sphere: lightSphere, seed: 0, dir: 1, smoke: true } },
+  { id: 'far', img: orbSphere, depth: 0.45, look: { sphere, seed: 1.7, dir: -1, res: 0.6 } },
+  { id: 'mid', img: orbSphere, depth: 0.75, look: { sphere, seed: 3.1, dir: -1 } },
+  { id: 'tiny', img: orbSphere, depth: 0.3, look: { sphere, seed: 5.3, dir: 1, res: 0.6 } },
+  { id: 'near', img: orbSphere, depth: 1.5, look: { sphere, seed: 7.9, dir: 1, res: 0.4 } },
 ];
 // Fireflies drifting between them: where each starts (%), how far it drifts (px), its pace (s).
 const motes = [
@@ -95,7 +99,13 @@ const prints = [
         </div>
         {
           orbs.map((o) => (
-            <div class:list={['orb', `orb--${o.id}`]} data-orb data-depth={o.depth} aria-hidden="true">
+            <div
+              class:list={['orb', `orb--${o.id}`]}
+              data-orb
+              data-depth={o.depth}
+              data-look={JSON.stringify(o.look)}
+              aria-hidden="true"
+            >
               <div class="orb__in">
                 <div class="orb__drift">
                   <div class="orb__float">
@@ -395,8 +405,9 @@ const prints = [
 
   /* The orbs (the motion-design skill's layered floating): each wanders on its own slow path,
      a vertical float and a sideways drift at unrelated paces so no two ever move together and
-     the path curves; the small ones turn slowly so their nebula swirls; the forest's own orb
-     breathes. Far ones are small, soft and dim; the nearest is out of focus in front of him.
+     the path curves; inside each, its nebula turns and churns and its stars twinkle while the
+     glass holds still (drawn by src/scripts/orbs.ts; without WebGL the small ones' pictures
+     turn slowly instead); the forest's own orb breathes. Far ones are small, soft and dim; the nearest is out of focus in front of him.
      Sine easing throughout, nothing overshoots; only transforms and opacity move. */
   .orb {
     --ay: 10px;
@@ -433,7 +444,13 @@ const prints = [
     animation: orb-drift var(--fx) ease-in-out var(--phx) infinite alternate;
   }
   .orb__float {
+    position: relative;
     animation: orb-float var(--fy) ease-in-out var(--phy) infinite alternate;
+  }
+  .orb--hero .orb__float {
+    animation:
+      orb-float var(--fy) ease-in-out var(--phy) infinite alternate,
+      orb-breathe 4.2s ease-in-out infinite alternate;
   }
   .orb__img {
     display: block;
@@ -445,8 +462,22 @@ const prints = [
   .orb__img--spin {
     animation: orb-spin var(--spin) linear infinite;
   }
-  .orb--hero .orb__img {
-    animation: orb-breathe 4.2s ease-in-out infinite alternate;
+  /* Its moving drawing (src/scripts/orbs.ts) comes in over the still picture, which then rests. */
+  .orb__float :global(.orb__gl) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    filter: blur(var(--blur));
+    transition: opacity 0.8s var(--ease-out);
+  }
+  .orb__float :global(.orb__gl.is-on) {
+    opacity: var(--alpha);
+  }
+  .orb__img:global(.is-off) {
+    visibility: hidden;
+    animation: none;
   }
   @keyframes orb-float {
     from {
@@ -644,7 +675,7 @@ const prints = [
     left: 0;
     right: 0;
     top: 64px;
-    height: 160%;
+    height: 185%;
     aspect-ratio: 570 / 1056;
     margin-inline: auto;
     transform-origin: 50% 0;
@@ -854,7 +885,7 @@ const prints = [
   @media (min-width: 980px) {
     .hero__me {
       top: 9%;
-      height: min(185%, 1720px);
+      height: min(215%, 2000px);
     }
     .hero__stage {
       --words-top: 57svh;
