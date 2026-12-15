@@ -669,23 +669,28 @@ const prints = [
     }
   }
 
+  /* Before you scroll, all of him shows, hair to hem: as tall as the screen allows below the bar,
+     and never wider than the screen. */
   .hero__me {
+    --me-top: 64px;
+    --me-hw: 1.8526; /* his picture's height over its width */
     position: absolute;
     z-index: 2;
     left: 0;
     right: 0;
-    top: 64px;
-    height: 185%;
+    top: var(--me-top);
+    height: min(calc(100% - var(--me-top) - 24px), calc((100vw - 24px) * var(--me-hw)));
     aspect-ratio: 570 / 1056;
     margin-inline: auto;
     transform-origin: 50% 0;
     will-change: transform, opacity;
   }
   .hero--photo .hero__me {
+    --me-hw: 1.1897;
     aspect-ratio: 928 / 1104;
   }
   :global(html:not(.js)) .hero__me {
-    transform: scale(0.36);
+    transform: scale(0.5);
   }
   .hero__fog {
     position: absolute;
@@ -884,8 +889,7 @@ const prints = [
 
   @media (min-width: 980px) {
     .hero__me {
-      top: 9%;
-      height: min(215%, 2000px);
+      --me-top: max(9%, 124px);
     }
     .hero__stage {
       --words-top: 57svh;
