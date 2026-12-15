@@ -20,17 +20,79 @@ import { person, hero, decisions, progresso, jobs, education, hustles, toolkit }
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 // Orbs of light round him before you scroll, at different depths (nearer moves more with the
-// cursor); each wanders on its own slow path (see the .orb styles), and what's inside each one
-// moves (src/scripts/orbs.ts: `look` says where its glass is in its picture, which way it turns,
-// where in its turn it starts, and how finely it's drawn). The first is the forest's own.
+// cursor), drifting like bubbles, with what's inside each one moving (src/scripts/orbs.ts).
+// `path` is how it travels: `rise` seconds to rise from below the bottom to above the top, in its
+// lane, with a `wob` (px) side to side every `wobT` seconds and a `sway` of its lane (a share of
+// the width) every `swayT`; the forest's own orb (the first) roams a loop instead, `rx`/`ry` px
+// either way every `tx`/`ty` seconds. `look` says where its glass is in its picture, which way its
+// insides turn, where in their turn they start, and how finely it's drawn. Four keep his left
+// company (drop, dew, speck, glow).
 const lightSphere: [number, number, number] = [0.4838, 0.6026, 0.325];
 const sphere: [number, number, number] = [0.5004, 0.5007, 0.39];
 const orbs = [
-  { id: 'hero', img: orbLight, depth: 1, look: { sphere: lightSphere, seed: 0, dir: 1, smoke: true } },
-  { id: 'far', img: orbSphere, depth: 0.45, look: { sphere, seed: 1.7, dir: -1, res: 0.6 } },
-  { id: 'mid', img: orbSphere, depth: 0.75, look: { sphere, seed: 3.1, dir: -1 } },
-  { id: 'tiny', img: orbSphere, depth: 0.3, look: { sphere, seed: 5.3, dir: 1, res: 0.6 } },
-  { id: 'near', img: orbSphere, depth: 1.5, look: { sphere, seed: 7.9, dir: 1, res: 0.4 } },
+  {
+    id: 'hero',
+    img: orbLight,
+    depth: 1,
+    look: { sphere: lightSphere, seed: 0, dir: 1, smoke: true },
+    path: { rx: 56, ry: 34, tx: 26, ty: 19, wob: 10, wobT: 6.4 },
+  },
+  {
+    id: 'far',
+    img: orbSphere,
+    depth: 0.45,
+    look: { sphere, seed: 1.7, dir: -1, res: 0.6 },
+    path: { rise: 88, wob: 14, wobT: 9, sway: 0.02, swayT: 47 },
+  },
+  {
+    id: 'mid',
+    img: orbSphere,
+    depth: 0.75,
+    look: { sphere, seed: 3.1, dir: -1 },
+    path: { rise: 64, wob: 20, wobT: 7.2, sway: 0.02, swayT: 39 },
+  },
+  {
+    id: 'tiny',
+    img: orbSphere,
+    depth: 0.3,
+    look: { sphere, seed: 5.3, dir: 1, res: 0.6 },
+    path: { rise: 104, wob: 10, wobT: 10.5, sway: 0.015, swayT: 53 },
+  },
+  {
+    id: 'near',
+    img: orbSphere,
+    depth: 1.5,
+    look: { sphere, seed: 7.9, dir: 1, res: 0.4 },
+    path: { rise: 46, wob: 26, wobT: 6.1, sway: 0.012, swayT: 31 },
+  },
+  {
+    id: 'drop',
+    img: orbSphere,
+    depth: 0.6,
+    look: { sphere, seed: 9.4, dir: -1, res: 0.8 },
+    path: { rise: 72, wob: 16, wobT: 8.1, sway: 0.02, swayT: 43 },
+  },
+  {
+    id: 'dew',
+    img: orbSphere,
+    depth: 0.55,
+    look: { sphere, seed: 11.2, dir: 1, res: 0.8 },
+    path: { rise: 80, wob: 12, wobT: 7.7, sway: 0.012, swayT: 51 },
+  },
+  {
+    id: 'speck',
+    img: orbSphere,
+    depth: 0.35,
+    look: { sphere, seed: 13.6, dir: -1, res: 0.6 },
+    path: { rise: 96, wob: 9, wobT: 9.6, sway: 0.012, swayT: 57 },
+  },
+  {
+    id: 'glow',
+    img: orbSphere,
+    depth: 0.9,
+    look: { sphere, seed: 15.1, dir: 1 },
+    path: { rise: 58, wob: 22, wobT: 6.8, sway: 0.018, swayT: 36 },
+  },
 ];
 // Fireflies drifting between them: where each starts (%), how far it drifts (px), its pace (s).
 const motes = [
@@ -104,6 +166,7 @@ const prints = [
               data-orb
               data-depth={o.depth}
               data-look={JSON.stringify(o.look)}
+              data-path={JSON.stringify(o.path)}
               aria-hidden="true"
             >
               <div class="orb__in">
@@ -206,7 +269,6 @@ const prints = [
           }
         </div>
 
-        <div class="hero__cue" data-cue aria-hidden="true"><span>Scroll</span><i></i></div>
       </div>
     </section>
 
@@ -371,8 +433,6 @@ const prints = [
     min-height: 560px;
     overflow: hidden;
   }
-  /* Before you scroll, he fills the screen: his head just under the top bar, the rest of him
-     running past the bottom edge into the ground. */
   /* Before you scroll: his forest photo fills the stage, its leaves framing the edges, a little
      larger than the stage so it can drift with the cursor; the sphere, lifted out of it as light,
      floats beside him (screen-blended, so only its light adds). Both arrive as the page does,
@@ -403,19 +463,16 @@ const prints = [
     scale: 1.08;
   }
 
-  /* The orbs (the motion-design skill's layered floating): each wanders on its own slow path,
-     a vertical float and a sideways drift at unrelated paces so no two ever move together and
-     the path curves; inside each, its nebula turns and churns and its stars twinkle while the
-     glass holds still (drawn by src/scripts/orbs.ts; without WebGL the small ones' pictures
-     turn slowly instead); the forest's own orb breathes. Far ones are small, soft and dim; the nearest is out of focus in front of him.
-     Sine easing throughout, nothing overshoots; only transforms and opacity move. */
+  /* The orbs (the motion-design skill's layered floating), drifting like bubbles: each rises
+     slowly from the undergrowth in its own lane, wobbling side to side and swaying a little,
+     and fades into the canopy near the top before coming up again from below; the forest's own
+     orb roams a wide, slow loop round its place instead, and breathes. Their paths are worked out
+     from the time in src/scripts/orbs.ts, which also draws each one's insides: its nebula turns
+     and churns and its stars twinkle while the glass holds still (without WebGL, the small ones'
+     pictures turn slowly instead). Far ones are small, soft and dim; the nearest is out of focus
+     in front of him, in a lane clear of his face. Only transforms and opacity move; under Reduce
+     Motion they rest where they start. */
   .orb {
-    --ay: 10px;
-    --ax: 10px;
-    --fy: 7s;
-    --fx: 9.6s;
-    --phy: 0s;
-    --phx: 0s;
     --alpha: 1;
     --blur: 0px;
     --spin: 40s;
@@ -441,16 +498,13 @@ const prints = [
     scale: 0.6;
   }
   .orb__drift {
-    animation: orb-drift var(--fx) ease-in-out var(--phx) infinite alternate;
+    will-change: transform, opacity;
   }
   .orb__float {
     position: relative;
-    animation: orb-float var(--fy) ease-in-out var(--phy) infinite alternate;
   }
   .orb--hero .orb__float {
-    animation:
-      orb-float var(--fy) ease-in-out var(--phy) infinite alternate,
-      orb-breathe 4.2s ease-in-out infinite alternate;
+    animation: orb-breathe 4.2s ease-in-out infinite alternate;
   }
   .orb__img {
     display: block;
@@ -479,22 +533,6 @@ const prints = [
     visibility: hidden;
     animation: none;
   }
-  @keyframes orb-float {
-    from {
-      transform: translateY(calc(var(--ay) * -1));
-    }
-    to {
-      transform: translateY(var(--ay));
-    }
-  }
-  @keyframes orb-drift {
-    from {
-      transform: translateX(calc(var(--ax) * -1));
-    }
-    to {
-      transform: translateX(var(--ax));
-    }
-  }
   @keyframes orb-spin {
     to {
       rotate: 360deg;
@@ -510,12 +548,11 @@ const prints = [
       opacity: 1;
     }
   }
+  /* Where each starts (its lane, and how high), how big, how soft. */
   .orb--hero {
     --x: 77%;
     --y: max(14%, 122px);
     --w: clamp(150px, 17vw, 300px);
-    --ay: 11px;
-    --ax: 7px;
     --in: 0.35s;
   }
   .orb--far {
@@ -524,12 +561,6 @@ const prints = [
     --w: clamp(56px, 6.5vw, 110px);
     --blur: 2px;
     --alpha: 0.7;
-    --fy: 9s;
-    --fx: 12.4s;
-    --ay: 12px;
-    --ax: 14px;
-    --phy: -3s;
-    --phx: -5s;
     --spin: 46s;
     --in: 0.5s;
   }
@@ -539,12 +570,6 @@ const prints = [
     --w: clamp(70px, 8vw, 140px);
     --blur: 0.6px;
     --alpha: 0.85;
-    --fy: 5.6s;
-    --fx: 7.8s;
-    --ay: 9px;
-    --ax: 10px;
-    --phy: -1.2s;
-    --phx: -4s;
     --spin: 34s;
     --in: 0.6s;
   }
@@ -557,12 +582,6 @@ const prints = [
     --w: clamp(30px, 3vw, 52px);
     --blur: 2.5px;
     --alpha: 0.55;
-    --fy: 11s;
-    --fx: 8.2s;
-    --ay: 8px;
-    --ax: 12px;
-    --phy: -6s;
-    --phx: -2s;
     --spin: 60s;
     --in: 0.7s;
   }
@@ -572,15 +591,45 @@ const prints = [
     --w: clamp(120px, 13vw, 230px);
     --blur: 6px;
     --alpha: 0.5;
-    --fy: 6.6s;
-    --fx: 10.2s;
-    --ay: 16px;
-    --ax: 12px;
-    --phy: -2.5s;
-    --phx: -7s;
     --spin: 52s;
     --in: 0.8s;
     z-index: 3;
+  }
+  .orb--drop {
+    --x: 21%;
+    --y: 62%;
+    --w: clamp(48px, 5vw, 90px);
+    --blur: 1px;
+    --alpha: 0.8;
+    --spin: 44s;
+    --in: 0.55s;
+  }
+  .orb--dew {
+    --x: 31%;
+    --y: 78%;
+    --w: clamp(40px, 4vw, 72px);
+    --blur: 0.8px;
+    --alpha: 0.75;
+    --spin: 50s;
+    --in: 0.65s;
+  }
+  .orb--speck {
+    --x: 4%;
+    --y: 36%;
+    --w: clamp(28px, 3vw, 54px);
+    --blur: 1.5px;
+    --alpha: 0.6;
+    --spin: 58s;
+    --in: 0.75s;
+  }
+  .orb--glow {
+    --x: 17%;
+    --y: 42%;
+    --w: clamp(84px, 9vw, 160px);
+    --blur: 0.4px;
+    --alpha: 0.9;
+    --spin: 38s;
+    --in: 0.6s;
   }
 
   /* Fireflies: a few specks drifting up between the orbs, brightening and fading as they go. */
@@ -651,14 +700,33 @@ const prints = [
       --w: 6vw;
     }
     .orb--near {
-      --x: 10%;
+      --x: 6%;
       --y: 74%;
-      --w: 30vw;
+      --w: 22vw;
       --blur: 5px;
+    }
+    .orb--drop {
+      --x: 18%;
+      --y: 24%;
+      --w: 9vw;
+    }
+    .orb--dew {
+      --x: 30%;
+      --y: 6%;
+      --w: 7vw;
+    }
+    .orb--speck {
+      --x: 6%;
+      --y: 50%;
+      --w: 6vw;
+    }
+    .orb--glow {
+      --x: 12%;
+      --y: 88%;
+      --w: 16vw;
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .orb__drift,
     .orb__float,
     .orb__img,
     .mote {
@@ -833,47 +901,6 @@ const prints = [
   .print__cap span {
     font-size: clamp(0.5625rem, 0.8vw, 0.75rem);
     color: rgb(38 36 31 / 0.66);
-  }
-
-  /* Before anything else, one quiet line says there's more below. */
-  .hero__cue {
-    position: absolute;
-    z-index: 4;
-    left: 50%;
-    bottom: max(18px, 3svh);
-    translate: -50% 0;
-    display: grid;
-    justify-items: center;
-    gap: 10px;
-    color: var(--ink-3);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-  }
-  .hero__cue i {
-    width: 1.5px;
-    height: 34px;
-    border-radius: 2px;
-    background: linear-gradient(var(--ink-2), rgb(176 176 185 / 0));
-    transform-origin: 50% 0;
-    animation: cue 2.6s var(--ease-in-out) infinite;
-  }
-  @keyframes cue {
-    0% {
-      transform: scaleY(0);
-      opacity: 1;
-    }
-    55% {
-      transform: scaleY(1);
-      opacity: 1;
-    }
-    100% {
-      transform: scaleY(1);
-      opacity: 0;
-    }
-  }
-  :global(html:not(.js)) .hero__cue {
-    display: none;
   }
 
   /* One authored entrance: he rises onto the hill as the page arrives. */

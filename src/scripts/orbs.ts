@@ -1,13 +1,15 @@
-// The orbs' insides, alive. Each orb is still his picture of a glass sphere, but drawn by a small
-// shader: the glass (its rim and highlights) stays exactly where it is, while what's inside it
-// turns slowly like a galaxy (the middle running a little ahead, then a little behind, never
-// backwards), churns like smoke, and its stars twinkle, with a few more that flare and fade. The
-// forest's own orb's wisp of smoke sways above it. The light inside stays put while the clouds and
-// stars move through it (the picture's broad light is kept from the still picture, only its finer
-// detail travels).
+// The orbs, alive. They drift round the opening screen like bubbles (runOrbs, by each one's
+// path), and what's inside them moves: each orb is still his picture of a glass sphere, but drawn
+// by a small shader. The glass (its rim and highlights) stays exactly where it is, while what's
+// inside turns slowly like a galaxy (the middle running a little ahead, then a little behind,
+// never backwards), churns like smoke, and its stars twinkle, with a few more that flare and
+// fade. The forest's own orb's wisp of smoke sways above it. The light inside stays put while the
+// clouds and stars move through it (the picture's broad light is kept from the still picture,
+// only its finer detail travels).
 //
 // Every frame is worked out from the time alone, so it can be drawn at any moment (the lab page in
-// public/_ref renders it frame by frame). Without WebGL, or under Reduce Motion, the pictures stay.
+// public/_ref renders it frame by frame). Without WebGL they still travel, as their pictures;
+// under Reduce Motion nothing moves.
 
 import { prefersReducedMotion } from './frame';
 
@@ -243,12 +245,81 @@ export function makeOrb(canvas: HTMLCanvasElement, img: HTMLImageElement, look: 
   };
 }
 
-/** Brings the opening screen's orbs to life: `[data-orb]`s with a `data-look` and their picture. */
+/** How an orb travels, worked out from the time alone. */
+export interface OrbPath {
+  /** A bubble: seconds to rise from just below the bottom to just above the top, in its lane. */
+  rise?: number;
+  /** Otherwise it roams a loop round its place: px either way, and seconds each way round. */
+  rx?: number;
+  ry?: number;
+  tx?: number;
+  ty?: number;
+  /** Its wobble side to side (px), and seconds for one. */
+  wob: number;
+  wobT: number;
+  /** A slow sway of its lane (a share of the screen's width), and seconds for one. */
+  sway?: number;
+  swayT?: number;
+}
+
+const TAU = Math.PI * 2;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/**
+ * Brings the opening screen's orbs to life: each `[data-orb]` travels by its `data-path` (on its
+ * `.orb__drift`), and its insides move, drawn from its picture by its `data-look`.
+ */
 export function runOrbs(stage: HTMLElement) {
   if (prefersReducedMotion()) return;
-  const live: { canvas: HTMLCanvasElement; orb: OrbDrawing; res: number }[] = [];
   const density = () => Math.min(window.devicePixelRatio || 1, 2);
+  const t0 = performance.now();
+  const now = () => (performance.now() - t0) / 1000;
 
+  // Their journeys. Each starts where the page puts it (its --x and --y), so nothing jumps.
+  let W = 1;
+  let H = 1;
+  const movers = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]')).flatMap((el, i) => {
+    const drift = el.querySelector<HTMLElement>('.orb__drift');
+    if (!drift || !el.dataset.path) return [];
+    // Each at its own point in its wobbles (the golden angle apart), so no two move together.
+    return [{ el, drift, path: JSON.parse(el.dataset.path) as OrbPath, ph: i * 2.39996, top: 0, h: 0 }];
+  });
+  const measure = () => {
+    W = stage.clientWidth || 1;
+    H = stage.clientHeight || 1;
+    for (const m of movers) {
+      m.top = m.el.offsetTop;
+      m.h = m.el.offsetHeight;
+    }
+  };
+  const place = (t: number) => {
+    for (const { drift, path: p, ph, top, h } of movers) {
+      // Side to side, never quite repeating (two wobbles at unrelated paces), and its lane swaying.
+      let dx =
+        p.wob * Math.sin((TAU * t) / p.wobT + ph) + p.wob * 0.35 * Math.sin((TAU * t) / (p.wobT * 0.43) + ph * 1.7);
+      if (p.sway) dx += p.sway * W * Math.sin((TAU * t) / (p.swayT ?? 40) + ph * 0.6);
+      let dy = 0;
+      let a = 1;
+      if (p.rise) {
+        // Up from below the undergrowth to above the canopy, then round again from below; it
+        // comes up out of the ground and fades away into the canopy.
+        const range = H + h;
+        const y = ((((top + h - (range / p.rise) * t) % range) + range) % range) - h;
+        dy = y - top;
+        a = Math.min(clamp01((y + h * 0.3) / (H * 0.18 + h * 0.3)), clamp01((H - y) / (H * 0.14)));
+      } else {
+        dx += (p.rx ?? 0) * Math.sin((TAU * t) / (p.tx ?? 20) + ph);
+        dy = (p.ry ?? 0) * Math.sin((TAU * t) / (p.ty ?? 15) + ph * 1.3);
+      }
+      // And it squashes and stretches a touch as it wobbles, like a bubble.
+      const s = 0.022 * Math.sin((TAU * 2 * t) / p.wobT + ph);
+      drift.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${(1 + s).toFixed(4)}, ${(1 - s).toFixed(4)})`;
+      drift.style.opacity = a.toFixed(3);
+    }
+  };
+
+  // Their insides, where WebGL can draw them.
+  const live: { canvas: HTMLCanvasElement; orb: OrbDrawing; res: number }[] = [];
   const start = async (el: HTMLElement) => {
     const img = el.querySelector<HTMLImageElement>('img');
     if (!img || !el.dataset.look) return;
@@ -285,24 +356,26 @@ export function runOrbs(stage: HTMLElement) {
       e.preventDefault();
       img.classList.remove('is-off');
       canvas.remove();
-      live.splice(live.findIndex((l) => l.canvas === canvas), 1);
+      live.splice(
+        live.findIndex((l) => l.canvas === canvas),
+        1,
+      );
     });
-    go();
   };
 
-  const t0 = performance.now();
-  const now = () => (performance.now() - t0) / 1000;
   const resting = () => document.hidden || stage.classList.contains('orbs-off');
 
-  // Drawn about 30 times a second: everything inside moves slowly, so that's plenty.
+  // They travel every frame; their insides are drawn about 30 times a second, which is plenty
+  // for something moving that slowly.
   let frame = 0;
   let last = 0;
   const tick = (ms: number) => {
     frame = 0;
-    if (resting() || !live.length) return;
+    if (resting()) return;
+    const t = now();
+    place(t);
     if (ms - last >= 30) {
       last = ms;
-      const t = now();
       for (const l of live) l.orb.draw(t);
     }
     frame = requestAnimationFrame(tick);
@@ -314,11 +387,15 @@ export function runOrbs(stage: HTMLElement) {
   new MutationObserver(go).observe(stage, { attributes: true, attributeFilter: ['class'] });
   document.addEventListener('visibilitychange', go);
   new ResizeObserver(() => {
+    measure();
     for (const l of live) {
       l.orb.resize(density() * l.res);
       l.orb.draw(now());
     }
   }).observe(stage);
 
+  measure();
+  place(0);
+  go();
   stage.querySelectorAll<HTMLElement>('[data-orb]').forEach((el) => void start(el));
 }

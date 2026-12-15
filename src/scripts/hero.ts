@@ -22,7 +22,6 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const me = stage.querySelector<HTMLElement>('[data-me]');
   const words = stage.querySelector<HTMLElement>('[data-words]');
   const name = stage.querySelector<HTMLElement>('[data-name]');
-  const cue = stage.querySelector<HTMLElement>('[data-cue]');
   const bg = stage.querySelector<HTMLElement>('[data-bg]');
   const orbs = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]'));
   const motes = stage.querySelector<HTMLElement>('[data-motes]');
@@ -62,8 +61,6 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     const y = -hero.getBoundingClientRect().top;
     const p = clamp(y / runway);
     const past = Math.max(0, y - runway);
-
-    if (cue) cue.style.opacity = (1 - clamp(p / 0.05)).toFixed(3);
 
     // Him: steps back over his name, then fades away completely before the prints take his place.
     const back = reduce ? 1 : ease(clamp(p / 0.36));
