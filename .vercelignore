@@ -1,0 +1,7 @@
+# Uploaded by `vercel deploy` from this folder: leave out what git leaves out.
+node_modules
+dist
+.astro
+.env
+.env.*
+public/_ref

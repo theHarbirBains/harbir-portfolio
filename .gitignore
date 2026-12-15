@@ -11,3 +11,5 @@ dist/
 .impeccable/decision/
 .impeccable/reference/
 public/_ref/
+
+.vercel
