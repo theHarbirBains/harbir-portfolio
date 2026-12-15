@@ -25,6 +25,8 @@ export interface OrbLook {
   smoke?: boolean;
   /** Canvas pixels per screen pixel, before the screen's own density (a blurred orb needs fewer). */
   res?: number;
+  /** Small or soft enough that its insides couldn't be seen moving: its picture stays. */
+  still?: boolean;
 }
 
 const VERT = `
@@ -247,27 +249,35 @@ export function makeOrb(canvas: HTMLCanvasElement, img: HTMLImageElement, look: 
 
 /** How an orb travels, worked out from the time alone. */
 export interface OrbPath {
-  /** A bubble: seconds to rise from just below the bottom to just above the top, in its lane. */
-  rise?: number;
-  /** Otherwise it roams a loop round its place: px either way, and seconds each way round. */
-  rx?: number;
-  ry?: number;
-  tx?: number;
-  ty?: number;
+  /** Seconds for one sweep across the screen and back, and for one up and down. */
+  tx: number;
+  ty: number;
   /** Its wobble side to side (px), and seconds for one. */
   wob: number;
   wobT: number;
-  /** A slow sway of its lane (a share of the screen's width), and seconds for one. */
-  sway?: number;
-  swayT?: number;
+  /** The share of the screen's height it keeps to, top to bottom (all of it unless said). */
+  band?: [number, number];
 }
 
 const TAU = Math.PI * 2;
-const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const clamp1 = (v: number) => Math.min(1, Math.max(-1, v));
 
 /**
- * Brings the opening screen's orbs to life: each `[data-orb]` travels by its `data-path` (on its
- * `.orb__drift`), and its insides move, drawn from its picture by its `data-look`.
+ * One way across, from -1 to 1 and back, never quite repeating: a slow sweep and a quicker
+ * meander, both starting from `from` (so it sets off from where the page put it), the sweep
+ * setting off one way or the other.
+ */
+function sweep(period: number, from: number, back: boolean) {
+  const a = Math.asin(clamp1(from));
+  const p1 = back ? Math.PI - a : a;
+  const p2 = back ? a : Math.PI - a;
+  return (t: number) => 0.78 * Math.sin((TAU * t) / period + p1) + 0.22 * Math.sin((TAU * t) / (period * 0.37) + p2);
+}
+
+/**
+ * Brings the opening screen's orbs to life: each `[data-orb]` drifts across the screen by its
+ * `data-path` (on its `.orb__drift`), always wholly on it, and its insides move, drawn from its
+ * picture by its `data-look`.
  */
 export function runOrbs(stage: HTMLElement) {
   if (prefersReducedMotion()) return;
@@ -275,46 +285,81 @@ export function runOrbs(stage: HTMLElement) {
   const t0 = performance.now();
   const now = () => (performance.now() - t0) / 1000;
 
-  // Their journeys. Each starts where the page puts it (its --x and --y), so nothing jumps.
-  let W = 1;
-  let H = 1;
-  const movers = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]')).flatMap((el, i) => {
+  type Mover = {
+    el: HTMLElement;
+    drift: HTMLElement;
+    path: OrbPath;
+    depth: number;
+    ph: number;
+    back: boolean;
+    // Where the page put it (its middle, its top), its size, and the box its middle keeps to.
+    x0: number;
+    y0: number;
+    w: number;
+    h: number;
+    box: [number, number, number, number];
+    ux?: (t: number) => number;
+    uy?: (t: number) => number;
+  };
+  const movers: Mover[] = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]')).flatMap((el, i) => {
     const drift = el.querySelector<HTMLElement>('.orb__drift');
     if (!drift || !el.dataset.path) return [];
-    // Each at its own point in its wobbles (the golden angle apart), so no two move together.
-    return [{ el, drift, path: JSON.parse(el.dataset.path) as OrbPath, ph: i * 2.39996, top: 0, h: 0 }];
+    return [
+      {
+        el,
+        drift,
+        path: JSON.parse(el.dataset.path) as OrbPath,
+        depth: Number(el.dataset.depth ?? 1),
+        // Each at its own point in its wobbles (the golden angle apart), half setting off each way.
+        ph: i * 2.39996,
+        back: i % 2 === 1,
+        x0: 0,
+        y0: 0,
+        w: 0,
+        h: 0,
+        box: [0, 0, 0, 0],
+      },
+    ];
   });
+
+  // The box each one keeps to: the screen, less room for its wobble and for the cursor's push
+  // (hero.ts moves the nearer ones further), so not a sliver of it ever leaves the screen.
   const measure = () => {
-    W = stage.clientWidth || 1;
-    H = stage.clientHeight || 1;
+    const W = stage.clientWidth || 1;
+    const H = stage.clientHeight || 1;
     for (const m of movers) {
-      m.top = m.el.offsetTop;
+      m.w = m.el.offsetWidth;
       m.h = m.el.offsetHeight;
+      m.x0 = m.el.offsetLeft; // its middle: the page centres it on its left (translate -50%)
+      m.y0 = m.el.offsetTop;
+      const mx = 10 + m.path.wob * 1.35 + 26 * m.depth;
+      const my = 8 + m.path.wob * 0.3 + 16 * m.depth;
+      const [b0, b1] = m.path.band ?? [0, 1];
+      let left = mx + m.w / 2;
+      let right = W - mx - m.w / 2;
+      let top = H * b0 + my;
+      let bottom = H * b1 - my - m.h;
+      if (right < left) left = right = W / 2;
+      if (bottom < top) top = bottom = (top + bottom) / 2;
+      m.box = [left, right, top, bottom];
+      // Its journey starts where the page put it (worked out once, so a resize never jolts it).
+      if (!m.ux || !m.uy) {
+        const fromX = (m.x0 - (left + right) / 2) / ((right - left) / 2 || 1);
+        const fromY = (m.y0 - (top + bottom) / 2) / ((bottom - top) / 2 || 1);
+        m.ux = sweep(m.path.tx, fromX, m.back);
+        m.uy = sweep(m.path.ty, fromY, !m.back);
+      }
     }
   };
   const place = (t: number) => {
-    for (const { drift, path: p, ph, top, h } of movers) {
-      // Side to side, never quite repeating (two wobbles at unrelated paces), and its lane swaying.
-      let dx =
-        p.wob * Math.sin((TAU * t) / p.wobT + ph) + p.wob * 0.35 * Math.sin((TAU * t) / (p.wobT * 0.43) + ph * 1.7);
-      if (p.sway) dx += p.sway * W * Math.sin((TAU * t) / (p.swayT ?? 40) + ph * 0.6);
-      let dy = 0;
-      let a = 1;
-      if (p.rise) {
-        // Up from below the undergrowth to above the canopy, then round again from below; it
-        // comes up out of the ground and fades away into the canopy.
-        const range = H + h;
-        const y = ((((top + h - (range / p.rise) * t) % range) + range) % range) - h;
-        dy = y - top;
-        a = Math.min(clamp01((y + h * 0.3) / (H * 0.18 + h * 0.3)), clamp01((H - y) / (H * 0.14)));
-      } else {
-        dx += (p.rx ?? 0) * Math.sin((TAU * t) / (p.tx ?? 20) + ph);
-        dy = (p.ry ?? 0) * Math.sin((TAU * t) / (p.ty ?? 15) + ph * 1.3);
-      }
+    for (const m of movers) {
+      const { path: p, ph, box } = m;
+      const [left, right, top, bottom] = box;
+      const x = (left + right) / 2 + ((right - left) / 2) * m.ux!(t) + p.wob * Math.sin((TAU * t) / p.wobT + ph);
+      const y = (top + bottom) / 2 + ((bottom - top) / 2) * m.uy!(t) + p.wob * 0.25 * Math.sin((TAU * t) / (p.wobT * 0.8) + ph * 1.3);
       // And it squashes and stretches a touch as it wobbles, like a bubble.
       const s = 0.022 * Math.sin((TAU * 2 * t) / p.wobT + ph);
-      drift.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0) scale(${(1 + s).toFixed(4)}, ${(1 - s).toFixed(4)})`;
-      drift.style.opacity = a.toFixed(3);
+      m.drift.style.transform = `translate3d(${(x - m.x0).toFixed(1)}px, ${(y - m.y0).toFixed(1)}px, 0) scale(${(1 + s).toFixed(4)}, ${(1 - s).toFixed(4)})`;
     }
   };
 
@@ -324,6 +369,7 @@ export function runOrbs(stage: HTMLElement) {
     const img = el.querySelector<HTMLImageElement>('img');
     if (!img || !el.dataset.look) return;
     const look = JSON.parse(el.dataset.look) as OrbLook;
+    if (look.still) return;
     try {
       await img.decode();
     } catch {

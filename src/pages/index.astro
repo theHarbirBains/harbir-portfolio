@@ -20,13 +20,16 @@ import { person, hero, decisions, progresso, jobs, education, hustles, toolkit }
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
 // Orbs of light round him before you scroll, at different depths (nearer moves more with the
-// cursor), drifting like bubbles, with what's inside each one moving (src/scripts/orbs.ts).
-// `path` is how it travels: `rise` seconds to rise from below the bottom to above the top, in its
-// lane, with a `wob` (px) side to side every `wobT` seconds and a `sway` of its lane (a share of
-// the width) every `swayT`; the forest's own orb (the first) roams a loop instead, `rx`/`ry` px
-// either way every `tx`/`ty` seconds. `look` says where its glass is in its picture, which way its
-// insides turn, where in their turn they start, and how finely it's drawn. Four keep his left
-// company (drop, dew, speck, glow).
+// cursor), drifting like bubbles across the whole screen and back, passing behind him as they
+// cross, never leaving the screen, with what's inside each one moving (src/scripts/orbs.ts).
+// `path`: `tx` and `ty` are the seconds for one sweep across and back and one up and down, `wob`
+// its wobble side to side (px) every `wobT` seconds, and `band` the share of the screen's height
+// it keeps to (all of it unless said). `look`: where its glass is in
+// its picture, which way its insides turn, where in their turn they start, how finely it's drawn,
+// and `still` for the small and soft ones, whose insides you couldn't see move (their pictures
+// turn slowly instead; each moving inside is a WebGL canvas, and a page can only have so many).
+// Each starts where its styles put it: the first is the forest's own, then seven start on his
+// left and five on his right.
 const lightSphere: [number, number, number] = [0.4838, 0.6026, 0.325];
 const sphere: [number, number, number] = [0.5004, 0.5007, 0.39];
 const orbs = [
@@ -35,63 +38,91 @@ const orbs = [
     img: orbLight,
     depth: 1,
     look: { sphere: lightSphere, seed: 0, dir: 1, smoke: true },
-    path: { rx: 56, ry: 34, tx: 26, ty: 19, wob: 10, wobT: 6.4 },
+    path: { tx: 130, ty: 70, wob: 10, wobT: 6.4, band: [0, 0.62] },
   },
   {
     id: 'far',
     img: orbSphere,
     depth: 0.45,
     look: { sphere, seed: 1.7, dir: -1, res: 0.6 },
-    path: { rise: 88, wob: 14, wobT: 9, sway: 0.02, swayT: 47 },
+    path: { tx: 118, ty: 64, wob: 14, wobT: 9 },
   },
   {
     id: 'mid',
     img: orbSphere,
     depth: 0.75,
     look: { sphere, seed: 3.1, dir: -1 },
-    path: { rise: 64, wob: 20, wobT: 7.2, sway: 0.02, swayT: 39 },
+    path: { tx: 96, ty: 52, wob: 18, wobT: 7.2 },
   },
   {
     id: 'tiny',
     img: orbSphere,
     depth: 0.3,
-    look: { sphere, seed: 5.3, dir: 1, res: 0.6 },
-    path: { rise: 104, wob: 10, wobT: 10.5, sway: 0.015, swayT: 53 },
+    look: { sphere, seed: 5.3, dir: 1, still: true },
+    path: { tx: 140, ty: 76, wob: 10, wobT: 10.5 },
   },
   {
     id: 'near',
     img: orbSphere,
     depth: 1.5,
-    look: { sphere, seed: 7.9, dir: 1, res: 0.4 },
-    path: { rise: 46, wob: 26, wobT: 6.1, sway: 0.012, swayT: 31 },
+    look: { sphere, seed: 7.9, dir: 1, still: true },
+    path: { tx: 74, ty: 44, wob: 24, wobT: 6.1 },
   },
   {
     id: 'drop',
     img: orbSphere,
     depth: 0.6,
     look: { sphere, seed: 9.4, dir: -1, res: 0.8 },
-    path: { rise: 72, wob: 16, wobT: 8.1, sway: 0.02, swayT: 43 },
+    path: { tx: 104, ty: 58, wob: 16, wobT: 8.1 },
   },
   {
     id: 'dew',
     img: orbSphere,
     depth: 0.55,
     look: { sphere, seed: 11.2, dir: 1, res: 0.8 },
-    path: { rise: 80, wob: 12, wobT: 7.7, sway: 0.012, swayT: 51 },
+    path: { tx: 112, ty: 66, wob: 12, wobT: 7.7 },
   },
   {
     id: 'speck',
     img: orbSphere,
     depth: 0.35,
-    look: { sphere, seed: 13.6, dir: -1, res: 0.6 },
-    path: { rise: 96, wob: 9, wobT: 9.6, sway: 0.012, swayT: 57 },
+    look: { sphere, seed: 13.6, dir: -1, still: true },
+    path: { tx: 126, ty: 72, wob: 9, wobT: 9.6 },
   },
   {
     id: 'glow',
     img: orbSphere,
     depth: 0.9,
     look: { sphere, seed: 15.1, dir: 1 },
-    path: { rise: 58, wob: 22, wobT: 6.8, sway: 0.018, swayT: 36 },
+    path: { tx: 88, ty: 48, wob: 20, wobT: 6.8 },
+  },
+  {
+    id: 'pearl',
+    img: orbSphere,
+    depth: 0.65,
+    look: { sphere, seed: 17.8, dir: -1, res: 0.8 },
+    path: { tx: 100, ty: 56, wob: 15, wobT: 8.6 },
+  },
+  {
+    id: 'mist',
+    img: orbSphere,
+    depth: 1.1,
+    look: { sphere, seed: 19.3, dir: 1, res: 0.6 },
+    path: { tx: 84, ty: 50, wob: 22, wobT: 7 },
+  },
+  {
+    id: 'bead',
+    img: orbSphere,
+    depth: 0.4,
+    look: { sphere, seed: 21.7, dir: 1, still: true },
+    path: { tx: 132, ty: 68, wob: 9, wobT: 9.9 },
+  },
+  {
+    id: 'spark',
+    img: orbSphere,
+    depth: 0.28,
+    look: { sphere, seed: 23.9, dir: -1, still: true },
+    path: { tx: 146, ty: 80, wob: 8, wobT: 11.2 },
   },
 ];
 // Fireflies drifting between them: where each starts (%), how far it drifts (px), its pace (s).
@@ -463,15 +494,14 @@ const prints = [
     scale: 1.08;
   }
 
-  /* The orbs (the motion-design skill's layered floating), drifting like bubbles: each rises
-     slowly from the undergrowth in its own lane, wobbling side to side and swaying a little,
-     and fades into the canopy near the top before coming up again from below; the forest's own
-     orb roams a wide, slow loop round its place instead, and breathes. Their paths are worked out
-     from the time in src/scripts/orbs.ts, which also draws each one's insides: its nebula turns
-     and churns and its stars twinkle while the glass holds still (without WebGL, the small ones'
-     pictures turn slowly instead). Far ones are small, soft and dim; the nearest is out of focus
-     in front of him, in a lane clear of his face. Only transforms and opacity move; under Reduce
-     Motion they rest where they start. */
+  /* The orbs (the motion-design skill's layered floating), drifting like bubbles: each sweeps
+     across the whole screen and back on its own slow, meandering path, wobbling side to side and
+     squashing a touch as it goes, passing behind him as it crosses, and never leaving the screen
+     (src/scripts/orbs.ts works out where it is from the time, and draws its insides: its nebula
+     turns and churns and its stars twinkle while the glass holds still; the small, soft ones'
+     pictures turn slowly instead, as they all do without WebGL). The forest's orb breathes. Far
+     ones are small, soft and dim; the nearest is out of focus.
+     Only transforms and opacity move; under Reduce Motion they rest where they start. */
   .orb {
     --alpha: 1;
     --blur: 0px;
@@ -593,7 +623,6 @@ const prints = [
     --alpha: 0.5;
     --spin: 52s;
     --in: 0.8s;
-    z-index: 3;
   }
   .orb--drop {
     --x: 21%;
@@ -630,6 +659,42 @@ const prints = [
     --alpha: 0.9;
     --spin: 38s;
     --in: 0.6s;
+  }
+  .orb--pearl {
+    --x: 92%;
+    --y: 30%;
+    --w: clamp(60px, 6vw, 110px);
+    --blur: 0.8px;
+    --alpha: 0.8;
+    --spin: 42s;
+    --in: 0.55s;
+  }
+  .orb--mist {
+    --x: 70%;
+    --y: 70%;
+    --w: clamp(90px, 10vw, 170px);
+    --blur: 3px;
+    --alpha: 0.6;
+    --spin: 48s;
+    --in: 0.7s;
+  }
+  .orb--bead {
+    --x: 96%;
+    --y: 80%;
+    --w: clamp(30px, 3.2vw, 56px);
+    --blur: 1.5px;
+    --alpha: 0.6;
+    --spin: 54s;
+    --in: 0.75s;
+  }
+  .orb--spark {
+    --x: 68%;
+    --y: 12%;
+    --w: clamp(26px, 2.6vw, 46px);
+    --blur: 2px;
+    --alpha: 0.55;
+    --spin: 62s;
+    --in: 0.8s;
   }
 
   /* Fireflies: a few specks drifting up between the orbs, brightening and fading as they go. */
@@ -724,6 +789,26 @@ const prints = [
       --x: 12%;
       --y: 88%;
       --w: 16vw;
+    }
+    .orb--pearl {
+      --x: 90%;
+      --y: 30%;
+      --w: 12vw;
+    }
+    .orb--mist {
+      --x: 80%;
+      --y: 64%;
+      --w: 18vw;
+    }
+    .orb--bead {
+      --x: 94%;
+      --y: 86%;
+      --w: 6vw;
+    }
+    .orb--spark {
+      --x: 72%;
+      --y: 4%;
+      --w: 5vw;
     }
   }
   @media (prefers-reduced-motion: reduce) {
