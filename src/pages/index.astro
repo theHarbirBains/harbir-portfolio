@@ -170,7 +170,7 @@ const prints = [
 <Base
   title="Harbir Bains — Developer who designs for the person using it"
   themeColor="#0b1517"
-  description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience and his side hustles."
+  description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience, and what he does beyond code."
 >
   <main id="main">
     <!-- ============ Hero: him alone on the night; scroll, and his name and words arrive below him ============ -->
@@ -364,18 +364,8 @@ const prints = [
       </div>
     </Chapter>
 
-    <!-- ============ Side hustles: a folder each, then a section each ============ -->
-    <Chapter id="hustles" title="Side hustles" index={hustles.map((h) => ({ id: h.id, label: h.title }))}>
-      <p class="hustles__lede">What I do outside of my day job. Open a folder to jump to it.</p>
-      <Folders items={hustles} />
-      <div class="stories" data-rail data-scroll-select>
-        <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
-        {hustles.map((h) => <StorySection story={h} kind="hustle" />)}
-      </div>
-    </Chapter>
-
-    <!-- ============ Work: the word slides across, then the page flips into Progresso ============ -->
-    <Chapter id="work" title="Work" wide flip class="work">
+    <!-- ============ Projects: the word slides across, then the page flips into Progresso ============ -->
+    <Chapter id="projects" title="Projects" wide flip class="work">
       <div class="bigslide" data-slide aria-hidden="true"><span>Progresso</span></div>
 
       <div class="progresso" id="progresso">
@@ -426,6 +416,16 @@ const prints = [
       <div class="also" id="also">
         <h3 class="also__title">Also built</h3>
         <ProjectTabs />
+      </div>
+    </Chapter>
+
+    <!-- ============ Beyond Code: his side hustles, a folder each, then a section each ============ -->
+    <Chapter id="beyond-code" title="Beyond Code" index={hustles.map((h) => ({ id: h.id, label: h.title }))}>
+      <p class="hustles__lede">What I do outside of my day job. Open a folder to jump to it.</p>
+      <Folders items={hustles} />
+      <div class="stories" data-rail data-scroll-select>
+        <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
+        {hustles.map((h) => <StorySection story={h} kind="hustle" />)}
       </div>
     </Chapter>
 
@@ -1149,7 +1149,7 @@ const prints = [
     line-height: 1.5;
   }
 
-  /* ---------- Side hustles ---------- */
+  /* ---------- Beyond Code (his side hustles) ---------- */
   .hustles__lede {
     margin-bottom: 28px;
     max-width: 44ch;
