@@ -262,7 +262,12 @@ export function runOrbs(stage: HTMLElement) {
     canvas.className = 'orb__gl';
     canvas.setAttribute('aria-hidden', 'true');
     img.after(canvas);
-    const orb = makeOrb(canvas, img, look);
+    let orb: OrbDrawing | null = null;
+    try {
+      orb = makeOrb(canvas, img, look);
+    } catch {
+      // A picture served from elsewhere can't be handed to WebGL; it stays as it is.
+    }
     if (!orb) {
       canvas.remove();
       return;
