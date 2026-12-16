@@ -195,7 +195,7 @@ A near-neutral charcoal ladder with one cool selection blue and one warm highlig
 **Character:** One grotesk across every role, carried by weight and tracking rather than a second family: 820-880 and tight for display, 560-680 for labels and pills, 400 for reading.
 
 ### Hierarchy
-- **Hero Name** (860, min(15vw, 9.5svh), from 980px min(10.4vw, 15svh), -0.045em, 0.84): his full name on one line, under his feet in the first viewport (he's sized to leave it the room), blurring in a letter at a time as the page arrives. As you scroll it rises with him into its place, where its static frame draws round it.
+- **Hero Name** (860, min(15vw, 9.5svh), from 980px min(10.4vw, 15svh), -0.045em, 0.84): his full name on one line, under his feet in the first viewport, the two of them centred on the screen (equal room above and below), blurring in a letter at a time as the page arrives. As you scroll it rises with him into its place, where its static frame draws round it.
 - **Display XL** (860, clamp(4.25rem, 12.4vw, 12.5rem), 0.84): the largest page titles.
 - **Display L** (840, clamp(3rem, 8.2vw, 7.25rem), 0.88): a lead section's title (Progresso).
 - **Display M** (820, clamp(2.25rem, 5vw, 4.25rem), 0.92): section titles.
@@ -275,8 +275,14 @@ A pill floating at bottom centre (48px, Float fill with a Float Line ring and th
 ### Contact Tiles
 A row of tiles, each a grey label over a large value (clamp(1.125rem, 1.6vw, 1.375rem) at 680): the email address with a small ghost Copy pill in its corner that turns to "Copied" with a check for 2.2s and announces it politely; LinkedIn, GitHub and the resume with a Selection Blue arrow that nudges up and right on hover.
 
-### Night Clearing
-What the opening stage shows once the forest fades (`.hero__night`): a night sky over the prints, his name and his words. Deep blue overhead (Blueprint Ink at 9%, gone by 82% of the stage), a pool of moonlight from above and a low pool of Blueprint Ink behind his name, both drifting slowly (26s and 34s), and a sky of stars in Moon (150, built once so it's the same sky every visit; half on phones), thickest at the top and thinning towards his name, about one in five twinkling. The stars drift up a little as you scroll on and shift against the cursor. It settles into the canvas at the bottom, so About carries straight on. Its loops rest under the forest and once it's off screen; under Reduce Motion it's still.
+### Night Sky
+The background of the whole site (`src/components/NightSky.astro`, fixed behind everything); the opening forest covers it until it fades, and a flipped section's own colours cover it while they're up. Deep blue overhead (Blueprint Ink at 9%, gone by 82% of the screen), a pool of moonlight from above and a low pool of Blueprint Ink, both drifting slowly (26s and 34s), and specks of light in Moon floating everywhere (`src/scripts/sky.ts`, one canvas: about one per 9,500 px² of screen, 28 to 170), each on its own slow, wandering heading, wrapping round the edges, twinkling, a little brighter higher up; nearer specks are larger and quicker and move further with the page as it scrolls. It rests under the forest and while the tab is hidden; under Reduce Motion it's drawn once, still.
+
+### Prints
+His three photos on the opening stage (the gym, his degree, his guitar), a centred row of paper prints tilted -3°, 0° and 3°. They're not links. Pointed at (a fine pointer that can hover), a print straightens and grows 1.7× from its top edge, over the others, with a deeper shadow, for a better look; touch screens leave them as they are.
+
+### Fade Under the Bar
+With the bar at the top (from 1100px), the page fades out as it slides up through the bar: gone above its upper third, all there from two thirds down (a mask on `main`, kept in place by PillNav), so nothing shows round or over the bar and the sky stays behind it; scrolling back brings it back. Pinned titles are held just under the bar (96px), clear of it. On the home page it starts once the opening stage lets go.
 
 ### About Photo
 His photo under About's title (the chapter's `side` slot, `.about-me` in `src/pages/index.astro`): a tile-radius (22px) frame with the portrait's hairline ring and deep soft shadow, no caption, named "Harbir" for the moving selection. 4:5 on phones (his whole height kept in it), the full 2:3 beside the words from 980px, never taller than the screen leaves room for under the sticky title. It rises in with the reveal while the photo settles from 120% to 110% in its frame, then drifts ±4% inside it as the chapter passes. Under Reduce Motion it rests at 100%.

@@ -370,20 +370,47 @@ const links = [
       moveTo(l);
     });
 
+  // Where the page fades under the bar, when it's at the top: gone above its upper third, all
+  // there from two thirds down, so a pinned chapter title just under it stays whole (the styles
+  // in global.css).
+  const main = document.querySelector<HTMLElement>('main');
+  const root = document.documentElement;
+  const atTop = matchMedia('(min-width: 1100px)');
+  const measureEdge = () => {
+    if (!nav || !main) return;
+    main.style.setProperty('--edge-a', `${Math.round(nav.offsetTop + nav.offsetHeight * 0.3)}px`);
+    main.style.setProperty('--edge-b', `${Math.round(nav.offsetTop + nav.offsetHeight * 0.7)}px`);
+  };
+
   if (nav) {
+    measureEdge();
     onScrollFrame(
       () => {
         // On a phone or tablet it waits out the opening page (its own buttons are there), then rises.
         const until = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight * 0.75 : window.innerHeight * 0.4;
         nav.classList.toggle('is-tucked', window.scrollY < until);
-        // On a desktop it drops in as soon as you scroll (see the styles), and goes at the very top.
-        nav.classList.toggle('is-shown', window.scrollY > 24);
+        // On a desktop it drops in once you scroll (see the styles), when he's moved down clear of
+        // where it comes, and goes at the very top.
+        const showAfter = hero ? Math.max(24, (hero.offsetHeight - window.innerHeight) * 0.12) : 24;
+        nav.classList.toggle('is-shown', window.scrollY > showAfter);
+        if (main) {
+          main.style.setProperty('--sy', `${Math.round(window.scrollY - main.offsetTop)}px`);
+          // On the home page, only once its opening stage starts to scroll away: while it's held
+          // in place nothing passes under the bar, and the forest stays whole.
+          const held = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight - 40 : 0;
+          root.classList.toggle('has-edge', atTop.matches && window.scrollY > held);
+        }
         const line = window.innerHeight * 0.45;
         let on: HTMLAnchorElement | null = null;
         for (const p of pairs) if (p.s.getBoundingClientRect().top <= line) on = p.l;
         if (on !== current && performance.now() > holdUntil) moveTo(on);
       },
-      { onResize: () => (current = null) },
+      {
+        onResize: () => {
+          current = null;
+          measureEdge();
+        },
+      },
     );
   }
 </script>

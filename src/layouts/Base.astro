@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Selection from '../components/Selection.astro';
 import PillNav from '../components/PillNav.astro';
+import NightSky from '../components/NightSky.astro';
 
 interface Props {
   title: string;
@@ -39,6 +40,7 @@ const ogImage = new URL('/og.png', Astro.site ?? Astro.url).href;
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
+    <NightSky />
     <slot />
     <PillNav />
     <Selection />

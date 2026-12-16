@@ -7,8 +7,8 @@
 //   0.42-0.75  his words, what to do, then the prints in his place
 // then the stage lets go, and his words fade as they scroll away. His forest and its glowing
 // sphere fade away over the first stretch, the forest easing in closer as it goes, and leave the
-// clearing at night: its stars drift up a little as you go on. With a mouse, the forest, the
-// sphere, the stars and he shift against the cursor by their depth.
+// site's night sky behind them (NightSky.astro). With a mouse, the forest, the sphere and he
+// shift against the cursor by their depth.
 // Under Reduce Motion nothing travels: he stands at his final size and things only fade.
 
 import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
@@ -27,7 +27,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const bg = stage.querySelector<HTMLElement>('[data-bg]');
   const orbs = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]'));
   const motes = stage.querySelector<HTMLElement>('[data-motes]');
-  const stars = stage.querySelector<HTMLElement>('[data-stars]');
+  const fog = stage.querySelector<HTMLElement>('[data-fog]');
   const caps = q('[data-cap]');
   if (!me || !words || !name) return;
   // What's inside each orb moves, the glass holding still (src/scripts/orbs.ts).
@@ -100,6 +100,8 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     if (bg) {
       bg.style.opacity = (1 - away).toFixed(3);
       bg.style.visibility = away >= 1 ? 'hidden' : '';
+      // The ground goes with it, so the sky behind is clear to the bottom.
+      if (fog) fog.style.opacity = (1 - away).toFixed(3);
       if (!reduce) {
         bg.style.transform = `translate3d(${(-px * 12).toFixed(1)}px, ${(-py * 8).toFixed(1)}px, 0) scale(${(1 + away * 0.08).toFixed(4)})`;
       }
@@ -116,14 +118,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
       }
     }
     if (motes) motes.style.opacity = (1 - gone).toFixed(3);
-    const offScreen = hero.getBoundingClientRect().bottom < 0;
-    stage.classList.toggle('orbs-off', gone >= 1 || offScreen);
-
-    // The clearing's sky, once the forest has begun to part: far off, so it shifts least.
-    stage.classList.toggle('night-off', away <= 0 || offScreen);
-    if (stars && !reduce) {
-      stars.style.transform = `translate3d(${(-px * 5).toFixed(1)}px, ${(-p * 36 - py * 3).toFixed(1)}px, 0)`;
-    }
+    stage.classList.toggle('orbs-off', gone >= 1 || hero.getBoundingClientRect().bottom < 0);
   };
 
   const step = () => {

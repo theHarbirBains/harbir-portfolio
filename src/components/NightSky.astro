@@ -1,0 +1,88 @@
+---
+// The night sky behind the whole site (the opening page's forest covers it until it fades): deep
+// blue overhead settling into the canvas, a pool of moonlight from above and a low pool of blue,
+// both drifting slowly, and specks of light floating everywhere (scripts/sky.ts). Fixed, so the
+// page scrolls over it; the specks move with the page a little by their nearness.
+---
+
+<div class="sky" data-sky aria-hidden="true">
+  <span class="sky__moon"></span>
+  <span class="sky__glow"></span>
+  <canvas class="sky__specks" data-specks></canvas>
+</div>
+
+<script>
+  import { runSky } from '../scripts/sky';
+
+  const sky = document.querySelector<HTMLElement>('[data-sky]');
+  const specks = sky?.querySelector<HTMLCanvasElement>('[data-specks]');
+  if (sky && specks) runSky(specks, sky);
+</script>
+
+<style>
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgb(var(--blueprint-ink-rgb) / 0.09),
+      rgb(var(--blueprint-ink-rgb) / 0.035) 48%,
+      transparent 82%
+    );
+  }
+  .sky__moon,
+  .sky__glow {
+    position: absolute;
+    left: 50%;
+    translate: -50% 0;
+    border-radius: 50%;
+    animation: sky-drift 26s ease-in-out infinite alternate;
+  }
+  .sky__moon {
+    top: -42%;
+    width: 140%;
+    height: 100%;
+    background: radial-gradient(closest-side, rgb(var(--moon-rgb) / 0.2), rgb(var(--moon-rgb) / 0.06) 55%, transparent);
+  }
+  .sky__glow {
+    top: 46%;
+    width: 96%;
+    height: 62%;
+    background: radial-gradient(
+      closest-side,
+      rgb(var(--blueprint-ink-rgb) / 0.09),
+      rgb(var(--blueprint-ink-rgb) / 0.025) 55%,
+      transparent
+    );
+    animation-duration: 34s;
+    animation-direction: alternate-reverse;
+  }
+  @keyframes sky-drift {
+    from {
+      transform: translate3d(-3%, 2%, 0) scale(1);
+    }
+    to {
+      transform: translate3d(3%, -3%, 0) scale(1.06);
+    }
+  }
+  .sky__specks {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  /* While it can't be seen (under the forest, or the tab hidden), its light rests too. */
+  .sky.is-resting .sky__moon,
+  .sky.is-resting .sky__glow {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sky__moon,
+    .sky__glow {
+      animation: none;
+    }
+  }
+</style>

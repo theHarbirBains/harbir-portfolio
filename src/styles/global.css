@@ -29,6 +29,13 @@
   inherits: false;
   initial-value: 0px;
 }
+/* How far the fade under the top bar is in (0 while the bar is away), so it eases in and out
+   with the bar (PillNav). */
+@property --edge-on {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
 
 :root {
   /* The canvas: a true charcoal, with tiles that read as raised on it */
@@ -109,6 +116,29 @@
 *::before,
 *::after {
   box-sizing: border-box;
+}
+
+/* With the bar at the top (desktops), the page fades out as it slides up through the bar and
+   is gone above it, so nothing shows round or over it; scroll back and it returns. PillNav
+   keeps --sy (how far the page has scrolled past main's top) and where the fade starts and
+   ends within the bar (--edge-a, --edge-b) up to date. */
+@media (min-width: 1100px) {
+  .js main {
+    transition: --edge-on 0.5s var(--ease-out);
+    -webkit-mask-image: linear-gradient(
+      180deg,
+      transparent calc(var(--sy, 0px) + var(--edge-a, 76px) * var(--edge-on)),
+      #000 calc(var(--sy, 0px) + var(--edge-b, 96px) * var(--edge-on))
+    );
+    mask-image: linear-gradient(
+      180deg,
+      transparent calc(var(--sy, 0px) + var(--edge-a, 76px) * var(--edge-on)),
+      #000 calc(var(--sy, 0px) + var(--edge-b, 96px) * var(--edge-on))
+    );
+  }
+  .js.has-edge main {
+    --edge-on: 1;
+  }
 }
 
 html {
