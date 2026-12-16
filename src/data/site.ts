@@ -10,7 +10,7 @@ export const hero = {
 export const person = {
   name: 'Harbir Bains',
   role: 'Developer',
-  place: 'Brampton, Ontario',
+  place: 'Toronto, Ontario',
   email: 'theharbirbains@gmail.com',
   linkedin: 'https://www.linkedin.com/in/harbirbains/',
   github: 'https://github.com/theHarbirBains',
