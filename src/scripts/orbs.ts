@@ -10,6 +10,10 @@
 // Every frame is worked out from the time alone, so it can be drawn at any moment (the lab page in
 // public/_ref renders it frame by frame). Without WebGL they still travel, as their pictures;
 // under Reduce Motion nothing moves.
+//
+// Each orb is light on nothing: its pictures are transparent where they're dark, and the shader
+// draws its light with the same transparency, so an orb fades cleanly over whatever is behind it
+// (screen-blended over the forest it looks just as it did on black).
 
 import { prefersReducedMotion } from './frame';
 
@@ -76,6 +80,12 @@ mat2 rot(float a) {
   return mat2(c, -s, s, c);
 }
 vec2 toUv(vec2 p) { return uSphere.xy + p * uSphere.z * uAspect; }
+// Light on nothing: as opaque as it is bright (premultiplied), so where there's no light there's
+// nothing at all, never black.
+vec4 light(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return vec4(c, max(c.r, max(c.g, c.b)));
+}
 
 void main() {
   vec3 base = texture2D(uTex, vUv).rgb;
@@ -90,7 +100,7 @@ void main() {
       vec2 n = vec2(fbm(p * 1.8 + vec2(0.0, t * 0.16)), fbm(p * 1.8 + vec2(7.3, t * 0.13))) - 0.47;
       base = texture2D(uTex, toUv(p + n * 0.2 * up + vec2(0.0, 0.03 * up))).rgb;
     }
-    gl_FragColor = vec4(base, 1.0);
+    gl_FragColor = light(base);
     return;
   }
 
@@ -139,7 +149,7 @@ void main() {
 
   // The glass itself, exactly as drawn.
   vec3 col = mix(inner, base, smoothstep(0.82, 0.96, r));
-  gl_FragColor = vec4(max(col, 0.0), 1.0);
+  gl_FragColor = light(col);
 }`;
 
 /** The picture's broad light: the picture made tiny, halving as it goes so nothing is skipped. */
@@ -172,7 +182,9 @@ function texture(gl: WebGLRenderingContext, unit: number, src: TexImageSource) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src);
+  // Premultiplied, so a transparent picture reads as its light on black, as the shader expects.
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src);
 }
 
 export interface OrbDrawing {
@@ -185,11 +197,11 @@ export interface OrbDrawing {
 /** A shader drawing of `img` into `canvas`, or null where WebGL can't be had. */
 export function makeOrb(canvas: HTMLCanvasElement, img: HTMLImageElement, look: OrbLook): OrbDrawing | null {
   const gl = canvas.getContext('webgl', {
-    alpha: false,
+    alpha: true,
     antialias: false,
     depth: false,
     stencil: false,
-    premultipliedAlpha: false,
+    premultipliedAlpha: true,
     powerPreference: 'low-power',
   });
   if (!gl) return null;
