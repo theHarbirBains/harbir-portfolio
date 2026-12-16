@@ -1,6 +1,7 @@
-// The opening page, scroll by scroll. The stage is held in place for a runway of scroll:
-//   0.00-0.36  he steps back and up, from his full height to standing above his name
-//   0.12-0.44  his name blurs in below him, a letter at a time
+// The opening page, scroll by scroll. His name stands under his feet from the start (it blurs in
+// a letter at a time as the page arrives: the CSS). The stage is held in place for a runway of scroll:
+//   0.00-0.36  he steps back and up, from his full height to standing above his name's place,
+//              his name rising with him, always just under his feet
 //   0.40-0.48  its selection frame draws around it
 //   0.40-0.52  he fades away completely (the trees and undergrowth have parted)
 //   0.42-0.75  his words, what to do, then the prints in his place
@@ -25,7 +26,6 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const bg = stage.querySelector<HTMLElement>('[data-bg]');
   const orbs = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]'));
   const motes = stage.querySelector<HTMLElement>('[data-motes]');
-  const chars = q('[data-ch]');
   const caps = q('[data-cap]');
   if (!me || !words || !name) return;
   // What's inside each orb moves, the glass holding still (src/scripts/orbs.ts).
@@ -39,6 +39,8 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   let runway = 1;
   let small = 0.5;
   let drop = 0;
+  let gap = 14;
+  let nameTop = 0;
   const measure = () => {
     vh = stage.offsetHeight;
     runway = Math.max(1, hero.offsetHeight - vh);
@@ -46,9 +48,10 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     const nav = document.querySelector<HTMLElement>('[data-pnav]');
     const clear = nav && nav.offsetTop < vh / 2 ? nav.offsetTop + nav.offsetHeight + 18 : 64;
     const top = Math.max(me.offsetTop, clear);
-    const gap = Math.max(14, vh * 0.022);
+    gap = Math.max(14, vh * 0.022);
     small = clamp((words.offsetTop - gap - top) / me.offsetHeight, 0.2, 1);
     drop = top - me.offsetTop;
+    nameTop = words.offsetTop + name.offsetTop;
   };
 
   // The cursor, eased: -1 to 1 across the stage.
@@ -72,15 +75,9 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     me.style.opacity = (1 - dim).toFixed(3);
     me.style.visibility = dim >= 1 ? 'hidden' : '';
 
-
-    // His name, a letter at a time: out of a blur, up into place.
-    chars.forEach((c, i) => {
-      const e = ease(clamp((p - (0.12 + i * 0.017)) / 0.13));
-      c.style.opacity = e.toFixed(3);
-      if (reduce) return;
-      c.style.filter = e < 1 ? `blur(${((1 - e) * 12).toFixed(2)}px)` : '';
-      c.style.transform = e < 1 ? `translate3d(0, ${((1 - e) * 0.32).toFixed(3)}em, 0)` : '';
-    });
+    // His name, just under his feet as he steps back, until it's in its place.
+    const feet = me.offsetTop + drop * back + me.offsetHeight * s;
+    name.style.transform = `translate3d(0, ${Math.max(0, feet + gap - nameTop).toFixed(1)}px, 0)`;
     name.style.setProperty('--frame-o', clamp((p - 0.4) / 0.08).toFixed(3));
 
     // His words, then what to do, then the prints; once the stage lets go, they fade as they leave.

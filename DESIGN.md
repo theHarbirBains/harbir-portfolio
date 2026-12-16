@@ -195,7 +195,7 @@ A near-neutral charcoal ladder with one cool selection blue and one warm highlig
 **Character:** One grotesk across every role, carried by weight and tracking rather than a second family: 820-880 and tight for display, 560-680 for labels and pills, 400 for reading.
 
 ### Hierarchy
-- **Hero Name** (860, clamp(4.25rem, 26.5vw, 8.5rem), 0.84): the name in the first viewport, one word a line, inside a static frame.
+- **Hero Name** (860, min(15vw, 9.5svh), from 980px min(10.4vw, 15svh), -0.045em, 0.84): his full name on one line, under his feet in the first viewport (he's sized to leave it the room), blurring in a letter at a time as the page arrives. As you scroll it rises with him into its place, where its static frame draws round it.
 - **Display XL** (860, clamp(4.25rem, 12.4vw, 12.5rem), 0.84): the largest page titles.
 - **Display L** (840, clamp(3rem, 8.2vw, 7.25rem), 0.88): a lead section's title (Progresso).
 - **Display M** (820, clamp(2.25rem, 5vw, 4.25rem), 0.92): section titles.
