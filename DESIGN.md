@@ -275,6 +275,9 @@ A pill floating at bottom centre (48px, Float fill with a Float Line ring and th
 ### Contact Tiles
 A row of tiles, each a grey label over a large value (clamp(1.125rem, 1.6vw, 1.375rem) at 680): the email address with a small ghost Copy pill in its corner that turns to "Copied" with a check for 2.2s and announces it politely; LinkedIn, GitHub and the resume with a Selection Blue arrow that nudges up and right on hover.
 
+### Night Clearing
+What the opening stage shows once the forest fades (`.hero__night`): a night sky over the prints, his name and his words. Deep blue overhead (Blueprint Ink at 9%, gone by 82% of the stage), a pool of moonlight from above and a low pool of Blueprint Ink behind his name, both drifting slowly (26s and 34s), and a sky of stars in Moon (150, built once so it's the same sky every visit; half on phones), thickest at the top and thinning towards his name, about one in five twinkling. The stars drift up a little as you scroll on and shift against the cursor. It settles into the canvas at the bottom, so About carries straight on. Its loops rest under the forest and once it's off screen; under Reduce Motion it's still.
+
 ### About Photo
 His photo under About's title (the chapter's `side` slot, `.about-me` in `src/pages/index.astro`): a tile-radius (22px) frame with the portrait's hairline ring and deep soft shadow, no caption, named "Harbir" for the moving selection. 4:5 on phones (his whole height kept in it), the full 2:3 beside the words from 980px, never taller than the screen leaves room for under the sticky title. It rises in with the reveal while the photo settles from 120% to 110% in its frame, then drifts ±4% inside it as the chapter passes. Under Reduce Motion it rests at 100%.
 
