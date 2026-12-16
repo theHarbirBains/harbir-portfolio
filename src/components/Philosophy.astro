@@ -1,181 +1,310 @@
 ---
-// His personal philosophy, closing the About section: one statement set as large as the page
-// allows, half white and half Selection Blue (the site's one statement-line use of blue), with
-// its supporting line set apart below it. Nothing else: no label, card or icon.
+// His personal philosophy, closing the About section, as one journey: Learn, Create, Discover.
+// Three stars across the night, each stage a little higher than the last and its verb a little
+// heavier, joined into one course that carries on past the last star (there's always a next thing
+// to learn). His words for each stage in Selection Blue, the statement-line use of blue; his
+// supporting line below. No cards, labels or numbers.
 //
-// Motion, all of it optional: the lines rise in one after another as it arrives, and each key
-// word turns blue just after its line lands. While it's on screen, two pools of moonlight drift
-// slowly behind it, the opening page's light, and a soft light passes from one key word to the
-// next, learn to create to find. Only opacity and transforms move; under Reduce Motion it all
-// rests, the words already blue.
-const lines = [
-  { lead: 'Learn a', key: 'skill.' },
-  { lead: 'Create', key: 'value.' },
-  { lead: 'Find an', key: 'opportunity.' },
+// Motion (scripts/journey.ts): the course ahead shows faintly from the start; as you scroll through
+// it, a line of Selection Blue draws from star to star and each stage lights as the line reaches
+// it. Once it's all drawn, a spark travels the course every few seconds while it's on screen.
+// Only transforms and opacity move; under Reduce Motion it's all drawn and lit, and still.
+const stages = [
+  { id: 'learn', verb: 'Learn', object: 'a skill.', note: 'Something worth knowing, from code to coaching to guitar.' },
+  { id: 'create', verb: 'Create', object: 'value.', note: 'Put what I know to work for someone.' },
+  { id: 'discover', verb: 'Discover', object: 'opportunity.', note: 'Then find the next thing worth learning.' },
 ];
 ---
 
-<div class="philo wrap" data-philo>
-  <span class="philo__light philo__light--a" aria-hidden="true"></span>
-  <span class="philo__light philo__light--b" aria-hidden="true"></span>
+<div class="journey wrap" data-journey>
+  <h3 class="visually-hidden">Personal philosophy</h3>
 
-  <h3 class="philo__statement" data-layer="Personal philosophy">
-    {
-      lines.map((l, i) => (
-        <span class="philo__line" data-reveal style={`--d: ${i * 120}ms; --i: ${i}`}>
-          {l.lead}{' '}
-          <span class="philo__key">
-            {l.key}
-            <span class="philo__halo" aria-hidden="true">
-              {l.key}
-            </span>
+  <div class="journey__map" data-journey-map>
+    <!-- The course: a leg between each pair of stars, and one running on past the last. -->
+    <div class="journey__course" aria-hidden="true">
+      {
+        [0, 1, 2].map((i) => (
+          <span class:list={['leg', { 'leg--beyond': i === 2 }]} data-leg>
+            <span class="leg__ahead" />
+            <span class="leg__done" data-fill />
           </span>
-        </span>
-      ))
-    }
-  </h3>
+        ))
+      }
+      <span class="journey__spark" data-spark></span>
+    </div>
 
-  <p class="philo__text" data-reveal style="--d: 420ms">
+    <ol class="journey__stages">
+      {
+        stages.map((s) => (
+          <li class:list={['stage', `stage--${s.id}`]} data-stage data-layer={s.verb}>
+            <span class="stage__star" data-star aria-hidden="true" />
+            <p class="stage__words">
+              <span class="stage__verb">{s.verb}</span>{' '}
+              <span class="stage__object">{s.object}</span>
+            </p>
+            <p class="stage__note">{s.note}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <p class="journey__text" data-reveal>
     I believe valuable skills extend <em>far beyond a job title</em>. I’m always looking for something new to learn, a
     problem to solve, or an opportunity to turn what I know into something useful.
   </p>
 </div>
 
+<script>
+  import { runJourney } from '../scripts/journey';
+
+  const journey = document.querySelector<HTMLElement>('[data-journey]');
+  if (journey) runJourney(journey);
+</script>
+
 <style>
-  .philo {
+  .journey {
     position: relative;
-    isolation: isolate;
     margin-top: clamp(112px, 14vw, 216px);
     padding-block: clamp(8px, 2vw, 32px);
   }
+  .journey__map {
+    position: relative;
+  }
+  .journey__stages {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: clamp(56px, 12vw, 80px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
 
-  /* Moonlight behind the words: two soft pools, drifting against each other. */
-  .philo__light {
+  /* ---------- A stage: its star, its verb and words, its line ---------- */
+  .stage {
+    --vs: clamp(2.75rem, 12vw, 3.75rem);
+    position: relative;
+    padding-left: 42px;
+  }
+  .stage__star {
     position: absolute;
-    z-index: -1;
-    pointer-events: none;
+    left: 0;
+    top: calc(var(--vs) * 0.46 - 6px);
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    animation: philo-drift 22s ease-in-out infinite alternate paused;
+    box-shadow: inset 0 0 0 1.5px rgb(var(--moon-rgb) / 0.42);
   }
-  .philo__light--a {
-    left: -6%;
-    top: -18%;
-    width: 72%;
-    height: 120%;
-    background: radial-gradient(closest-side, rgb(var(--moon-rgb) / 0.085), rgb(var(--moon-rgb) / 0.025) 55%, transparent);
+  /* Lit: a bright core ringed in blue, and a glow round it, each fading in. */
+  .stage__star::before,
+  .stage__star::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    transition:
+      opacity 0.6s var(--ease-out),
+      transform 0.6s var(--ease-out);
   }
-  .philo__light--b {
-    right: -8%;
-    bottom: -24%;
-    width: 58%;
-    height: 110%;
-    background: radial-gradient(
-      closest-side,
-      rgb(var(--blueprint-ink-rgb) / 0.075),
-      rgb(var(--blueprint-ink-rgb) / 0.02) 55%,
-      transparent
-    );
-    animation-duration: 28s;
-    animation-direction: alternate-reverse;
+  .stage__star::before {
+    inset: 0;
+    background: rgb(var(--moon-rgb));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--select) 60%, transparent);
+    transform: scale(0.4);
   }
-  @keyframes philo-drift {
+  .stage__star::after {
+    inset: -16px;
+    background: radial-gradient(closest-side, rgb(var(--blueprint-ink-rgb) / 0.5), transparent);
+    transform: scale(0.6);
+  }
+  .stage.is-lit .stage__star::before,
+  .stage.is-lit .stage__star::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+  /* While it's on screen, a lit star's glow breathes, each at its own point. */
+  :global(.journey.is-live) .stage.is-lit .stage__star::after {
+    animation: star-breathe 3.4s ease-in-out infinite alternate;
+  }
+  :global(.journey.is-live) .stage--create.is-lit .stage__star::after {
+    animation-delay: -1.1s;
+  }
+  :global(.journey.is-live) .stage--discover.is-lit .stage__star::after {
+    animation-delay: -2.3s;
+  }
+  @keyframes star-breathe {
     from {
-      transform: translate3d(-3%, 3%, 0) scale(1);
+      opacity: 1;
     }
     to {
-      transform: translate3d(4%, -4%, 0) scale(1.08);
+      opacity: 0.5;
     }
   }
 
-  /* The statement: the page's display type, a line each, as large as the longest line allows. */
-  .philo__statement {
-    font-size: clamp(3rem, 8.6vw, 8.75rem);
-    font-weight: 860;
+  .stage__words {
+    display: grid;
+    margin: 0;
+  }
+  /* Each verb a little heavier than the last: the type grows along the way. */
+  .stage__verb {
+    font-size: var(--vs);
+    font-weight: 600;
     letter-spacing: -0.045em;
-    line-height: 0.9;
-    text-wrap: balance;
+    line-height: 0.92;
   }
-  .philo__line {
-    display: block;
+  .stage--create .stage__verb {
+    font-weight: 740;
   }
-  .philo__key {
-    position: relative;
+  .stage--discover .stage__verb {
+    font-weight: 860;
+  }
+  .stage__object {
+    margin-top: 0.3em;
     color: var(--select);
-    transition: color 0.9s var(--ease-out);
-    transition-delay: calc(var(--d, 0ms) + 380ms);
+    font-size: clamp(1.25rem, 1.9vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
   }
-  /* Before its line has risen, the word is still white; it turns blue as the line lands. */
-  :global(.js .philo__line[data-reveal]:not(.is-in) .philo__key) {
-    color: var(--ink);
+  .stage__note {
+    max-width: 25ch;
+    margin: 14px 0 0;
+    color: var(--ink-2);
+    font-size: 1rem;
+    line-height: 1.5;
   }
-  /* The light passing through it: its own blurred copy, brightening in turn. */
-  .philo__halo {
+
+  /* Before the line reaches it, a stage waits faintly (its verb only); lit, it comes up. */
+  :global(.js) .stage__verb,
+  :global(.js) .stage__object,
+  :global(.js) .stage__note {
+    transition:
+      opacity 0.7s var(--ease-out),
+      translate 0.7s var(--ease-out);
+  }
+  :global(.js) .stage:not(.is-lit) .stage__verb {
+    opacity: 0.24;
+    translate: 0 0.12em;
+  }
+  :global(.js) .stage:not(.is-lit) .stage__object,
+  :global(.js) .stage:not(.is-lit) .stage__note {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  :global(.js) .stage__object {
+    transition-delay: 120ms;
+  }
+  :global(.js) .stage__note {
+    transition-delay: 220ms;
+  }
+
+  /* ---------- The course ---------- */
+  .journey__course {
     position: absolute;
     inset: 0;
-    /* The word's own box is as tall as the font, not the tight line; matching it keeps the copy
-       exactly on the word. */
-    line-height: normal;
-    color: var(--select);
-    filter: blur(0.26em);
-    opacity: 0;
     pointer-events: none;
-    user-select: none;
-    animation: philo-key 9s ease-in-out infinite paused;
-    animation-delay: calc(var(--i) * 3s + 1s);
   }
-  @keyframes philo-key {
-    0%,
-    100% {
-      opacity: 0;
-    }
-    16% {
-      opacity: 0.55;
-    }
-    36% {
-      opacity: 0;
-    }
+  .leg {
+    position: absolute;
+    height: 0;
+    transform-origin: 0 0;
   }
-  .philo.is-live .philo__light,
-  .philo.is-live .philo__halo {
-    animation-play-state: running;
+  .leg__ahead,
+  .leg__done {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -0.75px;
+    height: 1.5px;
+  }
+  /* The way ahead, faint and dashed; the way come, solid blue, drawn along it. */
+  .leg__ahead {
+    background: repeating-linear-gradient(90deg, rgb(var(--moon-rgb) / 0.32) 0 5px, transparent 5px 11px);
+  }
+  .leg__done {
+    background: var(--select);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    will-change: transform;
+  }
+  /* Past the last star the course runs on into the dark. */
+  .leg--beyond .leg__ahead,
+  .leg--beyond .leg__done {
+    -webkit-mask-image: linear-gradient(90deg, #000 20%, transparent);
+    mask-image: linear-gradient(90deg, #000 20%, transparent);
+  }
+  .journey__spark {
+    position: absolute;
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgb(var(--moon-rgb));
+    box-shadow:
+      0 0 8px 2px rgb(var(--moon-rgb) / 0.7),
+      0 0 22px 8px rgb(var(--blueprint-ink-rgb) / 0.4);
+    opacity: 0;
+    will-change: transform, opacity;
   }
 
-  /* Its supporting line, set apart: under the statement, in a column of its own. */
-  .philo__text {
+  .journey__text {
     max-width: 36ch;
-    margin-top: clamp(36px, 5vw, 72px);
+    margin-top: clamp(56px, 7vw, 104px);
     color: var(--ink-2);
     font-size: clamp(1.25rem, 2vw, 1.75rem);
     font-weight: 500;
     line-height: 1.32;
     letter-spacing: -0.012em;
   }
-  .philo__text em {
+  .journey__text em {
     color: var(--ink);
     font-style: normal;
     white-space: nowrap;
   }
+
+  /* ---------- Wide: the three across, each higher than the last ---------- */
   @media (min-width: 900px) {
-    .philo__text {
+    .journey__map {
+      padding-top: 72px;
+    }
+    .journey__stages {
+      grid-template-columns: 1fr 1.06fr 1.16fr;
+      column-gap: clamp(28px, 4vw, 64px);
+      align-items: start;
+    }
+    .stage {
+      padding-left: 0;
+      padding-top: 46px;
+    }
+    .stage__star {
+      top: 0;
+      left: 0.05em;
+    }
+    .stage--learn {
+      --vs: clamp(2.75rem, 4.9vw, 4.6rem);
+      margin-top: clamp(150px, 15vw, 236px);
+    }
+    .stage--create {
+      --vs: clamp(2.75rem, 5.3vw, 5.1rem);
+      margin-top: clamp(76px, 7.5vw, 118px);
+    }
+    .stage--discover {
+      --vs: clamp(2.75rem, 5.7vw, 5.6rem);
+    }
+    .journey__text {
       margin-left: auto;
       margin-right: 4%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .philo__light,
-    .philo__halo {
-      animation: none;
+    .stage__star::after {
+      animation: none !important;
+    }
+    .journey__spark {
+      display: none;
     }
   }
 </style>
-
-<script>
-  // Its light only moves while it's on screen.
-  const philo = document.querySelector<HTMLElement>('[data-philo]');
-  if (philo && 'IntersectionObserver' in window) {
-    new IntersectionObserver(([e]) => philo.classList.toggle('is-live', e.isIntersecting), {
-      rootMargin: '10% 0px',
-    }).observe(philo);
-  }
-</script>
