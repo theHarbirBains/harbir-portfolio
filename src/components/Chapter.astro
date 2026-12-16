@@ -30,6 +30,8 @@ const { id, title, index = [], class: className, flip = false, wide = false } = 
           </ol>
         )
       }
+      <!-- Anything that stays beside the words under the title (About's photo of him). -->
+      <slot name="side" />
     </div>
     <div class="chapter__body">
       <slot />

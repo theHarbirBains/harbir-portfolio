@@ -13,6 +13,7 @@ const slides = Array.from(document.querySelectorAll<HTMLElement>('[data-slide]')
 const rails = Array.from(document.querySelectorAll<HTMLElement>('[data-rail]'));
 const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'));
 const flips = Array.from(document.querySelectorAll<HTMLElement>('[data-flip]'));
+const pans = Array.from(document.querySelectorAll<HTMLElement>('[data-pan]'));
 
 // Each chapter index with its links, so one section is lit per index.
 const indexes = Array.from(document.querySelectorAll<HTMLOListElement>('ol'))
@@ -37,6 +38,17 @@ function slideWords(vh: number) {
     const p = clamp((vh - r.top) / (vh + r.height));
     const inner = s.firstElementChild as HTMLElement | null;
     if (inner) inner.style.transform = `translate3d(${(30 - p * 80).toFixed(2)}%, 0, 0)`;
+  }
+}
+
+/** A photo drifts a little in its frame while its chapter passes, as if behind glass. It follows
+ * the chapter, not the photo: beside the words, the photo itself stays put while you read. */
+function photoPans(vh: number) {
+  for (const pan of pans) {
+    const host = pan.closest<HTMLElement>('.chapter__grid, section') ?? pan;
+    const r = host.getBoundingClientRect();
+    const p = clamp((vh - r.top) / (vh + r.height));
+    pan.style.transform = `translate3d(0, ${((0.5 - p) * 8).toFixed(2)}%, 0)`;
   }
 }
 
@@ -75,6 +87,7 @@ onScrollFrame(() => {
   if (!reduce) {
     chapterTitles(vh);
     slideWords(vh);
+    photoPans(vh);
   }
   timelines(vh);
   themeFlips(vh);
