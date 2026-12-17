@@ -107,14 +107,9 @@ const prints = [
           </div>
         </div>
 
-        <!-- Before you scroll: under his name (which starts here, scripts/hero.ts), who he is and
-             what to do. -->
+        <!-- Before you scroll: under his name (which starts here, scripts/hero.ts), who he is. -->
         <div class="hero__intro" data-intro>
           <p class="hero__who">Developer. Creator. Entrepreneur.</p>
-          <div class="hero__go">
-            <a class="cta" href={`mailto:${person.email}`}>Email me<Icon name="arrow-right" /></a>
-            <a class="text-link" href={person.resume} download>Download resume<Icon name="download" /></a>
-          </div>
         </div>
 
         <!-- The ground: the land fades into the page, over the leaves and under the words. -->
@@ -151,12 +146,6 @@ const prints = [
                 <span class="blue">Developer by craft.</span>{' '}<span>Designer by mindset.</span>
               </p>
               <p class="hero__sub">Computer science graduate, building for the people behind the screen.</p>
-            </div>
-            <div class="hero__do" data-cap>
-              <div class="hero__actions">
-                <a class="cta" href={`mailto:${person.email}`}>Email me<Icon name="arrow-right" /></a>
-                <a class="text-link" href={person.resume} download>Download resume<Icon name="download" /></a>
-              </div>
             </div>
           </div>
         </div>
@@ -499,7 +488,7 @@ const prints = [
     }
   }
 
-  /* Who he is and what to do, under his name, on the left (at the foot on a narrow screen). */
+  /* Who he is, under his name, on the left (at the foot on a narrow screen). */
   .hero__intro {
     position: absolute;
     z-index: 4;
@@ -514,13 +503,6 @@ const prints = [
     font-weight: 620;
     letter-spacing: -0.02em;
     line-height: 1.2;
-  }
-  .hero__go {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 26px;
-    margin-top: clamp(18px, 3svh, 30px);
   }
   @media (min-width: 980px) {
     .hero__intro {
@@ -628,13 +610,6 @@ const prints = [
     font-size: 1rem;
     line-height: 1.6;
   }
-  .hero__actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 8px 26px;
-  }
 
 
   /* The prints, once he's gone: a centred row in his place, between the top bar and his name,
@@ -737,26 +712,15 @@ const prints = [
       margin-inline: auto;
       padding-inline: 0;
     }
-    /* Under his name, two columns: what he is on the left, what to do on the right. */
+    /* Under his name, what he is, from its left edge. */
     .hero__caption {
       margin-top: clamp(20px, 3.4svh, 36px);
-      grid-template-columns: auto auto;
-      justify-content: space-between;
       justify-items: start;
-      align-items: end;
-      column-gap: 48px;
       width: 100%;
       text-align: left;
     }
     .hero__sub {
       margin-inline: 0;
-    }
-    .hero__do {
-      justify-self: end;
-      text-align: right;
-    }
-    .hero__actions {
-      justify-content: flex-end;
     }
   }
   /* A short phone: the words start higher. */
