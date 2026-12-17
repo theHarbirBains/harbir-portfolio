@@ -1,7 +1,7 @@
 ---
 // One job or side hustle as a section of its own: what it is, what I did, what I learned.
 // A part Harbir hasn't sent yet shows as a marked "to fill in" spot, never made-up text.
-import type { Story } from '../data/site';
+import { orgName, type Story } from '../data/site';
 import ToFill from './ToFill.astro';
 import Icon from './Icon.astro';
 
@@ -10,7 +10,7 @@ interface Props {
   kind: 'job' | 'hustle';
 }
 const { story: s, kind } = Astro.props;
-const name = kind === 'job' ? (s.org ?? s.title) : s.title;
+const name = kind === 'job' ? orgName(s) : s.title;
 const role = kind === 'job' ? s.title : undefined;
 const meta = [s.place, s.dates].filter(Boolean).join(' · ');
 ---

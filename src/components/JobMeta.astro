@@ -1,0 +1,64 @@
+---
+// When and where a job was, each with its icon: on its card in the carousel (`size="card"`, a
+// touch smaller) and at the top of its sheet. Nothing at all when the job has neither.
+import Icon from './Icon.astro';
+
+interface Props {
+  dates?: string;
+  place?: string;
+  size?: 'card' | 'sheet';
+}
+const { dates, place, size = 'sheet' } = Astro.props;
+---
+
+{
+  (dates || place) && (
+    <ul class:list={['meta', `meta--${size}`]}>
+      {dates && (
+        <li class="tnum">
+          <Icon name="calendar" />
+          {dates}
+        </li>
+      )}
+      {place && (
+        <li>
+          <Icon name="pin" />
+          {place}
+        </li>
+      )}
+    </ul>
+  )
+}
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 16px 0 0;
+    padding: 0;
+    gap: 6px 20px;
+    list-style: none;
+    color: var(--ink-3);
+  }
+  .meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .meta :global(svg) {
+    width: 17px;
+    height: 17px;
+  }
+  .meta--card {
+    margin-top: 14px;
+    gap: 6px 18px;
+    font-size: 0.9375rem;
+  }
+  .meta--card li {
+    gap: 7px;
+  }
+  .meta--card :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+</style>

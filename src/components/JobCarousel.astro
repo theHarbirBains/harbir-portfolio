@@ -1,7 +1,7 @@
 ---
 // His jobs as a carousel: the job in front, the ones either side turned away in depth behind it.
-// Each card is a drawing of the work (his own, never a company's photo or logo), a small mark of
-// it, the place, the role, when and where, and one line on it. Choosing a card (a click or tap, or
+// Each card is a picture of the job (its photo, or a drawing of the work: JobArt.astro), a small
+// mark of it, the place, the role, when and where, and one line on it. Choosing a card (a click or tap, or
 // its open button) opens its sheet over the whole screen, growing out of the card (JobSheet.astro):
 // his responsibilities there, and the skills he used and gained. They go round by themselves
 // every 6s (the dot in front filling as the next comes), resting while you point at them, tab
@@ -9,14 +9,15 @@
 // another to the front any time (scripts/carousel.ts). A part Harbir hasn't sent yet is a marked
 // "to fill in" spot, never made-up text.
 //
-// Motion: the cards glide round as one (0.7s, easing out), and the drawing in front moves gently
+// Motion: the cards glide round as one (0.7s, easing out), and the picture in front moves gently
 // while it's on screen. Only transforms and opacity move; under Reduce Motion they change places
-// at once and the drawings rest.
-import type { Story } from '../data/site';
+// at once and the pictures rest.
+import { orgName as name, type Story } from '../data/site';
 import Icon from './Icon.astro';
 import ToFill from './ToFill.astro';
 import JobArt from './JobArt.astro';
 import JobMark from './JobMark.astro';
+import JobMeta from './JobMeta.astro';
 import JobSheet from './JobSheet.astro';
 
 interface Props {
@@ -24,8 +25,7 @@ interface Props {
 }
 const { jobs } = Astro.props;
 const n = jobs.length;
-const name = (j: Story) => j.org ?? j.title;
-// The drawing for each job, by what the work was; a job without one of its own gets stars.
+// The drawing (and mark) for each job, by what the work was; a job without one of its own gets stars.
 const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.id) ? j.id : 'stars');
 ---
 
@@ -49,22 +49,7 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
             <JobMark kind={kind(j)} class="job__mark" />
             <h3 class="job__name">{name(j)}</h3>
             {j.draft ? <ToFill inline label={`Your role and the dates you were at ${name(j)}`} /> : <p class="job__role">{j.title}</p>}
-            {(j.dates || j.place) && (
-              <ul class="job__meta">
-                {j.dates && (
-                  <li class="tnum">
-                    <Icon name="calendar" />
-                    {j.dates}
-                  </li>
-                )}
-                {j.place && (
-                  <li>
-                    <Icon name="pin" />
-                    {j.place}
-                  </li>
-                )}
-              </ul>
-            )}
+            <JobMeta dates={j.dates} place={j.place} size="card" />
             <p class="job__summary">{j.summary}</p>
             <button class="job__open" type="button" data-open={i} aria-label={`Open ${name(j)}: responsibilities and skills`}>
               <Icon name="arrow-up-right" />
@@ -199,10 +184,6 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
     position: relative;
     aspect-ratio: 400 / 200;
     overflow: hidden;
-    background:
-      radial-gradient(70% 90% at 50% 100%, rgb(var(--blueprint-ink-rgb) / 0.22), transparent 70%),
-      radial-gradient(60% 80% at 80% 0%, rgb(var(--moon-rgb) / 0.08), transparent 70%),
-      #17181d;
   }
 
   /* ---------- Its words ---------- */
@@ -229,25 +210,6 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
     margin-top: 6px;
     color: var(--ink-2);
     font-weight: 560;
-  }
-  .job__meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin: 14px 0 0;
-    padding: 0;
-    list-style: none;
-    color: var(--ink-3);
-    font-size: 0.9375rem;
-  }
-  .job__meta li {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .job__meta :global(svg) {
-    width: 16px;
-    height: 16px;
   }
   .job__summary {
     margin-top: 16px;

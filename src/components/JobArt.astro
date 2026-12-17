@@ -138,11 +138,16 @@ const shelves = [
 }
 
 <style>
+  /* The dark stage it sits on, filling its frame (a card's or a sheet's). */
   .art {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
+    background:
+      radial-gradient(70% 90% at 50% 100%, rgb(var(--blueprint-ink-rgb) / 0.22), transparent 70%),
+      radial-gradient(60% 80% at 80% 0%, rgb(var(--moon-rgb) / 0.08), transparent 70%),
+      #17181d;
   }
   .art--photo {
     overflow: hidden;

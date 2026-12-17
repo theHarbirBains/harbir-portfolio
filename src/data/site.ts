@@ -162,6 +162,9 @@ export type Story = {
   draft?: boolean;
 };
 
+/** A job goes by its place (its `org`), anything else by its title. */
+export const orgName = (s: Story) => s.org ?? s.title;
+
 // Jobs, newest first. Facts come from the resume; "learned" is Harbir's to write.
 export const jobs: Story[] = [
   {
