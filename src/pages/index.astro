@@ -5,6 +5,7 @@ import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
 import Chapter from '../components/Chapter.astro';
 import StorySection from '../components/StorySection.astro';
+import JobCarousel from '../components/JobCarousel.astro';
 import Folders from '../components/Folders.astro';
 import Portrait from '../components/Portrait.astro';
 import Philosophy from '../components/Philosophy.astro';
@@ -364,12 +365,9 @@ const prints = [
       <Philosophy slot="after" />
     </Chapter>
 
-    <!-- ============ Experience: one section per job ============ -->
-    <Chapter id="experience" title="Experience" index={jobs.map((j) => ({ id: j.id, label: j.org ?? j.title }))}>
-      <div class="stories" data-rail data-scroll-select>
-        <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
-        {jobs.map((j) => <StorySection story={j} kind="job" />)}
-      </div>
+    <!-- ============ Experience: his jobs as a carousel, then education and toolkit ============ -->
+    <Chapter id="experience" title="Experience" wide>
+      <JobCarousel jobs={jobs} />
 
       <div class="edu tile" id="education" data-layer="Education" data-reveal>
         <h3 class="edu__title">Education</h3>
@@ -1223,7 +1221,8 @@ const prints = [
   }
 
   .edu {
-    margin-top: 40px;
+    max-width: 820px;
+    margin-top: clamp(48px, 6vw, 80px);
     padding: 26px;
   }
   .edu__title {
