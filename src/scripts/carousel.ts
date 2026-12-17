@@ -8,7 +8,7 @@
 // opens its sheet over the whole screen, growing out of the card; closing it (its button, Escape,
 // or a click outside it) shrinks it back into the card.
 
-import { prefersReducedMotion } from './frame';
+import { frameLoop, prefersReducedMotion } from './frame';
 
 const GROW = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const SHRINK = 'cubic-bezier(0.65, 0, 0.35, 1)';
@@ -50,26 +50,25 @@ export function runCarousel(root: HTMLElement) {
   let pointing = false;
   let focused = false;
   let onScreen = false;
-  let timer = 0;
   let last = 0;
   const running = () =>
     !reduce && !pointing && !focused && onScreen && openIndex === -1 && !document.hidden && n > 1;
-  const tick = (ms: number) => {
-    timer = 0;
-    if (!running()) {
-      last = 0;
-      root.style.setProperty('--progress', '1');
-      return;
-    }
-    if (last) waited += ms - last;
-    last = ms;
-    if (waited >= DWELL) show(active + 1, false);
-    root.style.setProperty('--progress', Math.min(1, waited / DWELL).toFixed(4));
-    timer = requestAnimationFrame(tick);
-  };
-  const go = () => {
-    if (!timer && running()) timer = requestAnimationFrame(tick);
-  };
+  const go = frameLoop(
+    (ms) => {
+      if (last) waited += ms - last;
+      last = ms;
+      if (waited >= DWELL) show(active + 1, false);
+      root.style.setProperty('--progress', Math.min(1, waited / DWELL).toFixed(4));
+    },
+    {
+      canRun: running,
+      // Resting, the dot in front is full; its time carries on from where it was.
+      onStop: () => {
+        last = 0;
+        root.style.setProperty('--progress', '1');
+      },
+    },
+  );
   // Pointing at a card or the dots with a mouse (not the empty row either side), or tabbing
   // through it, holds it.
   root.addEventListener('pointermove', (e) => {

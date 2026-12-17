@@ -11,7 +11,7 @@
 // Every frame is worked out from the time alone. It's drawn about 30 times a second while the
 // picture can be seen; without WebGL, or under Reduce Motion, the picture stays as it is.
 
-import { prefersReducedMotion } from './frame';
+import { frameLoop, prefersReducedMotion } from './frame';
 
 const VERT = `
 attribute vec2 a;
@@ -196,20 +196,16 @@ export async function runClouds(canvas: HTMLCanvasElement, img: HTMLImageElement
   draw();
   requestAnimationFrame(() => canvas.classList.add('is-on'));
 
-  let frame = 0;
   let last = 0;
-  const tick = (ms: number) => {
-    frame = 0;
-    if (document.hidden || !awake()) return;
-    if (ms - last >= 32) {
-      last = ms;
-      draw();
-    }
-    frame = requestAnimationFrame(tick);
-  };
-  const go = () => {
-    if (!frame && !document.hidden && awake()) frame = requestAnimationFrame(tick);
-  };
+  const go = frameLoop(
+    (ms) => {
+      if (ms - last >= 32) {
+        last = ms;
+        draw();
+      }
+    },
+    { canRun: () => !document.hidden && awake() },
+  );
   new ResizeObserver(() => {
     size();
     draw();

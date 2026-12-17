@@ -3,10 +3,10 @@
 // screen's edges so there are always some on it. The nearer ones are a little larger, brighter and
 // quicker, and move further as you scroll, so the page passes through them.
 //
-// It rests while it can't be seen: under the opening forest (until that starts to fade, which it
+// It rests while it can't be seen: under the opening sunset (until that starts to fade, which it
 // checks for each frame), and while the tab is hidden. Under Reduce Motion it's drawn once, still.
 
-import { prefersReducedMotion } from './frame';
+import { frameLoop, prefersReducedMotion } from './frame';
 
 interface Speck {
   x: number;
@@ -27,7 +27,7 @@ export function runSky(canvas: HTMLCanvasElement, sky: HTMLElement) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const reduce = prefersReducedMotion();
-  const forest = document.querySelector<HTMLElement>('[data-bg]');
+  const sunset = document.querySelector<HTMLElement>('[data-bg]');
 
   // One soft speck, drawn once, then stamped for every speck at its own size.
   const sprite = document.createElement('canvas');
@@ -98,37 +98,33 @@ export function runSky(canvas: HTMLCanvasElement, sky: HTMLElement) {
   };
 
   const covered = () =>
-    !!forest && forest.style.visibility !== 'hidden' && (forest.style.opacity === '' || Number(forest.style.opacity) >= 0.999);
+    !!sunset && sunset.style.visibility !== 'hidden' && (sunset.style.opacity === '' || Number(sunset.style.opacity) >= 0.999);
 
   let last = 0;
-  let frame = 0;
-  const tick = (ms: number) => {
-    frame = 0;
-    // A hidden tab gets no frames at all; it starts again as the tab comes back.
-    if (document.hidden) return;
-    frame = requestAnimationFrame(tick);
-    // Under the forest it only looks, each frame, for the forest to begin fading.
-    const on = !covered();
-    sky.classList.toggle('is-resting', !on);
-    if (!on) {
-      last = 0;
-      return;
-    }
-    const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0;
-    last = ms;
-    const t = ms / 1000;
-    for (const p of specks) {
-      // Each wanders: its heading turns one way, then the other, never quite repeating.
-      p.heading += Math.sin(t * p.turn + p.turnAt) * 0.35 * dt;
-      const pace = 5 + p.near * 11;
-      p.x += Math.cos(p.heading) * pace * dt;
-      p.y += Math.sin(p.heading) * pace * dt - 2 * p.near * dt;
-    }
-    draw(t);
-  };
-  const go = () => {
-    if (!frame) frame = requestAnimationFrame(tick);
-  };
+  // A hidden tab gets no frames at all; it starts again as the tab comes back.
+  const go = frameLoop(
+    (ms) => {
+      // Under the sunset it only looks, each frame, for the sunset to begin fading.
+      const on = !covered();
+      sky.classList.toggle('is-resting', !on);
+      if (!on) {
+        last = 0;
+        return;
+      }
+      const dt = last ? Math.min(0.05, (ms - last) / 1000) : 0;
+      last = ms;
+      const t = ms / 1000;
+      for (const p of specks) {
+        // Each wanders: its heading turns one way, then the other, never quite repeating.
+        p.heading += Math.sin(t * p.turn + p.turnAt) * 0.35 * dt;
+        const pace = 5 + p.near * 11;
+        p.x += Math.cos(p.heading) * pace * dt;
+        p.y += Math.sin(p.heading) * pace * dt - 2 * p.near * dt;
+      }
+      draw(t);
+    },
+    { canRun: () => !document.hidden },
+  );
 
   size();
   if (reduce) {

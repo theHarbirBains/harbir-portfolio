@@ -1,5 +1,5 @@
-// Shared helpers for the page's scroll-driven code: one requestAnimationFrame per frame, at most,
-// however many scroll, resize or font events arrive.
+// Shared helpers for the page's moving parts: one requestAnimationFrame per frame, at most,
+// however many scroll, resize or font events arrive, and loops that run only while they should.
 
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
@@ -33,4 +33,29 @@ export function onScrollFrame(fn: () => void, { onResize }: { onResize?: () => v
   });
   run();
   return queue;
+}
+
+/**
+ * A requestAnimationFrame loop that runs only while `canRun()` holds. It returns its start: call
+ * it whenever the loop may be able to run again (it does nothing if it's running or can't run).
+ * Each frame calls `step` with the frame's time; on the first frame `canRun()` fails, the loop
+ * stops, calling `onStop`, until it's started again.
+ */
+export function frameLoop(
+  step: (ms: number) => void,
+  { canRun = () => true, onStop }: { canRun?: () => boolean; onStop?: () => void } = {},
+) {
+  let frame = 0;
+  const tick = (ms: number) => {
+    frame = 0;
+    if (!canRun()) {
+      onStop?.();
+      return;
+    }
+    frame = requestAnimationFrame(tick);
+    step(ms);
+  };
+  return () => {
+    if (!frame && canRun()) frame = requestAnimationFrame(tick);
+  };
 }

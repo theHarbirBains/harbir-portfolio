@@ -384,7 +384,7 @@ const links = [
         if (main) {
           main.style.setProperty('--sy', `${Math.round(window.scrollY - main.offsetTop)}px`);
           // On the home page, only once its opening stage starts to scroll away: while it's held
-          // in place nothing passes under the bar, and the forest stays whole.
+          // in place nothing passes under the bar, and the sunset stays whole.
           const held = hero ? hero.offsetTop + hero.offsetHeight - window.innerHeight - 40 : 0;
           root.classList.toggle('has-edge', atTop.matches && window.scrollY > held);
         }

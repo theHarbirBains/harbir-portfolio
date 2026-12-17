@@ -7,7 +7,7 @@
 // Only transforms and opacity move (the line is scaled along its length); under Reduce Motion
 // it's all drawn and lit, and nothing runs.
 
-import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
+import { clamp, frameLoop, onScrollFrame, prefersReducedMotion } from './frame';
 
 export function runJourney(root: HTMLElement) {
   const map = root.querySelector<HTMLElement>('[data-journey-map]');
@@ -55,29 +55,27 @@ export function runJourney(root: HTMLElement) {
 
   // The spark: the line's length in 2.6s, easing in and out, then 1.8s of rest.
   let live = false;
-  let frame = 0;
   const RUN = 2.6;
   const CYCLE = RUN + 1.8;
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const tick = (ms: number) => {
-    frame = 0;
-    if (!spark || !live || !drawn || document.hidden) {
-      if (spark) spark.style.opacity = '0';
-      return;
-    }
-    const t = ((ms / 1000) % CYCLE) / RUN;
-    if (t > 1) {
-      spark.style.opacity = '0';
-    } else {
-      const d = ease(t) * length;
-      spark.style.transform = across ? `translate3d(${d.toFixed(1)}px, 0, 0)` : `translate3d(0, ${d.toFixed(1)}px, 0)`;
-      spark.style.opacity = Math.min(1, t / 0.08, (1 - t) / 0.12).toFixed(3);
-    }
-    frame = requestAnimationFrame(tick);
-  };
-  function run() {
-    if (!reduce && !frame && live) frame = requestAnimationFrame(tick);
-  }
+  const run = frameLoop(
+    (ms) => {
+      const t = ((ms / 1000) % CYCLE) / RUN;
+      if (t > 1) {
+        spark!.style.opacity = '0';
+      } else {
+        const d = ease(t) * length;
+        spark!.style.transform = across ? `translate3d(${d.toFixed(1)}px, 0, 0)` : `translate3d(0, ${d.toFixed(1)}px, 0)`;
+        spark!.style.opacity = Math.min(1, t / 0.08, (1 - t) / 0.12).toFixed(3);
+      }
+    },
+    {
+      canRun: () => !reduce && !!spark && live && drawn && !document.hidden,
+      onStop: () => {
+        if (spark) spark.style.opacity = '0';
+      },
+    },
+  );
 
   new IntersectionObserver(
     ([e]) => {
