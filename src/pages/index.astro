@@ -13,7 +13,8 @@ import DecisionBoard from '../components/DecisionBoard.astro';
 import ProjectTabs from '../components/ProjectTabs.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
-import forestPhoto from '../assets/hero-forest.jpg';
+import sunsetPhoto from '../assets/hero-mountains.jpg';
+import sunsetFlow from '../assets/hero-mountains-flow.png';
 import orbLight from '../assets/hero-orb.png';
 import orbSphere from '../assets/hero-orb-sphere.png';
 import gymPhoto from '../assets/harbir-gym.jpg';
@@ -171,25 +172,28 @@ const prints = [
 
 <Base
   title="Harbir Bains — Developer who designs for the person using it"
-  themeColor="#0b1517"
+  themeColor="#1c242d"
   description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience, and what he does beyond code."
 >
   <main id="main">
     <!-- ============ Hero: him on the night, his name under his feet; scroll, and his words arrive below ============ -->
     <section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
       <div class="hero__stage" data-stage>
-        <!-- The forest behind him, its leaves framing the edges, and the glowing sphere beside him. -->
+        <!-- The sunset behind him, its clouds moving, and the glowing sphere beside him. -->
         <div class="hero__bg" data-bg aria-hidden="true">
           <div class="hero__bg-in">
             <Image
-              src={forestPhoto}
+              src={sunsetPhoto}
               alt=""
-              widths={[960, 1254]}
+              widths={[1200, 1774]}
               sizes="100vw"
               class="hero__bg-img"
               loading="eager"
               fetchpriority="high"
+              data-sunset
             />
+            <!-- Its clouds, moving (scripts/clouds.ts): drawn over the picture once it can be. -->
+            <canvas class="hero__clouds" data-clouds data-flow={sunsetFlow.src}></canvas>
           </div>
         </div>
         {
@@ -497,7 +501,7 @@ const prints = [
     min-height: 560px;
     overflow: hidden;
   }
-  /* Before you scroll: his forest photo fills the stage, its leaves framing the edges, a little
+  /* Before you scroll: his sunset over the mountains fills the stage, a little
      larger than the stage so it can drift with the cursor; the sphere, lifted out of it as light,
      floats beside him (screen-blended, so only its light adds). Both arrive as the page does,
      and fade away as you scroll. */
@@ -513,9 +517,29 @@ const prints = [
     width: 100%;
     height: 100%;
   }
+  /* The sunset, its sun just right of him; on a narrow screen, more to the right so it's kept. */
   .hero__bg-img {
     object-fit: cover;
-    object-position: 50% 62%;
+    object-position: 58% 50%;
+  }
+  @media (max-width: 979px) {
+    .hero__bg-img {
+      object-position: 63% 50%;
+    }
+  }
+  .hero__bg-in {
+    position: relative;
+  }
+  .hero__clouds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .hero__clouds:global(.is-on) {
+    opacity: 1;
   }
   .hero__bg-in {
     transition:

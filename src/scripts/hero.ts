@@ -3,16 +3,17 @@
 //   0.00-0.36  he steps back and up, from his full height to standing above his name's place,
 //              his name rising with him, always just under his feet
 //   0.40-0.48  its selection frame draws around it
-//   0.40-0.52  he fades away completely (the trees and undergrowth have parted)
+//   0.40-0.52  he fades away completely
 //   0.42-0.75  his words, what to do, then the prints in his place
-// then the stage lets go, and his words fade as they scroll away. His forest and its glowing
-// sphere fade away over the first stretch, the forest easing in closer as it goes, and leave the
-// site's night sky behind them (NightSky.astro). With a mouse, the forest, the sphere and he
-// shift against the cursor by their depth.
+// then the stage lets go, and his words fade as they scroll away. His sunset (its clouds moving)
+// and its glowing sphere fade away over the first stretch, the sunset easing in closer as it
+// goes, and leave the site's night sky behind them (NightSky.astro). With a mouse, the sunset,
+// the sphere and he shift against the cursor by their depth.
 // Under Reduce Motion nothing travels: he stands at his final size and things only fade.
 
 import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
 import { runOrbs } from './orbs';
+import { runClouds } from './clouds';
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const stage = hero?.querySelector<HTMLElement>('[data-stage]');
@@ -32,6 +33,10 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   if (!me || !words || !name) return;
   // What's inside each orb moves, the glass holding still (src/scripts/orbs.ts).
   runOrbs(stage);
+  // The sunset's clouds move, while it can be seen (src/scripts/clouds.ts).
+  const sunset = stage.querySelector<HTMLImageElement>('[data-sunset]');
+  const clouds = stage.querySelector<HTMLCanvasElement>('[data-clouds]');
+  if (sunset && clouds) void runClouds(clouds, sunset, () => !stage.classList.contains('orbs-off'));
 
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -94,7 +99,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
 
     words.style.opacity = exit.toFixed(3);
 
-    // His forest and its sphere: gone over the first stretch of scrolling, the forest easing in
+    // His sunset and its sphere: gone over the first stretch of scrolling, the sunset easing in
     // a little closer as it fades, the sphere rising away.
     const away = ease(clamp(p / 0.35));
     if (bg) {
