@@ -5,8 +5,8 @@
 // its open button) opens its sheet over the whole screen, growing out of the card (JobSheet.astro):
 // his responsibilities there, and the skills he used and gained. They go round by themselves
 // every 6s (the dot in front filling as the next comes), resting while you point at them, tab
-// through them, have one open, or have them off screen, and for good with the pause button; the
-// dots, a swipe or the arrow keys bring another to the front any time (scripts/carousel.ts). A part Harbir hasn't sent yet is a marked
+// through them, have one open, or have them off screen; the dots, a swipe or the arrow keys bring
+// another to the front any time (scripts/carousel.ts). A part Harbir hasn't sent yet is a marked
 // "to fill in" spot, never made-up text.
 //
 // Motion: the cards glide round as one (0.7s, easing out), and the drawing in front moves gently
@@ -89,10 +89,6 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
         ))
       }
     </div>
-    <button class="jobs__play" type="button" data-play aria-pressed="false" aria-label="Pause the jobs going round">
-      <Icon name="pause" class="jobs__pause-icon" />
-      <Icon name="play" class="jobs__play-icon" />
-    </button>
   </div>
   <p class="visually-hidden" aria-live="polite" data-status></p>
 
@@ -354,45 +350,6 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
     transform: translateY(-50%) scaleX(var(--progress, 1));
     transform-origin: 0 50%;
   }
-  /* Pause / play: a small round button after the dots. */
-  .jobs__play {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    margin-left: 6px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--glass);
-    color: var(--ink-2);
-    box-shadow: 0 0 0 1px rgb(243 242 238 / 0.08);
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      color 0.2s ease;
-  }
-  .jobs__play:hover {
-    background: var(--glass-hover);
-    color: var(--ink);
-  }
-  .jobs__play :global(svg) {
-    width: 15px;
-    height: 15px;
-  }
-  .jobs__play :global(.jobs__play-icon),
-  .jobs__play[aria-pressed='true'] :global(.jobs__pause-icon) {
-    display: none;
-  }
-  .jobs__play[aria-pressed='true'] :global(.jobs__play-icon) {
-    display: block;
-  }
-  /* Under Reduce Motion they never go round by themselves, so there's nothing to pause. */
-  @media (prefers-reduced-motion: reduce) {
-    .jobs__play {
-      display: none;
-    }
-  }
-
   @media (min-width: 900px) {
     .jobs {
       --card-w: clamp(360px, 40vw, 540px);

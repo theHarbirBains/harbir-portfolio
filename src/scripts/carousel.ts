@@ -1,7 +1,7 @@
 // The jobs carousel (JobCarousel.astro): one card in front, the ones either side behind it. They
 // go round by themselves every 6s, the dot in front filling as the next comes; they rest while
-// they're pointed at, tabbed through, have a sheet open or are off screen (and for good with the
-// pause button; never under Reduce Motion), carrying on from where they were. The dots, the arrow
+// they're pointed at, tabbed through, have a sheet open or are off screen (never going round by
+// themselves under Reduce Motion), carrying on from where they were. The dots, the arrow
 // keys or a swipe bring another to the front any time, going round (after the last comes the
 // first), and start its 6s afresh; a swipe follows the finger, then settles on the card it was
 // thrown towards. Choosing a card (a click or tap on it, or its open button) brings it to the front and
@@ -47,15 +47,13 @@ export function runCarousel(root: HTMLElement) {
 
   // ---------- Going round by itself ----------
   let waited = 0;
-  let paused = false;
   let pointing = false;
   let focused = false;
   let onScreen = false;
   let timer = 0;
   let last = 0;
-  const play = root.querySelector<HTMLButtonElement>('[data-play]');
   const running = () =>
-    !reduce && !paused && !pointing && !focused && onScreen && openIndex === -1 && !document.hidden && n > 1;
+    !reduce && !pointing && !focused && onScreen && openIndex === -1 && !document.hidden && n > 1;
   const tick = (ms: number) => {
     timer = 0;
     if (!running()) {
@@ -90,12 +88,6 @@ export function runCarousel(root: HTMLElement) {
       focused = false;
       go();
     }
-  });
-  play?.addEventListener('click', () => {
-    paused = !paused;
-    play.setAttribute('aria-pressed', String(paused));
-    play.setAttribute('aria-label', 'Pause the jobs going round');
-    go();
   });
   document.addEventListener('visibilitychange', go);
 
