@@ -3,7 +3,7 @@
 // Each card is a drawing of the work (his own, never a company's photo or logo), a small mark of
 // it, the place, the role, when and where, and one line on it. Choosing a card (a click or tap, or
 // its open button) opens its sheet over the whole screen, growing out of the card (JobSheet.astro):
-// his responsibilities there, and the skills he used and gained. Arrows, dots, a swipe or the arrow
+// his responsibilities there, and the skills he used and gained. The dots, a swipe or the arrow
 // keys bring another to the front (scripts/carousel.ts). A part Harbir hasn't sent yet is a marked
 // "to fill in" spot, never made-up text.
 //
@@ -40,7 +40,7 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
           aria-label={`${i + 1} of ${n}: ${name(j)}`}
         >
           <div class="job__art">
-            <JobArt kind={kind(j)} />
+            <JobArt kind={kind(j)} photo={j.photo} />
           </div>
 
           <div class="job__body">
@@ -74,9 +74,6 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
   </div>
 
   <div class="jobs__controls">
-    <button class="jobs__arrow" type="button" data-step="-1" aria-label="Previous job">
-      <Icon name="arrow-left" />
-    </button>
     <div class="jobs__dots">
       {
         jobs.map((j, i) => (
@@ -90,9 +87,6 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
         ))
       }
     </div>
-    <button class="jobs__arrow" type="button" data-step="1" aria-label="Next job">
-      <Icon name="arrow-right" />
-    </button>
   </div>
   <p class="visually-hidden" aria-live="polite" data-status></p>
 
@@ -308,33 +302,6 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
   }
   :global(html:not(.js)) .jobs__controls {
     display: none;
-  }
-  .jobs__arrow {
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--glass);
-    color: var(--ink);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.07),
-      0 0 0 1px rgb(243 242 238 / 0.08);
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      transform var(--d-press) ease-out;
-  }
-  .jobs__arrow:hover {
-    background: var(--glass-hover);
-  }
-  .jobs__arrow:active {
-    transform: scale(0.94);
-  }
-  .jobs__arrow :global(svg) {
-    width: 20px;
-    height: 20px;
   }
   .jobs__dots {
     display: flex;

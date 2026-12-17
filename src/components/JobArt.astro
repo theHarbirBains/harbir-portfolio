@@ -1,14 +1,22 @@
 ---
-// A drawing of a job's work, in Moon and Blueprint Ink on a dark stage (his own, never a company's
-// photo or logo): a network for INETCOM, a call's waveform for RahimStudios, lit shelves for
-// Shoppers Drug Mart, and stars for a job without a drawing of its own. Shared by the carousel's
-// card and the job's sheet. It moves gently (a signal through the network, the call speaking, the
-// shelves lighting as they're stocked) while it's the card in front of a carousel on screen, or
-// in an open sheet; under Reduce Motion it rests.
+// A job's picture, shared by the carousel's card and the job's sheet. Where the job has a photo of
+// Harbir's, it's that: whole and sharp, scaled about its focus to its best part (the sign, the
+// mark), over a blurred, darkened copy of itself that fills the frame (or, for a mark on a plain
+// ground, that ground's own colour, so it runs on seamlessly), so no shape of photo is ever cropped
+// awkwardly or blown up; it drifts in a touch, slowly. Otherwise it's a drawing of the
+// work, in Moon and Blueprint Ink on a dark stage: a network, a call's waveform, lit shelves, or
+// stars. Either moves gently while it's the card in front of a carousel on screen, or in an open
+// sheet; under Reduce Motion it rests.
+import { Image } from 'astro:assets';
+import type { Story } from '../data/site';
+
 interface Props {
   kind: string;
+  photo?: Story['photo'];
 }
-const { kind } = Astro.props;
+const { kind, photo } = Astro.props;
+// No more pixels than the photo has to give.
+const widths = photo ? [...new Set([Math.min(640, photo.src.width), Math.min(1100, photo.src.width)])] : [];
 
 // The network: where its nodes are, and which are linked (the lit route runs through 0, 2, 4, 6).
 const nodes = [
@@ -59,6 +67,20 @@ const shelves = [
 });
 ---
 
+{
+  photo && (
+    <div
+      class="art art--photo"
+      style={`--zoom: ${photo.zoom ?? 1}; --focus: ${photo.focus ?? '50% 50%'}${photo.ground ? `; background: ${photo.ground}` : ''}`}
+      aria-hidden="true"
+    >
+      {!photo.ground && <Image src={photo.src} alt="" widths={[96]} sizes="96px" class="art__blur" />}
+      <Image src={photo.src} alt="" widths={widths} sizes="(min-width: 900px) 640px, 90vw" class="art__photo" />
+    </div>
+  )
+}
+{
+  !photo && (
 <svg class:list={['art', `art--${kind}`]} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
   {
     kind === 'inetcom' && (
@@ -112,6 +134,8 @@ const shelves = [
   }
   {kind === 'stars' && <circle class="art__dot" cx="200" cy="110" r="5" />}
 </svg>
+  )
+}
 
 <style>
   .art {
@@ -119,6 +143,35 @@ const shelves = [
     inset: 0;
     width: 100%;
     height: 100%;
+  }
+  .art--photo {
+    overflow: hidden;
+  }
+  .art--photo :global(.art__blur),
+  .art--photo :global(.art__photo) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .art--photo :global(.art__blur) {
+    object-fit: cover;
+    filter: blur(22px) brightness(0.5) saturate(1.15);
+    transform: scale(1.2);
+  }
+  .art--photo :global(.art__photo) {
+    object-fit: contain;
+    transform: scale(var(--zoom));
+    transform-origin: var(--focus);
+  }
+  :global(.jobs.is-live .job[data-pos='active']) .art--photo :global(.art__photo),
+  :global(.sheet[open]) .art--photo :global(.art__photo) {
+    animation: photo-drift 16s ease-in-out infinite alternate;
+  }
+  @keyframes photo-drift {
+    to {
+      transform: scale(calc(var(--zoom) * 1.05));
+    }
   }
   .art__link {
     stroke: rgb(var(--moon-rgb) / 0.22);
@@ -209,7 +262,8 @@ const shelves = [
   @media (prefers-reduced-motion: reduce) {
     .art__halo,
     .art__bar,
-    .art__item--lit {
+    .art__item--lit,
+    .art--photo :global(.art__photo) {
       animation: none !important;
     }
   }

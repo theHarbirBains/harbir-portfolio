@@ -1,5 +1,5 @@
 // The jobs carousel (JobCarousel.astro): one card in front, the ones either side behind it. The
-// arrows, the dots, the arrow keys or a swipe bring another to the front, going round (after the
+// dots, the arrow keys or a swipe bring another to the front, going round (after the
 // last comes the first); a swipe follows the finger, then settles on the card it was thrown
 // towards. Choosing a card (a click or tap on it, or its open button) brings it to the front and
 // opens its sheet over the whole screen, growing out of the card; closing it (its button, Escape,
@@ -139,9 +139,6 @@ export function runCarousel(root: HTMLElement) {
   );
 
   // ---------- Moving round ----------
-  root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
-    b.addEventListener('click', () => show(active + Number(b.dataset.step))),
-  );
   dots.forEach((d) => d.addEventListener('click', () => show(Number(d.dataset.go))));
   track.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') show(active - 1);

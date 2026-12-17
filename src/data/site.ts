@@ -1,5 +1,9 @@
 // Everything the site says lives here, so it can be changed in one place.
 // Every fact comes from Harbir's resume or Progresso's own documentation (see PRODUCT.md).
+import type { ImageMetadata } from 'astro';
+import inetcomStore from '../assets/inetcom-store.jpg';
+import rahimstudiosMark from '../assets/rahimstudios-mark.jpg';
+import shoppersStore from '../assets/shoppers-store.jpg';
 
 // How the hero shows Harbir: 'photo' is his photo with the room blurred behind him (portrait
 // mode); 'cutout' is him cut out of the background, standing on the page. Change it here to compare.
@@ -150,6 +154,10 @@ export type Story = {
   /** A job's skills: each one he used or gained there, and how it helped bring someone's vision to
    *  life through tech. Harbir's to write; until then the job's sheet shows a "to fill in" spot. */
   skills?: { skill: string; how: string }[];
+  /** A picture of the job (Harbir's), shown in its card and sheet in place of the drawing: whole,
+   *  over a blurred copy of itself (or `ground`, a mark's plain colour, running on round it), scaled
+   *  by `zoom` about `focus` (x% y%) to its best part. */
+  photo?: { src: ImageMetadata; zoom?: number; focus?: string; ground?: string };
   links?: { label: string; href: string }[];
   draft?: boolean;
 };
@@ -163,6 +171,8 @@ export const jobs: Story[] = [
     place: 'Brampton, ON',
     dates: 'Aug 2024 – May 2026',
     summary: 'Configured and integrated connected systems, and made sure they worked together end to end.',
+    // The store front, its sign brought up.
+    photo: { src: inetcomStore, zoom: 1.55, focus: '50% 30%' },
     did: [
       'Configured and integrated interconnected systems, applying networking, TCP/IP and system configuration.',
       'Traced faults to their root cause to fix configuration errors and make systems more reliable.',
@@ -176,6 +186,8 @@ export const jobs: Story[] = [
     title: 'Sales calls',
     org: 'RahimStudios',
     summary: 'Calls to boost sales and inquiries.',
+    // The studio's mark, filling the frame (its dark ground runs on round it).
+    photo: { src: rahimstudiosMark, zoom: 2.3, focus: '50% 49%', ground: '#160d01' },
     did: [],
     learned: [],
     draft: true,
@@ -187,6 +199,8 @@ export const jobs: Story[] = [
     place: 'Brampton, ON',
     dates: 'Jun 2021 – now, part time',
     summary: 'Leading daily operations and the people on shift in a fast-paced store.',
+    // The store in the mall, its sign in the middle.
+    photo: { src: shoppersStore, zoom: 1.3, focus: '50% 42%' },
     did: [
       'Lead daily operations and customer-facing work: prioritizing tasks, solving problems and supporting the team.',
       'Keep workflows and records accurate while juggling customer and operational priorities.',
