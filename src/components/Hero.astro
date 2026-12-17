@@ -1,0 +1,556 @@
+---
+// The opening page: his sunset (its clouds moving), he on the right, his name and who he is on
+// the left, then, as you scroll, his name in the middle with his statement and the prints of the
+// gym, his degree and his guitar (scripts/hero.ts, scripts/clouds.ts).
+import { Image } from 'astro:assets';
+import Frame from './Frame.astro';
+import Portrait from './Portrait.astro';
+import degreePhoto from '../assets/harbir-degree.jpg';
+import sunsetPhoto from '../assets/hero-mountains.jpg';
+import sunsetFlow from '../assets/hero-mountains-flow.png';
+import gymPhoto from '../assets/harbir-gym.jpg';
+import guitarPhoto from '../assets/harbir-guitar.jpg';
+import { hero } from '../data/site';
+
+// Fireflies drifting over the sunset: where each starts (%), how far it drifts (px), its pace (s).
+const motes = [
+  [18, 34, 18, -60, 9, -2, 4],
+  [31, 62, -14, -48, 11, -6, 3],
+  [9, 52, 22, -70, 13, -9, 3],
+  [70, 30, -20, -52, 8.5, -3, 4],
+  [83, 64, 16, -66, 12, -7, 3],
+  [62, 76, -18, -44, 10, -1, 5],
+  [92, 22, -12, -40, 9.5, -5, 3],
+  [42, 18, 14, -36, 14, -11, 3],
+];
+
+// His name, a letter at a time, so it can blur in as the page arrives (each letter's place in
+// the name, from the first, sets when).
+const nameWords = ['Harbir', 'Bains'];
+const nameStart = nameWords.map((_, wi) => nameWords.slice(0, wi).join('').length);
+// Prints that take his place once he's gone, a centred row above his name, his degree in the
+// middle; pointed at, one grows for a better look.
+const prints = [
+  {
+    img: gymPhoto,
+    alt: 'Harbir curling dumbbells at the gym',
+    title: 'Personal trainer',
+    tilt: -3,
+  },
+  {
+    img: degreePhoto,
+    alt: 'Harbir holding his Bachelor of Science degree from Wilfrid Laurier University',
+    title: 'BSc Computer Science',
+    note: 'Laurier · 2026',
+    tilt: 0,
+  },
+  {
+    img: guitarPhoto,
+    alt: 'Harbir playing an acoustic guitar on a picnic bench',
+    title: 'Guitarist',
+    tilt: 3,
+  },
+];
+---
+
+<!-- ============ Hero: him on the night, his name under his feet; scroll, and his words arrive below ============ -->
+<section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
+  <div class="hero__stage" data-stage>
+    <!-- The sunset behind him, its clouds moving. -->
+    <div class="hero__bg" data-bg aria-hidden="true">
+      <div class="hero__bg-in">
+        <Image
+          src={sunsetPhoto}
+          alt=""
+          widths={[1200, 1774]}
+          sizes="100vw"
+          class="hero__bg-img"
+          loading="eager"
+          fetchpriority="high"
+          data-sunset
+        />
+        <!-- Its clouds, moving (scripts/clouds.ts): drawn over the picture once it can be. -->
+        <canvas class="hero__clouds" data-clouds data-flow={sunsetFlow.src}></canvas>
+        <!-- A shade on his words' side, so they read over the sky. -->
+        <span class="hero__shade" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="motes" data-motes aria-hidden="true">
+      {
+        motes.map(([x, y, dx, dy, dur, delay, size]) => (
+          <i
+            class="mote"
+            style={`left:${x}%;top:${y}%;--dx:${dx}px;--dy:${dy}px;--dur:${dur}s;--delay:${delay}s;--s:${size}px`}
+          />
+        ))
+      }
+    </div>
+
+    <div class="hero__me" data-me>
+      <div class="hero__rise">
+        <Portrait variant={hero.photo} />
+      </div>
+    </div>
+
+    <!-- Before you scroll: under his name (which starts here, scripts/hero.ts), who he is. -->
+    <div class="hero__intro" data-intro>
+      <p class="hero__who">Developer. Creator. Entrepreneur.</p>
+    </div>
+
+    <!-- The ground: the land fades into the page, over the leaves and under the words. -->
+    <div class="hero__fog" data-fog aria-hidden="true"></div>
+
+    <div class="hero__words" data-words>
+      <div class="hero__name" data-name>
+        <Frame dims class="name-frame">
+          <h1 class="hero__h1" id="hero-name">
+            <span class="visually-hidden">Harbir Bains</span>
+            <span aria-hidden="true">
+              {
+                nameWords.map((w, wi) => (
+                  <>
+                    {wi > 0 && ' '}
+                    <span class="hero__word">
+                      {[...w].map((c, ci) => (
+                        <span class="hero__ch" style={`--i: ${nameStart[wi] + ci}`}>
+                          {c}
+                        </span>
+                      ))}
+                    </span>
+                  </>
+                ))
+              }
+            </span>
+          </h1>
+        </Frame>
+      </div>
+
+      <div class="hero__caption">
+        <div class="hero__say" data-cap>
+          <p class="hero__statement">
+            Computer Science graduate with an entrepreneurial mindset, a passion for design, and a drive to turn
+            ideas into something real.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prints (the gym, his degree, his guitar): once he's gone, they take his place. -->
+    <div class="prints">
+      {
+        prints.map((p) => (
+          <figure class="print" data-cap style={`--tilt: ${p.tilt}deg`}>
+            <Image
+              src={p.img}
+              alt={p.alt}
+              widths={[300, 600, 900]}
+              sizes="(min-width: 980px) 400px, 30vw"
+              class="print__photo"
+              loading="eager"
+            />
+            <figcaption class="print__cap">
+              <b>{p.title}</b>
+              {p.note && <span>{p.note}</span>}
+            </figcaption>
+          </figure>
+        ))
+      }
+    </div>
+
+  </div>
+</section>
+
+<style>
+  /* A stage held in place through a runway of scroll (scripts/hero.ts drives it): his sunset, he
+     on the right and his name on the left first; as you scroll he fades, his name glides into the
+     middle, and his words and the prints arrive; then it all fades as you leave. Without scripts,
+     it's simply laid out. */
+  .hero {
+    --runway: 110svh;
+    position: relative;
+    height: calc(100svh + var(--runway));
+  }
+  :global(html:not(.js)) .hero {
+    height: auto;
+  }
+  .hero__stage {
+    /* Where his words start, and how much of the top a bar takes (the nav, or the top bar). */
+    --words-top: 49svh;
+    --clear: 64px;
+    /* His name's size in its place over his words (before you scroll it's in the left column,
+       scaled to fit it: scripts/hero.ts). */
+    --ns: min(15vw, 9.5svh);
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+  }
+  /* Before you scroll: his sunset over the mountains fills the stage, a little larger than the
+     stage so it can drift with the cursor. It arrives as the page does, and fades away as you
+     scroll. */
+  .hero__bg {
+    position: absolute;
+    inset: -3%;
+    z-index: 0;
+    will-change: transform, opacity;
+  }
+  .hero__bg-in,
+  .hero__bg-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  /* The sunset, its sun behind him on the right and its snowy peaks behind his words. */
+  .hero__bg-img {
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+  @media (max-width: 979px) {
+    .hero__bg-img {
+      object-position: 66% 50%;
+    }
+  }
+  .hero__bg-in {
+    position: relative;
+  }
+  .hero__clouds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .hero__clouds:global(.is-on) {
+    opacity: 1;
+  }
+  .hero__bg-in {
+    transition:
+      opacity 1.2s var(--ease-out),
+      scale 1.8s var(--ease-out);
+  }
+  :global(.js) .hero:not(.is-ready) .hero__bg-in {
+    opacity: 0;
+    scale: 1.08;
+  }
+
+  /* Fireflies: a few specks drifting up over the sunset, brightening and fading as they go. */
+  .motes {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    will-change: opacity;
+  }
+  .mote {
+    position: absolute;
+    width: var(--s);
+    height: var(--s);
+    border-radius: 50%;
+    background: #e6eeff;
+    box-shadow: 0 0 10px 3px rgb(150 178 255 / 0.55);
+    opacity: 0;
+    animation: mote var(--dur) ease-in-out var(--delay) infinite;
+  }
+  @keyframes mote {
+    0% {
+      transform: translate(0, 0) scale(0.6);
+      opacity: 0;
+    }
+    25% {
+      opacity: 0.9;
+    }
+    50% {
+      transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.55)) scale(1);
+      opacity: 0.5;
+    }
+    75% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translate(var(--dx), var(--dy)) scale(0.7);
+      opacity: 0;
+    }
+  }
+  /* Once they've faded away, or the page has moved on, they rest. */
+  .hero__stage:global(.ambient-off) .mote {
+    animation-play-state: paused;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mote {
+      animation: none;
+    }
+    .motes {
+      display: none;
+    }
+  }
+
+  /* Before you scroll he stands on the right, the sun behind him, from just under the bar to the
+     foot of the screen (his picture fades out there). On a narrow screen he's in its top right,
+     over his words. */
+  .hero__me {
+    --me-hw: 1.8526; /* his picture's height over its width */
+    position: absolute;
+    z-index: 2;
+    right: -4vw;
+    top: max(36px, 4svh);
+    height: min(56svh, calc(92vw * var(--me-hw)));
+    aspect-ratio: 570 / 1056;
+    transform-origin: 50% 100%;
+    will-change: transform, opacity;
+  }
+  @media (min-width: 980px) {
+    .hero__me {
+      right: clamp(8px, 7vw, 140px);
+      top: auto;
+      bottom: 0;
+      height: min(88%, calc(100% - 92px));
+    }
+  }
+
+  /* Who he is, under his name, on the left (at the foot on a narrow screen). */
+  .hero__intro {
+    position: absolute;
+    z-index: 4;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: max(28px, 7svh);
+    will-change: transform, opacity;
+  }
+  .hero__who {
+    color: var(--ink);
+    font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  @media (min-width: 980px) {
+    .hero__intro {
+      left: max(var(--gutter), 6vw);
+      right: auto;
+      top: 58%;
+      bottom: auto;
+      max-width: min(46vw, 640px);
+    }
+  }
+  /* The shade on his words' side: the left on a wide screen, the foot on a narrow one. */
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(8 9 12 / 0.72), rgb(8 9 12 / 0.3) 38%, transparent 62%);
+    pointer-events: none;
+  }
+  @media (min-width: 980px) {
+    .hero__shade {
+      background: linear-gradient(90deg, rgb(8 9 12 / 0.6), rgb(8 9 12 / 0.32) 34%, transparent 60%);
+    }
+  }
+  .hero--photo .hero__me {
+    --me-hw: 1.1897;
+    aspect-ratio: 928 / 1104;
+  }
+  .hero__fog {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    height: 14%;
+    background: linear-gradient(180deg, rgb(27 27 29 / 0), var(--canvas));
+    pointer-events: none;
+  }
+
+  .hero__words {
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    top: var(--words-top);
+    display: grid;
+    justify-items: center;
+    padding-inline: var(--gutter);
+    text-align: center;
+  }
+  /* It starts in the left column, then glides into its place here as you scroll (scripts/hero.ts). */
+  .hero__name {
+    transform-origin: 0 0;
+    will-change: transform;
+  }
+  .hero__name :global(.name-frame) {
+    width: fit-content;
+    --frame-pad: clamp(8px, 1vw, 14px);
+  }
+  /* The selection frame draws round his name once it's all there. */
+  .hero__name :global(.frame__box) {
+    opacity: var(--frame-o, 1);
+  }
+  .hero__h1 {
+    font-size: var(--ns);
+    font-weight: 860;
+    letter-spacing: -0.045em;
+    line-height: 0.84;
+    padding-bottom: 0.04em;
+    white-space: nowrap;
+  }
+  /* As the page arrives, just after him, his name blurs in a letter at a time. */
+  .hero__ch {
+    display: inline-block;
+    transition:
+      opacity 0.9s var(--ease-out),
+      filter 0.9s var(--ease-out),
+      translate 0.9s var(--ease-out);
+    transition-delay: calc(380ms + var(--i, 0) * 45ms);
+  }
+  :global(.js) .hero:not(.is-ready) .hero__ch {
+    opacity: 0;
+    filter: blur(12px);
+    translate: 0 0.32em;
+  }
+  /* Until the script takes over, his words wait out of sight (without it, they show). */
+  :global(.js) [data-cap] {
+    opacity: 0;
+  }
+
+  /* Clear of the frame's size tag, which hangs centred under the name. */
+  .hero__caption {
+    display: grid;
+    gap: 22px;
+    justify-items: center;
+    margin-top: 38px;
+  }
+  /* His statement, under his name. */
+  .hero__statement {
+    max-width: 44ch;
+    margin-inline: auto;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+  }
+
+
+  /* The prints, once he's gone: a centred row in his place, between the top bar and his name,
+     equally spaced, each as large as the room allows. Each straightens and lifts under the
+     cursor and opens its part of the page. */
+  .prints {
+    /* Equal gaps, and tilts that mirror each other (left, straight, right), so the spacing reads even. */
+    --gap: clamp(18px, 4.6vw, 48px);
+    --w: min(
+      230px,
+      calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3),
+      calc((var(--words-top) - var(--clear) - 76px) * 0.72)
+    );
+    position: absolute;
+    z-index: 4;
+    left: 0;
+    right: 0;
+    top: var(--clear);
+    bottom: calc(100% - var(--words-top) + 14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--gap);
+    pointer-events: none;
+  }
+  .print {
+    flex: none;
+    width: var(--w);
+    margin: 0;
+    padding: clamp(5px, 0.6vw, 9px) clamp(5px, 0.6vw, 9px) 0;
+    border-radius: 4px;
+    background: var(--paper-3);
+    color: var(--paper-ink);
+    text-decoration: none;
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.5) inset,
+      0 18px 34px -16px rgba(0, 0, 0, 0.85);
+    pointer-events: auto;
+    rotate: var(--tilt);
+    /* It grows from its top edge, down over his name, so it never runs under the bar. */
+    transform-origin: 50% 0;
+    transition:
+      rotate 0.5s var(--ease-spring),
+      scale 0.55s var(--ease-out),
+      box-shadow 0.4s ease;
+  }
+  /* Pointed at, a print straightens and grows to nearly twice its size, over the others, for a
+     better look; it's not a link. (Touch screens have no pointing, so it stays as it is.) */
+  @media (hover: hover) and (pointer: fine) {
+    .print:hover {
+      z-index: 3;
+      rotate: 0deg;
+      scale: 1.7;
+      box-shadow:
+        0 1px 0 rgb(255 255 255 / 0.5) inset,
+        0 40px 70px -24px rgba(0, 0, 0, 0.9);
+    }
+  }
+  .print__photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    border-radius: 2px;
+  }
+  .print__cap {
+    display: grid;
+    padding: 6px 2px 8px;
+    line-height: 1.2;
+  }
+  .print__cap b {
+    font-size: clamp(0.625rem, 0.9vw, 0.8125rem);
+    font-weight: 720;
+    letter-spacing: -0.005em;
+  }
+  .print__cap span {
+    font-size: clamp(0.5625rem, 0.8vw, 0.75rem);
+    color: rgb(38 36 31 / 0.66);
+  }
+
+  /* One authored entrance: he rises onto the hill as the page arrives. */
+  .hero__rise {
+    transition:
+      opacity var(--d-enter) var(--ease-out),
+      translate var(--d-enter) var(--ease-out);
+  }
+  :global(.js) .hero:not(.is-ready) .hero__rise {
+    opacity: 0;
+    translate: 0 72px;
+  }
+
+  @media (min-width: 980px) {
+    .hero__stage {
+      --words-top: 57svh;
+      --ns: min(10.4vw, 15svh);
+    }
+    .hero__words {
+      width: fit-content;
+      margin-inline: auto;
+      padding-inline: 0;
+    }
+    /* Under his name, what he is, from its left edge. */
+    .hero__caption {
+      margin-top: clamp(20px, 3.4svh, 36px);
+      justify-items: start;
+      width: 100%;
+      text-align: left;
+    }
+    .hero__statement {
+      margin-inline: 0;
+    }
+  }
+  /* A short phone: the words start higher. */
+  @media (max-width: 979px) and (max-height: 700px) {
+    .hero__stage {
+      --words-top: 46svh;
+    }
+  }
+  @media (min-width: 1100px) {
+    .hero__stage {
+      --clear: 128px;
+    }
+  }
+</style>

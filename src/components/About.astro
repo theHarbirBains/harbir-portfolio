@@ -1,0 +1,158 @@
+---
+// About: his photo beside his own words and a few facts, closing with his philosophy.
+import { Image } from 'astro:assets';
+import Chapter from './Chapter.astro';
+import Philosophy from './Philosophy.astro';
+import aboutPhoto from '../assets/harbir-about.jpg';
+import { person } from '../data/site';
+---
+
+<!-- ============ About ============ -->
+<Chapter id="about" title="About me">
+  <!-- Him, under the title and beside his words. It settles into its frame as it arrives and
+       drifts a little in it as you read. -->
+  <figure slot="side" class="about-me" data-layer="Harbir" data-reveal style="--d: 120ms">
+    <div class="about-me__frame">
+      <div class="about-me__pan" data-pan>
+        <Image
+          src={aboutPhoto}
+          alt="Harbir standing on a sunny lawn, in a light-blue shirt over a white top and white trousers, trees behind him"
+          widths={[400, 600, 800, 1000]}
+          sizes="(min-width: 980px) min(30vw, 440px), (min-width: 600px) 400px, 90vw"
+          class="about-me__img"
+        />
+      </div>
+    </div>
+  </figure>
+  <div class="about">
+    <p class="about__hi">Hi, I’m <span class="blue">Harbir</span>.</p>
+    <p class="lede about__lede" data-reveal style="--d: 90ms">Developer. Creator. Entrepreneur.</p>
+    <div class="about__body">
+      <p data-reveal style="--d: 180ms">
+        I’m a Computer Science graduate with a passion for software engineering, product development and creating
+        thoughtful digital experiences.
+      </p>
+      <p data-reveal style="--d: 250ms">
+        I enjoy taking ideas from concept to reality, combining technical problem-solving with design to build
+        products that are both functional and intuitive. I’m currently building Progresso, an AI-driven fitness
+        platform that brings together workout tracking, nutrition and performance analytics.
+      </p>
+      <p data-reveal style="--d: 320ms">
+        Beyond technology, I’ve always been driven by learning new skills and finding ways to turn them into
+        opportunities. From personal training and tutoring students to car detailing, seasonal tire changes and
+        renovation work, I’ve explored different industries, developed practical skills and found ways to create
+        value through what I know.
+      </p>
+      <p data-reveal style="--d: 390ms">
+        I’m also a guitarist and share my musical journey through my own guitar page. Whether I’m building
+        software, coaching someone toward their fitness goals, working with my hands or learning something
+        completely new, I enjoy challenging myself and finding opportunities to grow.
+      </p>
+    </div>
+    <dl class="about__facts">
+      <div class="tile" data-layer="Building" data-reveal style="--d: 0ms">
+        <dt class="label">Building</dt>
+        <dd>Progresso (Fitness App)</dd>
+      </div>
+      <div class="tile" data-layer="Studied" data-reveal style="--d: 80ms">
+        <dt class="label">Studied</dt>
+        <dd>Computer Science</dd>
+      </div>
+      <div class="tile" data-layer="Located" data-reveal style="--d: 160ms">
+        <dt class="label">Located</dt>
+        <dd>{person.place}</dd>
+      </div>
+    </dl>
+  </div>
+  <Philosophy slot="after" />
+</Chapter>
+
+<style>
+  /* ---------- About ---------- */
+  .about__hi {
+    font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+    font-weight: 820;
+    letter-spacing: -0.04em;
+    line-height: 1;
+  }
+  .about__lede {
+    margin-top: 18px;
+    max-width: 26ch;
+  }
+  .about__body {
+    margin-top: 22px;
+    max-width: 62ch;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+  }
+  .about__body p + p {
+    margin-top: 1em;
+  }
+  .about__facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .about__facts .tile {
+    padding: 18px 18px 20px;
+  }
+  .about__facts dd {
+    margin-top: 6px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  /* His photo under the title. On a phone it's 4:5, his whole height still in it; beside the
+     words (from 980px) it's the full 2:3, never taller than the screen leaves room for. */
+  .about-me {
+    width: min(100%, 400px);
+    margin: 28px 0 0;
+  }
+  .about-me__frame {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: var(--r-tile);
+    background: var(--tile);
+    box-shadow:
+      0 0 0 1px rgb(243 242 238 / 0.08),
+      0 40px 80px -40px rgb(0 0 0 / 0.85);
+  }
+  .about-me__pan {
+    position: absolute;
+    inset: 0;
+  }
+  .about-me__img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 80%;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* It settles into its frame as it arrives, and keeps a little room to drift (scripts/motion.ts). */
+    :global(.js) .about-me__pan {
+      will-change: transform;
+    }
+    :global(.js) .about-me__img {
+      scale: 1.1;
+      transition: scale 1.6s var(--ease-out) var(--d, 0ms);
+    }
+    :global(.js .about-me:not(.is-in) .about-me__img) {
+      scale: 1.2;
+    }
+  }
+  @media (min-width: 980px) {
+    .about-me {
+      width: min(100%, calc((100svh - 240px) * 2 / 3));
+      margin-top: 36px;
+    }
+    .about-me__frame {
+      aspect-ratio: 2 / 3;
+    }
+    .about-me__img {
+      object-position: 50% 50%;
+    }
+  }
+</style>

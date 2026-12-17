@@ -1,0 +1,53 @@
+---
+// Beyond Code: his side hustles, a folder each, then a section each along a timeline.
+import Chapter from './Chapter.astro';
+import Folders from './Folders.astro';
+import StorySection from './StorySection.astro';
+import { hustles } from '../data/site';
+---
+
+<!-- ============ Beyond Code: his side hustles, a folder each, then a section each ============ -->
+<Chapter id="beyond-code" title="Beyond Code" index={hustles.map((h) => ({ id: h.id, label: h.title }))}>
+  <p class="hustles__lede">What I do outside of my day job. Open a folder to jump to it.</p>
+  <Folders items={hustles} />
+  <div class="stories" data-rail data-scroll-select>
+    <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
+    {hustles.map((h) => <StorySection story={h} kind="hustle" />)}
+  </div>
+</Chapter>
+
+<style>
+  /* ---------- Beyond Code (his side hustles) ---------- */
+  .hustles__lede {
+    margin-bottom: 28px;
+    max-width: 44ch;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+  }
+
+  /* ---------- Stories with their timeline rail ---------- */
+  .stories {
+    position: relative;
+  }
+  .rail {
+    position: absolute;
+    left: 6px;
+    top: 54px;
+    bottom: 40px;
+    width: 1.5px;
+    background: var(--tile-3);
+  }
+  .rail__fill {
+    position: absolute;
+    inset: 0;
+    background: var(--select);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+  }
+  .stories :global(.story:first-of-type) {
+    padding-top: 6px;
+  }
+  .stories :global(.story:first-of-type .story__dot) {
+    top: 14px;
+  }
+</style>
