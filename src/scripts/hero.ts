@@ -1,14 +1,16 @@
-// The opening page, scroll by scroll. His name stands under his feet from the start (it blurs in
-// a letter at a time as the page arrives: the CSS). The stage is held in place for a runway of scroll:
-//   0.00-0.36  he steps back and up, from his full height to standing above his name's place,
-//              his name rising with him, always just under his feet
+// The opening page, scroll by scroll. Before you scroll it's a full-screen hero: his sunset (its
+// clouds moving), he on the right, and on the left his name with a few words on who he is and what
+// to do; the bar is on top. His name blurs in a letter at a time as the page arrives (the CSS).
+// The stage is held in place for a runway of scroll:
+//   0.00-0.15  the words under his name fade away
+//   0.00-0.30  he fades and drifts away to the right
+//   0.00-0.36  his name glides from the left into its place in the middle, growing as it goes
 //   0.40-0.48  its selection frame draws around it
-//   0.40-0.52  he fades away completely
-//   0.42-0.75  his words, what to do, then the prints in his place
-// then the stage lets go, and his words fade as they scroll away. His sunset (its clouds moving)
-// fades away over the first stretch, easing in closer as it goes, and leaves the site's night sky
-// behind it (NightSky.astro). With a mouse, the sunset and he shift against the cursor by depth.
-// Under Reduce Motion nothing travels: he stands at his final size and things only fade.
+//   0.42-0.75  his words, what to do, then the prints, where he stood before
+// then the stage lets go, and his words fade as they scroll away. His sunset fades away over the
+// first stretch, easing in closer as it goes, and leaves the site's night sky behind it
+// (NightSky.astro). With a mouse, the sunset and he shift against the cursor by depth.
+// Under Reduce Motion nothing travels: things fade, and his name moves to its place at once.
 
 import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
 import { runClouds } from './clouds';
@@ -23,11 +25,12 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const me = stage.querySelector<HTMLElement>('[data-me]');
   const words = stage.querySelector<HTMLElement>('[data-words]');
   const name = stage.querySelector<HTMLElement>('[data-name]');
+  const intro = stage.querySelector<HTMLElement>('[data-intro]');
   const bg = stage.querySelector<HTMLElement>('[data-bg]');
   const motes = stage.querySelector<HTMLElement>('[data-motes]');
   const fog = stage.querySelector<HTMLElement>('[data-fog]');
   const caps = q('[data-cap]');
-  if (!me || !words || !name) return;
+  if (!me || !words || !name || !intro) return;
   // The sunset's clouds move, while it can be seen (src/scripts/clouds.ts).
   const sunset = stage.querySelector<HTMLImageElement>('[data-sunset]');
   const clouds = stage.querySelector<HTMLCanvasElement>('[data-clouds]');
@@ -35,25 +38,26 @@ function run(hero: HTMLElement, stage: HTMLElement) {
 
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
-  // Where he ends up: his head clear of the bar above (the nav, where it's at the top), his feet
-  // clear of his name, with a little air at both ends.
+  // Where his name starts: the left column, just over the words under it, as wide as the column
+  // allows; from there it goes to its place over his words (where the page lays it out).
+  let vw = 1;
   let vh = 1;
   let runway = 1;
-  let small = 0.5;
-  let drop = 0;
-  let gap = 14;
-  let nameTop = 0;
+  let fromX = 0;
+  let fromY = 0;
+  let fromScale = 1;
   const measure = () => {
+    vw = stage.offsetWidth;
     vh = stage.offsetHeight;
     runway = Math.max(1, hero.offsetHeight - vh);
-    // Where the bar rests when it's showing (its layout, not where it is while it's away).
-    const nav = document.querySelector<HTMLElement>('[data-pnav]');
-    const clear = nav && nav.offsetTop < vh / 2 ? nav.offsetTop + nav.offsetHeight + 18 : 64;
-    const top = Math.max(me.offsetTop, clear);
-    gap = Math.max(14, vh * 0.022);
-    small = clamp((words.offsetTop - gap - top) / me.offsetHeight, 0.2, 1);
-    drop = top - me.offsetTop;
-    nameTop = words.offsetTop + name.offsetTop;
+    const left = words.offsetLeft + name.offsetLeft;
+    const top = words.offsetTop + name.offsetTop;
+    const wide = vw >= 980;
+    const room = wide ? Math.min(vw * 0.46, 760) : vw - intro.offsetLeft * 2;
+    fromScale = clamp(room / Math.max(1, name.offsetWidth), 0.4, 1.1);
+    const gap = Math.max(10, vh * 0.016);
+    fromX = intro.offsetLeft - left;
+    fromY = intro.offsetTop - gap - name.offsetHeight * fromScale - top;
   };
 
   // The cursor, eased: -1 to 1 across the stage.
@@ -68,18 +72,23 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     const p = clamp(y / runway);
     const past = Math.max(0, y - runway);
 
-    // Him: steps back over his name, then fades away completely before the prints take his place.
-    const back = reduce ? 1 : ease(clamp(p / 0.36));
-    const s = 1 + (small - 1) * back;
-    const dim = clamp((p - 0.4) / 0.12);
-    const lift = reduce ? 0 : -dim * vh * 0.04;
-    me.style.transform = `translate3d(${(-px * 8).toFixed(1)}px, ${(drop * back + lift - py * 5).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
-    me.style.opacity = (1 - dim).toFixed(3);
-    me.style.visibility = dim >= 1 ? 'hidden' : '';
+    // Him: on the right, fading and drifting away as the page moves on.
+    const leave = ease(clamp(p / 0.3));
+    const drift = reduce ? 0 : leave;
+    me.style.transform = `translate3d(${(-px * 8 + drift * vw * 0.05).toFixed(1)}px, ${(drift * vh * 0.03 - py * 5).toFixed(1)}px, 0) scale(${(1 - drift * 0.05).toFixed(4)})`;
+    me.style.opacity = (1 - leave).toFixed(3);
+    me.style.visibility = leave >= 1 ? 'hidden' : '';
 
-    // His name, just under his feet as he steps back, until it's in its place.
-    const feet = me.offsetTop + drop * back + me.offsetHeight * s;
-    name.style.transform = `translate3d(0, ${Math.max(0, feet + gap - nameTop).toFixed(1)}px, 0)`;
+    // The words under his name go first, upward.
+    const fade = ease(clamp(p / 0.15));
+    intro.style.opacity = (1 - fade).toFixed(3);
+    intro.style.transform = reduce ? '' : `translate3d(${(-px * 4).toFixed(1)}px, ${(-fade * 24 - py * 3).toFixed(1)}px, 0)`;
+    intro.style.visibility = fade >= 1 ? 'hidden' : '';
+
+    // His name: from the left column to its place in the middle (at once under Reduce Motion).
+    const k = reduce ? (p < 0.3 ? 0 : 1) : ease(clamp(p / 0.36));
+    const s = fromScale + (1 - fromScale) * k;
+    name.style.transform = `translate3d(${(fromX * (1 - k)).toFixed(1)}px, ${(fromY * (1 - k)).toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
     name.style.setProperty('--frame-o', clamp((p - 0.4) / 0.08).toFixed(3));
 
     // His words, then what to do, then the prints; once the stage lets go, they fade as they leave.
@@ -87,6 +96,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     caps.forEach((c, i) => {
       const e = ease(clamp((p - (0.42 + i * 0.055)) / 0.12));
       c.style.opacity = (words.contains(c) ? e : e * exit).toFixed(3);
+      c.style.visibility = e <= 0 ? 'hidden' : '';
       if (reduce) return;
       c.style.filter = e < 1 ? `blur(${((1 - e) * 6).toFixed(2)}px)` : '';
       c.style.transform = `translate3d(${(-px * 4).toFixed(1)}px, ${((1 - e) * 18 - py * 3).toFixed(1)}px, 0)`;

@@ -195,7 +195,7 @@ A near-neutral charcoal ladder with one cool selection blue and one warm highlig
 **Character:** One grotesk across every role, carried by weight and tracking rather than a second family: 820-880 and tight for display, 560-680 for labels and pills, 400 for reading.
 
 ### Hierarchy
-- **Hero Name** (860, min(15vw, 9.5svh), from 980px min(10.4vw, 15svh), -0.045em, 0.84): his full name on one line, under his feet in the first viewport, the two of them centred on the screen (equal room above and below), blurring in a letter at a time as the page arrives. As you scroll it rises with him into its place, where its static frame draws round it.
+- **Hero Name** (860, min(15vw, 9.5svh), from 980px min(10.4vw, 15svh), -0.045em, 0.84): his full name on one line. The opening screen is a full-screen hero after a reference he sent: the sunset (its clouds moving), he on the right (from just under the bar to the foot of the screen, the sun behind him; on a narrow screen its top right), and on the left (the foot on a narrow screen) his name, scaled to the column (up to 46vw), over "Developer. Creator. Entrepreneur." (620, clamp(1.25rem, 2.1vw, 1.75rem)) and Email me / Download resume, a soft shade on that side of the picture; the bar on top. The name blurs in a letter at a time as the page arrives. As you scroll, the words under it fade, he fades and drifts right, and the name glides into its place in the middle, where its static frame draws round it and his words and the prints arrive.
 - **Display XL** (860, clamp(4.25rem, 12.4vw, 12.5rem), 0.84): the largest page titles.
 - **Display L** (840, clamp(3rem, 8.2vw, 7.25rem), 0.88): a lead section's title (Progresso).
 - **Display M** (820, clamp(2.25rem, 5vw, 4.25rem), 0.92): section titles.

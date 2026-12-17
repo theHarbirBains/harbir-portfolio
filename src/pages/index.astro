@@ -86,6 +86,8 @@ const prints = [
             />
             <!-- Its clouds, moving (scripts/clouds.ts): drawn over the picture once it can be. -->
             <canvas class="hero__clouds" data-clouds data-flow={sunsetFlow.src}></canvas>
+            <!-- A shade on his words' side, so they read over the sky. -->
+            <span class="hero__shade" aria-hidden="true"></span>
           </div>
         </div>
         <div class="motes" data-motes aria-hidden="true">
@@ -102,6 +104,16 @@ const prints = [
         <div class="hero__me" data-me>
           <div class="hero__rise">
             <Portrait variant={hero.photo} />
+          </div>
+        </div>
+
+        <!-- Before you scroll: under his name (which starts here, scripts/hero.ts), who he is and
+             what to do. -->
+        <div class="hero__intro" data-intro>
+          <p class="hero__who">Developer. Creator. Entrepreneur.</p>
+          <div class="hero__go">
+            <a class="cta" href={`mailto:${person.email}`}>Email me<Icon name="arrow-right" /></a>
+            <a class="text-link" href={person.resume} download>Download resume<Icon name="download" /></a>
           </div>
         </div>
 
@@ -354,12 +366,9 @@ const prints = [
     /* Where his words start, and how much of the top a bar takes (the nav, or the top bar). */
     --words-top: 49svh;
     --clear: 64px;
-    /* His name's size; how tall it stands and the gap over it (hero.ts's) as it waits under his
-       feet before you scroll; and the least room above and below the two of them. */
+    /* His name's size in its place over his words (before you scroll it's in the left column,
+       scaled to fit it: scripts/hero.ts). */
     --ns: min(15vw, 9.5svh);
-    --name-h: calc(var(--ns) * 0.88);
-    --name-gap: max(14px, 2.2svh);
-    --edge: max(28px, 5svh);
     position: sticky;
     top: 0;
     height: 100svh;
@@ -381,14 +390,14 @@ const prints = [
     width: 100%;
     height: 100%;
   }
-  /* The sunset, its sun just right of him; on a narrow screen, more to the right so it's kept. */
+  /* The sunset, its sun behind him on the right and its snowy peaks behind his words. */
   .hero__bg-img {
     object-fit: cover;
-    object-position: 58% 50%;
+    object-position: 30% 50%;
   }
   @media (max-width: 979px) {
     .hero__bg-img {
-      object-position: 63% 50%;
+      object-position: 66% 50%;
     }
   }
   .hero__bg-in {
@@ -467,32 +476,76 @@ const prints = [
     }
   }
 
-  /* Before you scroll, all of him shows, hair to hem, his name under his feet, the two of them in
-     the middle of the screen: as tall as the screen allows with a little room above and below,
-     and never wider than the screen. */
+  /* Before you scroll he stands on the right, the sun behind him, from just under the bar to the
+     foot of the screen (his picture fades out there). On a narrow screen he's in its top right,
+     over his words. */
   .hero__me {
     --me-hw: 1.8526; /* his picture's height over its width */
-    --me-h: min(
-      calc(100% - 2 * var(--edge) - var(--name-gap) - var(--name-h)),
-      calc((100vw - 24px) * var(--me-hw))
-    );
     position: absolute;
     z-index: 2;
-    left: 0;
-    right: 0;
-    top: calc((100% - var(--me-h) - var(--name-gap) - var(--name-h)) / 2);
-    height: var(--me-h);
+    right: -4vw;
+    top: max(36px, 4svh);
+    height: min(56svh, calc(92vw * var(--me-hw)));
     aspect-ratio: 570 / 1056;
-    margin-inline: auto;
-    transform-origin: 50% 0;
+    transform-origin: 50% 100%;
     will-change: transform, opacity;
+  }
+  @media (min-width: 980px) {
+    .hero__me {
+      right: clamp(8px, 7vw, 140px);
+      top: auto;
+      bottom: 0;
+      height: min(88%, calc(100% - 92px));
+    }
+  }
+
+  /* Who he is and what to do, under his name, on the left (at the foot on a narrow screen). */
+  .hero__intro {
+    position: absolute;
+    z-index: 4;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: max(28px, 7svh);
+    will-change: transform, opacity;
+  }
+  .hero__who {
+    color: var(--ink);
+    font-size: clamp(1.25rem, 2.1vw, 1.75rem);
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .hero__go {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 26px;
+    margin-top: clamp(18px, 3svh, 30px);
+  }
+  @media (min-width: 980px) {
+    .hero__intro {
+      left: max(var(--gutter), 6vw);
+      right: auto;
+      top: 58%;
+      bottom: auto;
+      max-width: min(46vw, 640px);
+    }
+  }
+  /* The shade on his words' side: the left on a wide screen, the foot on a narrow one. */
+  .hero__shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, rgb(8 9 12 / 0.72), rgb(8 9 12 / 0.3) 38%, transparent 62%);
+    pointer-events: none;
+  }
+  @media (min-width: 980px) {
+    .hero__shade {
+      background: linear-gradient(90deg, rgb(8 9 12 / 0.6), rgb(8 9 12 / 0.32) 34%, transparent 60%);
+    }
   }
   .hero--photo .hero__me {
     --me-hw: 1.1897;
     aspect-ratio: 928 / 1104;
-  }
-  :global(html:not(.js)) .hero__me {
-    transform: scale(0.5);
   }
   .hero__fog {
     position: absolute;
@@ -514,8 +567,9 @@ const prints = [
     padding-inline: var(--gutter);
     text-align: center;
   }
-  /* It stands under his feet, then rises with him into place as you scroll (scripts/hero.ts). */
+  /* It starts in the left column, then glides into its place here as you scroll (scripts/hero.ts). */
   .hero__name {
+    transform-origin: 0 0;
     will-change: transform;
   }
   .hero__name :global(.name-frame) {
@@ -675,7 +729,6 @@ const prints = [
 
   @media (min-width: 980px) {
     .hero__stage {
-      --edge: max(40px, 8.5svh);
       --words-top: 57svh;
       --ns: min(10.4vw, 15svh);
     }
