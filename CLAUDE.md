@@ -7,8 +7,9 @@ Harbir's portfolio (Astro, static). Product facts and the rules the copy must ke
 Installed 2026-12-14 for his user account (`~/.claude/skills`), so they work here and in any project:
 
 - **motion-design** (LottieFiles, MIT): for anything that moves on the page. It covers timing, easing,
-  choreography and ambient loops. The opening page's orbs follow its "layered floating" pattern
-  (`.orb` in `src/pages/index.astro`, faded and parallaxed in `src/scripts/hero.ts`).
+  choreography and ambient loops. The site's ambient motion follows it: the opening sunset's moving
+  clouds (`src/scripts/clouds.ts`), the night sky's floating specks (`src/scripts/sky.ts`), and the
+  opening page's scroll choreography (`src/scripts/hero.ts`).
 - **motion-video** (risingjerry/motion-skill, MIT): for motion-graphics videos rendered from code, such as
   a promo for Progresso or for the portfolio. It works storyboard first, then renders a 4K MP4. It isn't
   for the live site. It was renamed from `motion` so it never shadows the Progresso project's own

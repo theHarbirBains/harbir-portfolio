@@ -15,121 +15,13 @@ import ContactBlock from '../components/ContactBlock.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import sunsetPhoto from '../assets/hero-mountains.jpg';
 import sunsetFlow from '../assets/hero-mountains-flow.png';
-import orbLight from '../assets/hero-orb.png';
-import orbSphere from '../assets/hero-orb-sphere.png';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
 import aboutPhoto from '../assets/harbir-about.jpg';
 import { person, hero, decisions, progresso, jobs, education, hustles, toolkit } from '../data/site';
 
 const pad = (n: number) => String(n + 1).padStart(2, '0');
-// Orbs of light round him before you scroll, at different depths (nearer moves more with the
-// cursor), drifting like bubbles across the whole screen and back, passing behind him as they
-// cross, never leaving the screen, with what's inside each one moving (src/scripts/orbs.ts).
-// `path`: `tx` and `ty` are the seconds for one sweep across and back and one up and down, `wob`
-// its wobble side to side (px) every `wobT` seconds, and `band` the share of the screen's height
-// it keeps to (all of it unless said). `look`: where its glass is in
-// its picture, which way its insides turn, where in their turn they start, how finely it's drawn,
-// and `still` for the small and soft ones, whose insides you couldn't see move (their pictures
-// turn slowly instead; each moving inside is a WebGL canvas, and a page can only have so many).
-// Each starts where its styles put it: the first is the forest's own, then seven start on his
-// left and five on his right.
-const lightSphere: [number, number, number] = [0.4838, 0.6026, 0.325];
-const sphere: [number, number, number] = [0.5004, 0.5007, 0.39];
-const orbs = [
-  {
-    id: 'hero',
-    img: orbLight,
-    depth: 1,
-    look: { sphere: lightSphere, seed: 0, dir: 1, smoke: true },
-    path: { tx: 130, ty: 70, wob: 10, wobT: 6.4, band: [0, 0.62] },
-  },
-  {
-    id: 'far',
-    img: orbSphere,
-    depth: 0.45,
-    look: { sphere, seed: 1.7, dir: -1, res: 0.6 },
-    path: { tx: 118, ty: 64, wob: 14, wobT: 9 },
-  },
-  {
-    id: 'mid',
-    img: orbSphere,
-    depth: 0.75,
-    look: { sphere, seed: 3.1, dir: -1 },
-    path: { tx: 96, ty: 52, wob: 18, wobT: 7.2 },
-  },
-  {
-    id: 'tiny',
-    img: orbSphere,
-    depth: 0.3,
-    look: { sphere, seed: 5.3, dir: 1, still: true },
-    path: { tx: 140, ty: 76, wob: 10, wobT: 10.5 },
-  },
-  {
-    id: 'near',
-    img: orbSphere,
-    depth: 1.5,
-    look: { sphere, seed: 7.9, dir: 1, still: true },
-    path: { tx: 74, ty: 44, wob: 24, wobT: 6.1 },
-  },
-  {
-    id: 'drop',
-    img: orbSphere,
-    depth: 0.6,
-    look: { sphere, seed: 9.4, dir: -1, res: 0.8 },
-    path: { tx: 104, ty: 58, wob: 16, wobT: 8.1 },
-  },
-  {
-    id: 'dew',
-    img: orbSphere,
-    depth: 0.55,
-    look: { sphere, seed: 11.2, dir: 1, res: 0.8 },
-    path: { tx: 112, ty: 66, wob: 12, wobT: 7.7 },
-  },
-  {
-    id: 'speck',
-    img: orbSphere,
-    depth: 0.35,
-    look: { sphere, seed: 13.6, dir: -1, still: true },
-    path: { tx: 126, ty: 72, wob: 9, wobT: 9.6 },
-  },
-  {
-    id: 'glow',
-    img: orbSphere,
-    depth: 0.9,
-    look: { sphere, seed: 15.1, dir: 1 },
-    path: { tx: 88, ty: 48, wob: 20, wobT: 6.8 },
-  },
-  {
-    id: 'pearl',
-    img: orbSphere,
-    depth: 0.65,
-    look: { sphere, seed: 17.8, dir: -1, res: 0.8 },
-    path: { tx: 100, ty: 56, wob: 15, wobT: 8.6 },
-  },
-  {
-    id: 'mist',
-    img: orbSphere,
-    depth: 1.1,
-    look: { sphere, seed: 19.3, dir: 1, res: 0.6 },
-    path: { tx: 84, ty: 50, wob: 22, wobT: 7 },
-  },
-  {
-    id: 'bead',
-    img: orbSphere,
-    depth: 0.4,
-    look: { sphere, seed: 21.7, dir: 1, still: true },
-    path: { tx: 132, ty: 68, wob: 9, wobT: 9.9 },
-  },
-  {
-    id: 'spark',
-    img: orbSphere,
-    depth: 0.28,
-    look: { sphere, seed: 23.9, dir: -1, still: true },
-    path: { tx: 146, ty: 80, wob: 8, wobT: 11.2 },
-  },
-];
-// Fireflies drifting between them: where each starts (%), how far it drifts (px), its pace (s).
+// Fireflies drifting over the sunset: where each starts (%), how far it drifts (px), its pace (s).
 const motes = [
   [18, 34, 18, -60, 9, -2, 4],
   [31, 62, -14, -48, 11, -6, 3],
@@ -179,7 +71,7 @@ const prints = [
     <!-- ============ Hero: him on the night, his name under his feet; scroll, and his words arrive below ============ -->
     <section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
       <div class="hero__stage" data-stage>
-        <!-- The sunset behind him, its clouds moving, and the glowing sphere beside him. -->
+        <!-- The sunset behind him, its clouds moving. -->
         <div class="hero__bg" data-bg aria-hidden="true">
           <div class="hero__bg-in">
             <Image
@@ -196,33 +88,6 @@ const prints = [
             <canvas class="hero__clouds" data-clouds data-flow={sunsetFlow.src}></canvas>
           </div>
         </div>
-        {
-          orbs.map((o) => (
-            <div
-              class:list={['orb', `orb--${o.id}`]}
-              data-orb
-              data-depth={o.depth}
-              data-look={JSON.stringify(o.look)}
-              data-path={JSON.stringify(o.path)}
-              aria-hidden="true"
-            >
-              <div class="orb__in">
-                <div class="orb__drift">
-                  <div class="orb__float">
-                    <Image
-                      src={o.img}
-                      alt=""
-                      widths={o.id === 'hero' ? [240, 360] : [120, 300]}
-                      sizes={o.id === 'hero' ? '(min-width: 980px) 18vw, 34vw' : '(min-width: 980px) 12vw, 30vw'}
-                      class:list={['orb__img', { 'orb__img--spin': o.id !== 'hero' }]}
-                      loading="eager"
-                    />
-                  </div>
-                </div>
-              </div>
-            </div>
-          ))
-        }
         <div class="motes" data-motes aria-hidden="true">
           {
             motes.map(([x, y, dx, dy, dur, delay, size]) => (
@@ -501,10 +366,9 @@ const prints = [
     min-height: 560px;
     overflow: hidden;
   }
-  /* Before you scroll: his sunset over the mountains fills the stage, a little
-     larger than the stage so it can drift with the cursor; the sphere, lifted out of it as light,
-     floats beside him (screen-blended, so only its light adds). Both arrive as the page does,
-     and fade away as you scroll. */
+  /* Before you scroll: his sunset over the mountains fills the stage, a little larger than the
+     stage so it can drift with the cursor. It arrives as the page does, and fades away as you
+     scroll. */
   .hero__bg {
     position: absolute;
     inset: -3%;
@@ -551,210 +415,7 @@ const prints = [
     scale: 1.08;
   }
 
-  /* The orbs (the motion-design skill's layered floating), drifting like bubbles: each sweeps
-     across the whole screen and back on its own slow, meandering path, wobbling side to side and
-     squashing a touch as it goes, passing behind him as it crosses, and never leaving the screen
-     (src/scripts/orbs.ts works out where it is from the time, and draws its insides: its nebula
-     turns and churns and its stars twinkle while the glass holds still; the small, soft ones'
-     pictures turn slowly instead, as they all do without WebGL). The forest's orb breathes. Far
-     ones are small, soft and dim; the nearest is out of focus.
-     Only transforms and opacity move; under Reduce Motion they rest where they start. */
-  .orb {
-    --alpha: 1;
-    --blur: 0px;
-    --spin: 40s;
-    --in: 0.45s;
-    position: absolute;
-    z-index: 1;
-    left: var(--x);
-    top: var(--y);
-    width: var(--w);
-    translate: -50% 0;
-    mix-blend-mode: screen;
-    pointer-events: none;
-    will-change: transform, opacity;
-  }
-  .orb__in {
-    transition:
-      opacity 1.2s var(--ease-out),
-      scale 1.6s var(--ease-out);
-    transition-delay: var(--in);
-  }
-  :global(.js) .hero:not(.is-ready) .orb__in {
-    opacity: 0;
-    scale: 0.6;
-  }
-  .orb__drift {
-    will-change: transform, opacity;
-  }
-  .orb__float {
-    position: relative;
-  }
-  .orb--hero .orb__float {
-    animation: orb-breathe 4.2s ease-in-out infinite alternate;
-  }
-  .orb__img {
-    display: block;
-    width: 100%;
-    height: auto;
-    opacity: var(--alpha);
-    filter: blur(var(--blur));
-  }
-  .orb__img--spin {
-    animation: orb-spin var(--spin) linear infinite;
-  }
-  /* Its moving drawing (src/scripts/orbs.ts) comes in over the still picture, which then rests. */
-  .orb__float :global(.orb__gl) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-    filter: blur(var(--blur));
-    transition: opacity 0.8s var(--ease-out);
-  }
-  .orb__float :global(.orb__gl.is-on) {
-    opacity: var(--alpha);
-  }
-  .orb__img:global(.is-off) {
-    visibility: hidden;
-    animation: none;
-  }
-  @keyframes orb-spin {
-    to {
-      rotate: 360deg;
-    }
-  }
-  @keyframes orb-breathe {
-    from {
-      scale: 0.985;
-      opacity: 0.9;
-    }
-    to {
-      scale: 1.015;
-      opacity: 1;
-    }
-  }
-  /* Where each starts (its lane, and how high), how big, how soft. */
-  .orb--hero {
-    --x: 77%;
-    --y: max(14%, 122px);
-    --w: clamp(150px, 17vw, 300px);
-    --in: 0.35s;
-  }
-  .orb--far {
-    --x: 13%;
-    --y: 20%;
-    --w: clamp(56px, 6.5vw, 110px);
-    --blur: 2px;
-    --alpha: 0.7;
-    --spin: 46s;
-    --in: 0.5s;
-  }
-  .orb--mid {
-    --x: 88%;
-    --y: 58%;
-    --w: clamp(70px, 8vw, 140px);
-    --blur: 0.6px;
-    --alpha: 0.85;
-    --spin: 34s;
-    --in: 0.6s;
-  }
-  .orb--mid .orb__img--spin {
-    animation-direction: reverse;
-  }
-  .orb--tiny {
-    --x: 26%;
-    --y: 12%;
-    --w: clamp(30px, 3vw, 52px);
-    --blur: 2.5px;
-    --alpha: 0.55;
-    --spin: 60s;
-    --in: 0.7s;
-  }
-  .orb--near {
-    --x: 8%;
-    --y: 66%;
-    --w: clamp(120px, 13vw, 230px);
-    --blur: 6px;
-    --alpha: 0.5;
-    --spin: 52s;
-    --in: 0.8s;
-  }
-  .orb--drop {
-    --x: 21%;
-    --y: 62%;
-    --w: clamp(48px, 5vw, 90px);
-    --blur: 1px;
-    --alpha: 0.8;
-    --spin: 44s;
-    --in: 0.55s;
-  }
-  .orb--dew {
-    --x: 31%;
-    --y: 78%;
-    --w: clamp(40px, 4vw, 72px);
-    --blur: 0.8px;
-    --alpha: 0.75;
-    --spin: 50s;
-    --in: 0.65s;
-  }
-  .orb--speck {
-    --x: 4%;
-    --y: 36%;
-    --w: clamp(28px, 3vw, 54px);
-    --blur: 1.5px;
-    --alpha: 0.6;
-    --spin: 58s;
-    --in: 0.75s;
-  }
-  .orb--glow {
-    --x: 17%;
-    --y: 42%;
-    --w: clamp(84px, 9vw, 160px);
-    --blur: 0.4px;
-    --alpha: 0.9;
-    --spin: 38s;
-    --in: 0.6s;
-  }
-  .orb--pearl {
-    --x: 92%;
-    --y: 30%;
-    --w: clamp(60px, 6vw, 110px);
-    --blur: 0.8px;
-    --alpha: 0.8;
-    --spin: 42s;
-    --in: 0.55s;
-  }
-  .orb--mist {
-    --x: 70%;
-    --y: 70%;
-    --w: clamp(90px, 10vw, 170px);
-    --blur: 3px;
-    --alpha: 0.6;
-    --spin: 48s;
-    --in: 0.7s;
-  }
-  .orb--bead {
-    --x: 96%;
-    --y: 80%;
-    --w: clamp(30px, 3.2vw, 56px);
-    --blur: 1.5px;
-    --alpha: 0.6;
-    --spin: 54s;
-    --in: 0.75s;
-  }
-  .orb--spark {
-    --x: 68%;
-    --y: 12%;
-    --w: clamp(26px, 2.6vw, 46px);
-    --blur: 2px;
-    --alpha: 0.55;
-    --spin: 62s;
-    --in: 0.8s;
-  }
-
-  /* Fireflies: a few specks drifting up between the orbs, brightening and fading as they go. */
+  /* Fireflies: a few specks drifting up over the sunset, brightening and fading as they go. */
   .motes {
     position: absolute;
     inset: 0;
@@ -793,84 +454,11 @@ const prints = [
     }
   }
   /* Once they've faded away, or the page has moved on, they rest. */
-  .hero__stage:global(.orbs-off) .orb *,
-  .hero__stage:global(.orbs-off) .mote {
+  .hero__stage:global(.ambient-off) .mote {
     animation-play-state: paused;
   }
 
-  /* On a narrow screen he fills it: the forest's orb floats in the space he's looking into, the
-     rest round the edges. */
-  @media (max-width: 979px) {
-    .orb--hero {
-      --x: 15%;
-      --y: 7%;
-      --w: 26vw;
-    }
-    .orb--far {
-      --x: 36%;
-      --y: 4%;
-      --w: 12vw;
-    }
-    .orb--mid {
-      --x: 91%;
-      --y: 44%;
-      --w: 15vw;
-    }
-    .orb--tiny {
-      --x: 9%;
-      --y: 32%;
-      --w: 6vw;
-    }
-    .orb--near {
-      --x: 6%;
-      --y: 74%;
-      --w: 22vw;
-      --blur: 5px;
-    }
-    .orb--drop {
-      --x: 18%;
-      --y: 24%;
-      --w: 9vw;
-    }
-    .orb--dew {
-      --x: 30%;
-      --y: 6%;
-      --w: 7vw;
-    }
-    .orb--speck {
-      --x: 6%;
-      --y: 50%;
-      --w: 6vw;
-    }
-    .orb--glow {
-      --x: 12%;
-      --y: 88%;
-      --w: 16vw;
-    }
-    .orb--pearl {
-      --x: 90%;
-      --y: 30%;
-      --w: 12vw;
-    }
-    .orb--mist {
-      --x: 80%;
-      --y: 64%;
-      --w: 18vw;
-    }
-    .orb--bead {
-      --x: 94%;
-      --y: 86%;
-      --w: 6vw;
-    }
-    .orb--spark {
-      --x: 72%;
-      --y: 4%;
-      --w: 5vw;
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
-    .orb__float,
-    .orb__img,
     .mote {
       animation: none;
     }

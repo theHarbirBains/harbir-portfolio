@@ -6,13 +6,11 @@
 //   0.40-0.52  he fades away completely
 //   0.42-0.75  his words, what to do, then the prints in his place
 // then the stage lets go, and his words fade as they scroll away. His sunset (its clouds moving)
-// and its glowing sphere fade away over the first stretch, the sunset easing in closer as it
-// goes, and leave the site's night sky behind them (NightSky.astro). With a mouse, the sunset,
-// the sphere and he shift against the cursor by their depth.
+// fades away over the first stretch, easing in closer as it goes, and leaves the site's night sky
+// behind it (NightSky.astro). With a mouse, the sunset and he shift against the cursor by depth.
 // Under Reduce Motion nothing travels: he stands at his final size and things only fade.
 
 import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
-import { runOrbs } from './orbs';
 import { runClouds } from './clouds';
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
@@ -26,17 +24,14 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const words = stage.querySelector<HTMLElement>('[data-words]');
   const name = stage.querySelector<HTMLElement>('[data-name]');
   const bg = stage.querySelector<HTMLElement>('[data-bg]');
-  const orbs = Array.from(stage.querySelectorAll<HTMLElement>('[data-orb]'));
   const motes = stage.querySelector<HTMLElement>('[data-motes]');
   const fog = stage.querySelector<HTMLElement>('[data-fog]');
   const caps = q('[data-cap]');
   if (!me || !words || !name) return;
-  // What's inside each orb moves, the glass holding still (src/scripts/orbs.ts).
-  runOrbs(stage);
   // The sunset's clouds move, while it can be seen (src/scripts/clouds.ts).
   const sunset = stage.querySelector<HTMLImageElement>('[data-sunset]');
   const clouds = stage.querySelector<HTMLCanvasElement>('[data-clouds]');
-  if (sunset && clouds) void runClouds(clouds, sunset, () => !stage.classList.contains('orbs-off'));
+  if (sunset && clouds) void runClouds(clouds, sunset, () => !stage.classList.contains('ambient-off'));
 
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
@@ -99,8 +94,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
 
     words.style.opacity = exit.toFixed(3);
 
-    // His sunset and its sphere: gone over the first stretch of scrolling, the sunset easing in
-    // a little closer as it fades, the sphere rising away.
+    // His sunset: gone over the first stretch of scrolling, easing in a little closer as it fades.
     const away = ease(clamp(p / 0.35));
     if (bg) {
       bg.style.opacity = (1 - away).toFixed(3);
@@ -111,19 +105,11 @@ function run(hero: HTMLElement, stage: HTMLElement) {
         bg.style.transform = `translate3d(${(-px * 12).toFixed(1)}px, ${(-py * 8).toFixed(1)}px, 0) scale(${(1 + away * 0.08).toFixed(4)})`;
       }
     }
-    // The orbs and fireflies go with it, each orb rising away by its depth (nearer, further), and
-    // their wandering rests once they're gone.
+    // The fireflies go with it; once they're gone (or the page has moved on) they and the clouds
+    // rest.
     const gone = ease(clamp(p / 0.28));
-    for (const o of orbs) {
-      const d = Number(o.dataset.depth ?? 1);
-      o.style.opacity = (1 - gone).toFixed(3);
-      o.style.visibility = gone >= 1 ? 'hidden' : '';
-      if (!reduce) {
-        o.style.transform = `translate3d(${(-px * 26 * d).toFixed(1)}px, ${(-gone * vh * 0.12 * d - py * 16 * d).toFixed(1)}px, 0)`;
-      }
-    }
     if (motes) motes.style.opacity = (1 - gone).toFixed(3);
-    stage.classList.toggle('orbs-off', gone >= 1 || hero.getBoundingClientRect().bottom < 0);
+    stage.classList.toggle('ambient-off', gone >= 1 || hero.getBoundingClientRect().bottom < 0);
   };
 
   const step = () => {
