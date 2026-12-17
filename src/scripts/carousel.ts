@@ -1,16 +1,24 @@
 // The jobs carousel (JobCarousel.astro): one card in front, the ones either side behind it. The
-// arrows, the dots, the arrow keys, a tap on a card behind, or a swipe bring another to the front,
-// going round (after the last comes the first). A swipe follows the finger, then settles on the
-// card it was thrown towards. What he did and learned there shows under the row.
+// arrows, the dots, the arrow keys or a swipe bring another to the front, going round (after the
+// last comes the first); a swipe follows the finger, then settles on the card it was thrown
+// towards. Choosing a card (a click or tap on it, or its open button) brings it to the front and
+// opens its sheet over the whole screen, growing out of the card; closing it (its button, Escape,
+// or a click outside it) shrinks it back into the card.
+
+import { prefersReducedMotion } from './frame';
+
+const GROW = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const SHRINK = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
 export function runCarousel(root: HTMLElement) {
   const track = root.querySelector<HTMLElement>('[data-track]');
   const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-job]'));
-  const details = Array.from(root.querySelectorAll<HTMLElement>('[data-detail]'));
   const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-go]'));
+  const sheets = Array.from(root.querySelectorAll<HTMLDialogElement>('[data-sheet]'));
   const status = root.querySelector<HTMLElement>('[data-status]');
   const n = cards.length;
   if (!track || n === 0) return;
+  const reduce = prefersReducedMotion();
 
   let active = 0;
   const names = cards.map((c) => c.dataset.layer ?? '');
@@ -23,25 +31,134 @@ export function runCarousel(root: HTMLElement) {
       if (k > n / 2) k -= n;
       c.dataset.pos = k === 0 ? 'active' : k === -1 ? 'prev' : k === 1 ? 'next' : 'away';
       c.setAttribute('aria-hidden', k === 0 ? 'false' : 'true');
+      // Only the card in front's open button can be reached with the keyboard.
+      c.querySelector('[data-open]')?.setAttribute('tabindex', k === 0 ? '0' : '-1');
     });
-    details.forEach((d, i) => d.classList.toggle('is-on', i === active));
     dots.forEach((d, i) => (i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
     if (announce && status) status.textContent = `${names[active]}, ${active + 1} of ${n}`;
   };
 
+  // ---------- A job's sheet ----------
+  let openIndex = -1;
+  let closing = false;
+  const root$ = document.documentElement;
+
+  const open = (i: number) => {
+    const sheet = sheets[i];
+    const card = cards[i];
+    if (!sheet || openIndex !== -1) return;
+    // Where the card is now, before it comes to the front.
+    const from = card.getBoundingClientRect();
+    show(i);
+    openIndex = i;
+    root$.classList.add('has-sheet');
+    sheet.showModal();
+    sheet.querySelector<HTMLElement>('[data-sheet-panel]')?.scrollTo(0, 0);
+    if (reduce) return;
+    const frame = sheet.querySelector<HTMLElement>('[data-sheet-frame]');
+    const content = sheet.querySelector<HTMLElement>('[data-sheet-content]');
+    if (!frame) return;
+    const to = frame.getBoundingClientRect();
+    frame.animate(
+      [
+        {
+          transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
+          opacity: 0.5,
+        },
+        { transform: 'none', opacity: 1 },
+      ],
+      { duration: 560, easing: GROW },
+    );
+    // Its words come in once it's nearly grown, so they never show squeezed.
+    content?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], {
+      duration: 420,
+      delay: 220,
+      easing: GROW,
+      fill: 'backwards',
+    });
+  };
+
+  const close = () => {
+    const sheet = sheets[openIndex];
+    if (!sheet || closing) return;
+    const card = cards[openIndex];
+    const frame = sheet.querySelector<HTMLElement>('[data-sheet-frame]');
+    const done = () => {
+      sheet.close();
+      sheet.classList.remove('is-closing');
+      closing = false;
+    };
+    if (reduce || !frame) return done();
+    closing = true;
+    sheet.classList.add('is-closing');
+    const from = frame.getBoundingClientRect();
+    const to = card.getBoundingClientRect();
+    sheet.querySelector<HTMLElement>('[data-sheet-content]')?.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 160,
+      fill: 'forwards',
+    });
+    const shrink = frame.animate(
+      [
+        { transform: 'none', opacity: 1 },
+        {
+          transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`,
+          opacity: 0,
+        },
+      ],
+      { duration: 380, easing: SHRINK, fill: 'forwards' },
+    );
+    shrink.onfinish = () => {
+      done();
+      frame.getAnimations().forEach((a) => a.cancel());
+      sheet.querySelector<HTMLElement>('[data-sheet-content]')?.getAnimations().forEach((a) => a.cancel());
+    };
+  };
+
+  sheets.forEach((sheet) => {
+    sheet.querySelector('[data-close]')?.addEventListener('click', close);
+    // Escape closes it the same way.
+    sheet.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
+    });
+    // A click outside the sheet itself (on the dimmed screen round it).
+    sheet.addEventListener('click', (e) => {
+      const frame = sheet.querySelector('[data-sheet-frame]');
+      if (frame && !frame.contains(e.target as Node)) close();
+    });
+    sheet.addEventListener('close', () => {
+      openIndex = -1;
+      root$.classList.remove('has-sheet');
+    });
+  });
+  root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
+    b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      open(Number(b.dataset.open));
+    }),
+  );
+
+  // ---------- Moving round ----------
   root.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
     b.addEventListener('click', () => show(active + Number(b.dataset.step))),
   );
   dots.forEach((d) => d.addEventListener('click', () => show(Number(d.dataset.go))));
-  root.addEventListener('keydown', (e) => {
+  track.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') show(active - 1);
     else if (e.key === 'ArrowRight') show(active + 1);
     else return;
     e.preventDefault();
   });
+  root.querySelector('.jobs__controls')?.addEventListener('keydown', (e) => {
+    const k = (e as KeyboardEvent).key;
+    if (k === 'ArrowLeft') show(active - 1);
+    else if (k === 'ArrowRight') show(active + 1);
+    else return;
+    e.preventDefault();
+  });
 
   // A swipe: the row follows the finger (1:1 once it's clearly sideways), then a throw or a long
-  // enough drag brings the next one round. A tap on a card behind brings it to the front.
+  // enough drag brings the next one round. A tap on a card opens it.
   let startX = 0;
   let startY = 0;
   let lastX = 0;
@@ -79,7 +196,7 @@ export function runCarousel(root: HTMLElement) {
     lastT = now;
     track.style.transform = `translate3d(${dx}px, 0, 0)`;
   });
-  const end = (e: PointerEvent) => {
+  track.addEventListener('pointerup', (e) => {
     if (e.pointerId !== pointer) return;
     pointer = -1;
     if (dragging) {
@@ -92,10 +209,12 @@ export function runCarousel(root: HTMLElement) {
       return;
     }
     if (decided) return;
-    const card = (e.target as HTMLElement).closest<HTMLElement>('[data-job]');
-    if (card && card.dataset.pos !== 'active') show(Number(card.dataset.job));
-  };
-  track.addEventListener('pointerup', end);
+    const target = e.target as HTMLElement;
+    // Its open button opens it by itself.
+    if (target.closest('[data-open]')) return;
+    const card = target.closest<HTMLElement>('[data-job]');
+    if (card) open(Number(card.dataset.job));
+  });
   track.addEventListener('pointercancel', (e) => {
     if (e.pointerId !== pointer) return;
     pointer = -1;

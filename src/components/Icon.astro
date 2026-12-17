@@ -11,7 +11,8 @@ type Name =
   | 'plus'
   | 'mail'
   | 'calendar'
-  | 'pin';
+  | 'pin'
+  | 'close';
 interface Props {
   name: Name;
   class?: string;
@@ -48,6 +49,7 @@ const { name, class: className, ...rest } = Astro.props;
   }
   {name === 'check' && <path d="M5 12.5l4.5 4.5L19 7.5" />}
   {name === 'plus' && <path d="M12 5v14M5 12h14" />}
+  {name === 'close' && <path d="M6 6l12 12M18 6 6 18" />}
   {
     name === 'mail' && (
       <>

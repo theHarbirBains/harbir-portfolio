@@ -1,0 +1,344 @@
+---
+// A job's sheet: what opens, filling the screen, when one of his jobs is chosen in the carousel
+// (a native modal dialog, opened and closed by scripts/carousel.ts, growing out of the card and
+// back into it). The job's drawing across its top, its mark, the place, the role, when and where
+// and its line; then his responsibilities on one side and, on the other, the skills he used or
+// gained there and how each helped bring someone's vision to life through tech. A part Harbir
+// hasn't sent yet is a marked "to fill in" spot, never made-up text.
+import type { Story } from '../data/site';
+import Icon from './Icon.astro';
+import ToFill from './ToFill.astro';
+import JobArt from './JobArt.astro';
+import JobMark from './JobMark.astro';
+
+interface Props {
+  job: Story;
+  index: number;
+  kind: string;
+}
+const { job: j, index, kind } = Astro.props;
+const name = j.org ?? j.title;
+const titleId = `sheet-${j.id}-title`;
+---
+
+<dialog class="sheet" data-sheet={index} aria-labelledby={titleId}>
+  <div class="sheet__frame" data-sheet-frame>
+    <button class="sheet__close" type="button" data-close aria-label="Close">
+      <Icon name="close" />
+    </button>
+    <div class="sheet__panel" data-sheet-panel>
+      <div class="sheet__art">
+        <JobArt kind={kind} />
+      </div>
+
+      <div class="sheet__content" data-sheet-content>
+        <header class="sheet__head">
+          <JobMark kind={kind} class="sheet__mark" />
+          <h3 class="sheet__name" id={titleId}>{name}</h3>
+          {j.draft ? <ToFill inline label={`Your role and the dates you were at ${name}`} /> : <p class="sheet__role">{j.title}</p>}
+          {
+            (j.dates || j.place) && (
+              <ul class="sheet__meta">
+                {j.dates && (
+                  <li class="tnum">
+                    <Icon name="calendar" />
+                    {j.dates}
+                  </li>
+                )}
+                {j.place && (
+                  <li>
+                    <Icon name="pin" />
+                    {j.place}
+                  </li>
+                )}
+              </ul>
+            )
+          }
+          <p class="sheet__summary">{j.summary}</p>
+        </header>
+
+        <div class="sheet__cols">
+          <section class="sheet__side">
+            <h4 class="sheet__h">Responsibilities</h4>
+            {
+              j.did.length ? (
+                <ul class="dash-list sheet__list">
+                  {j.did.map((d) => (
+                    <li>{d}</li>
+                  ))}
+                </ul>
+              ) : (
+                <ToFill label={`Your responsibilities at ${name}`} />
+              )
+            }
+          </section>
+          <section class="sheet__side">
+            <h4 class="sheet__h">Skills I used and gained</h4>
+            <p class="sheet__sub">And how each helped bring someone’s vision to life through tech.</p>
+            {
+              j.skills && j.skills.length ? (
+                <ul class="sheet__skills">
+                  {j.skills.map((s) => (
+                    <li>
+                      <b>{s.skill}</b>
+                      <span>{s.how}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <ToFill
+                  label={`The skills you used or gained at ${name}, and how each helped bring someone’s vision to life through tech`}
+                />
+              )
+            }
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  /* The screen, dimmed and softened behind it; the sheet fills nearly all of it. */
+  .sheet {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: clamp(10px, 2.4vw, 32px);
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .sheet::backdrop {
+    background: rgb(9 10 14 / 0.66);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+  .sheet[open]::backdrop {
+    animation: sheet-dim 0.45s var(--ease-out) both;
+  }
+  .sheet:global(.is-closing)::backdrop {
+    animation: sheet-undim 0.36s ease both;
+  }
+  @keyframes sheet-dim {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes sheet-undim {
+    to {
+      opacity: 0;
+    }
+  }
+  .sheet__frame {
+    position: relative;
+    height: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    transform-origin: 0 0;
+  }
+  /* Ringed in Selection Blue, over everything in it (it's the job chosen). */
+  .sheet__frame::after {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 26px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--select) 55%, transparent);
+    pointer-events: none;
+  }
+  .sheet__panel {
+    height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgb(44 45 52 / 0.97), rgb(27 27 31 / 0.98));
+    box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.95);
+    scrollbar-width: thin;
+    scrollbar-color: rgb(243 242 238 / 0.18) transparent;
+  }
+
+  .sheet__close {
+    position: absolute;
+    z-index: 2;
+    top: 14px;
+    right: 14px;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.07),
+      0 0 0 1px rgb(243 242 238 / 0.1);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform var(--d-press) ease-out;
+  }
+  .sheet__close:hover {
+    background: var(--glass-hover);
+  }
+  .sheet__close:active {
+    transform: scale(0.94);
+  }
+  .sheet__close :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Its drawing across the top, settling into the sheet. */
+  .sheet__art {
+    position: relative;
+    height: clamp(170px, 30vh, 300px);
+    overflow: hidden;
+    border-radius: 26px 26px 0 0;
+    background:
+      radial-gradient(70% 90% at 50% 100%, rgb(var(--blueprint-ink-rgb) / 0.22), transparent 70%),
+      radial-gradient(60% 80% at 80% 0%, rgb(var(--moon-rgb) / 0.08), transparent 70%),
+      #17181d;
+  }
+  .sheet__art::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 40%;
+    background: linear-gradient(180deg, transparent, rgb(36 37 43 / 0.9));
+    pointer-events: none;
+  }
+
+  .sheet__content {
+    padding: 0 clamp(20px, 4vw, 56px) clamp(28px, 4vw, 56px);
+  }
+  .sheet__head {
+    position: relative;
+    padding-top: 40px;
+  }
+  .sheet__head :global(.sheet__mark) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: 0 -50%;
+  }
+  .sheet__name {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 840;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+  .sheet__role {
+    margin-top: 10px;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    font-weight: 560;
+  }
+  .sheet__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-3);
+  }
+  .sheet__meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sheet__meta :global(svg) {
+    width: 17px;
+    height: 17px;
+  }
+  .sheet__summary {
+    max-width: 60ch;
+    margin-top: 18px;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+    line-height: 1.5;
+  }
+
+  .sheet__cols {
+    display: grid;
+    gap: 40px;
+    margin-top: clamp(32px, 4vw, 52px);
+    padding-top: clamp(28px, 3.4vw, 44px);
+    border-top: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .sheet__h {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 780;
+    letter-spacing: -0.025em;
+  }
+  .sheet__sub {
+    margin-top: 6px;
+    color: var(--ink-3);
+  }
+  .sheet__list {
+    margin-top: 18px;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+  }
+  .sheet__skills {
+    display: grid;
+    gap: 18px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sheet__skills li {
+    display: grid;
+    gap: 4px;
+  }
+  .sheet__skills b {
+    font-weight: 720;
+  }
+  .sheet__skills span {
+    color: var(--ink-2);
+  }
+
+  @media (min-width: 900px) {
+    .sheet__cols {
+      grid-template-columns: 1fr 1fr;
+      gap: 0 clamp(40px, 5vw, 80px);
+    }
+    /* A hairline between the two sides. */
+    .sheet__side + .sheet__side {
+      position: relative;
+    }
+    .sheet__side + .sheet__side::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(clamp(40px, 5vw, 80px) / -2);
+      width: 1px;
+      background: rgb(243 242 238 / 0.08);
+    }
+  }
+
+  /* Without the script, each sheet sits in the page under the jobs. */
+  :global(html:not(.js)) .sheet {
+    position: static;
+    display: block;
+    height: auto;
+    padding: 0;
+    margin-top: 24px;
+  }
+  :global(html:not(.js)) .sheet__panel {
+    height: auto;
+  }
+  :global(html:not(.js)) .sheet__close {
+    display: none;
+  }
+</style>

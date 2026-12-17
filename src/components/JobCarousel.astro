@@ -1,9 +1,10 @@
 ---
 // His jobs as a carousel: the job in front, the ones either side turned away in depth behind it.
-// Each card is a drawing of the work (his own, never a company's photo or logo), a small mark
-// of it, the place, the role, when and where, and one line on it; what he did and learned for the job in
-// front shows under the row. Arrows, dots, a swipe, the arrow keys or a tap on a card behind
-// bring another to the front (scripts/carousel.ts). A part Harbir hasn't sent yet is a marked
+// Each card is a drawing of the work (his own, never a company's photo or logo), a small mark of
+// it, the place, the role, when and where, and one line on it. Choosing a card (a click or tap, or
+// its open button) opens its sheet over the whole screen, growing out of the card (JobSheet.astro):
+// his responsibilities there, and the skills he used and gained. Arrows, dots, a swipe or the arrow
+// keys bring another to the front (scripts/carousel.ts). A part Harbir hasn't sent yet is a marked
 // "to fill in" spot, never made-up text.
 //
 // Motion: the cards glide round as one (0.7s, easing out), and the drawing in front moves gently
@@ -12,6 +13,9 @@
 import type { Story } from '../data/site';
 import Icon from './Icon.astro';
 import ToFill from './ToFill.astro';
+import JobArt from './JobArt.astro';
+import JobMark from './JobMark.astro';
+import JobSheet from './JobSheet.astro';
 
 interface Props {
   jobs: Story[];
@@ -20,43 +24,7 @@ const { jobs } = Astro.props;
 const n = jobs.length;
 const name = (j: Story) => j.org ?? j.title;
 // The drawing for each job, by what the work was; a job without one of its own gets stars.
-const art = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.id) ? j.id : 'stars');
-
-// The network: where its nodes are, and which are linked (the lit route runs through 0, 2, 4, 6).
-const nodes = [
-  [62, 150],
-  [118, 70],
-  [178, 128],
-  [238, 58],
-  [258, 158],
-  [312, 102],
-  [352, 166],
-];
-const links = [
-  [0, 1],
-  [0, 2],
-  [1, 2],
-  [1, 3],
-  [2, 3],
-  [2, 4],
-  [3, 5],
-  [4, 5],
-  [4, 6],
-  [5, 6],
-];
-const route = [0, 2, 4, 6];
-// The call: a waveform of bars, tallest in the middle.
-const bars = Array.from({ length: 31 }, (_, i) => {
-  const x = i / 30;
-  const h = 18 + 92 * Math.pow(Math.sin(Math.PI * x), 1.6) * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7)));
-  return { x: 44 + i * 10.4, h: Math.round(h) };
-});
-// The store: three shelves of products, some of them lit as they're stocked.
-const shelves = [
-  [26, 34, 22, 40, 30, 18, 44, 26, 36],
-  [40, 24, 30, 20, 46, 28, 22, 34],
-  [30, 42, 18, 26, 38, 24, 40, 28, 22],
-];
+const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.id) ? j.id : 'stars');
 ---
 
 <div class="jobs" data-carousel aria-roledescription="carousel" aria-label="Jobs">
@@ -64,112 +32,21 @@ const shelves = [
     {
       jobs.map((j, i) => (
         <article
-          class:list={['job', `job--${art(j)}`]}
+          class="job"
           data-job={i}
           data-pos={i === 0 ? 'active' : i === 1 ? 'next' : i === n - 1 ? 'prev' : 'away'}
           data-layer={name(j)}
           aria-roledescription="slide"
           aria-label={`${i + 1} of ${n}: ${name(j)}`}
         >
-          <div class="job__art" aria-hidden="true">
-            {art(j) === 'inetcom' && (
-              <svg class="art art--network" viewBox="0 0 400 220">
-                {links.map(([a, b]) => (
-                  <line
-                    class:list={['art__link', { 'art__link--route': route.includes(a) && route.includes(b) && Math.abs(route.indexOf(a) - route.indexOf(b)) === 1 }]}
-                    x1={nodes[a][0]}
-                    y1={nodes[a][1]}
-                    x2={nodes[b][0]}
-                    y2={nodes[b][1]}
-                  />
-                ))}
-                {nodes.map(([x, y], k) => (
-                  <g class:list={['art__node', { 'art__node--route': route.includes(k) }]} style={`--k: ${Math.max(0, route.indexOf(k))}`}>
-                    <circle class="art__halo" cx={x} cy={y} r="14" />
-                    <circle class="art__dot" cx={x} cy={y} r="5" />
-                  </g>
-                ))}
-              </svg>
-            )}
-            {art(j) === 'rahimstudios' && (
-              <svg class="art art--call" viewBox="0 0 400 220">
-                <line class="art__axis" x1="30" y1="110" x2="370" y2="110" />
-                {bars.map((b, k) => (
-                  <rect
-                    class="art__bar"
-                    x={b.x - 2.5}
-                    y={110 - b.h / 2}
-                    width="5"
-                    height={b.h}
-                    rx="2.5"
-                    style={`--k: ${k}`}
-                  />
-                ))}
-              </svg>
-            )}
-            {art(j) === 'shoppers' && (
-              <svg class="art art--shelves" viewBox="0 0 400 220">
-                {shelves.map((row, r) => {
-                  let x = 34;
-                  const y = 64 + r * 60;
-                  return (
-                    <g>
-                      <line class="art__shelf" x1="24" y1={y + 2} x2="376" y2={y + 2} />
-                      {row.map((h, k) => {
-                        const w = 24 + ((k * 7 + r * 5) % 4) * 6;
-                        const item = (
-                          <rect
-                            class:list={['art__item', { 'art__item--lit': (k + r * 2) % 4 === 1 }]}
-                            x={x}
-                            y={y - h}
-                            width={w}
-                            height={h}
-                            rx="3"
-                            style={`--k: ${r * 3 + (k % 3)}`}
-                          />
-                        );
-                        x += w + 8;
-                        return x < 380 ? item : null;
-                      })}
-                    </g>
-                  );
-                })}
-              </svg>
-            )}
-            {art(j) === 'stars' && (
-              <svg class="art art--stars" viewBox="0 0 400 220">
-                <circle class="art__dot" cx="200" cy="110" r="5" />
-              </svg>
-            )}
+          <div class="job__art">
+            <JobArt kind={kind(j)} />
           </div>
 
           <div class="job__body">
-            <span class="job__mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                {art(j) === 'inetcom' && (
-                  <>
-                    <path d="M6.5 16.5 11 8.5l6.5 7M6.5 16.5h11" />
-                    <circle cx="6.5" cy="16.5" r="2.2" fill="currentColor" />
-                    <circle cx="11" cy="8.5" r="2.2" fill="currentColor" />
-                    <circle cx="17.5" cy="15.5" r="2.2" fill="currentColor" />
-                  </>
-                )}
-                {art(j) === 'rahimstudios' && <path d="M4 10.5v3M8 7.5v9M12 4.5v15M16 7.5v9M20 10.5v3" />}
-                {art(j) === 'shoppers' && (
-                  <>
-                    <path d="M5.5 8.5h13l-1 11.5h-11z" />
-                    <path d="M9 8.5V7a3 3 0 0 1 6 0v1.5" />
-                  </>
-                )}
-                {art(j) === 'stars' && <circle cx="12" cy="12" r="3" fill="currentColor" />}
-              </svg>
-            </span>
+            <JobMark kind={kind(j)} class="job__mark" />
             <h3 class="job__name">{name(j)}</h3>
-            {j.draft ? (
-              <ToFill inline label={`Your role and the dates you were at ${name(j)}`} />
-            ) : (
-              <p class="job__role">{j.title}</p>
-            )}
+            {j.draft ? <ToFill inline label={`Your role and the dates you were at ${name(j)}`} /> : <p class="job__role">{j.title}</p>}
             {(j.dates || j.place) && (
               <ul class="job__meta">
                 {j.dates && (
@@ -187,6 +64,9 @@ const shelves = [
               </ul>
             )}
             <p class="job__summary">{j.summary}</p>
+            <button class="job__open" type="button" data-open={i} aria-label={`Open ${name(j)}: responsibilities and skills`}>
+              <Icon name="arrow-up-right" />
+            </button>
           </div>
         </article>
       ))
@@ -216,39 +96,7 @@ const shelves = [
   </div>
   <p class="visually-hidden" aria-live="polite" data-status></p>
 
-  <!-- What he did and learned at the job in front. -->
-  <div class="jobs__details">
-    {
-      jobs.map((j, i) => (
-        <section class:list={['job-detail', { 'is-on': i === 0 }]} data-detail={i} aria-label={`${name(j)}: what I did and learned`}>
-          <div>
-            <h4 class="job-detail__h">What I did</h4>
-            {j.did.length ? (
-              <ul class="dash-list job-detail__list">
-                {j.did.map((d) => (
-                  <li>{d}</li>
-                ))}
-              </ul>
-            ) : (
-              <ToFill label={`What you did at ${name(j)}`} />
-            )}
-          </div>
-          <div>
-            <h4 class="job-detail__h">What I learned</h4>
-            {j.learned.length ? (
-              <ul class="dash-list job-detail__list">
-                {j.learned.map((d) => (
-                  <li>{d}</li>
-                ))}
-              </ul>
-            ) : (
-              <ToFill label={`What ${name(j)} taught you`} />
-            )}
-          </div>
-        </section>
-      ))
-    }
-  </div>
+  {jobs.map((j, i) => <JobSheet job={j} index={i} kind={kind(j)} />)}
 </div>
 
 <script>
@@ -273,7 +121,7 @@ const shelves = [
     display: grid;
     perspective: 1600px;
     touch-action: pan-y;
-    /* A drag moves the cards, never selects their words (the details below can be selected). */
+    /* A drag moves the cards, never selects their words (the sheet's can be selected). */
     -webkit-user-select: none;
     user-select: none;
     /* Let go of a swipe and the row glides back as the next card comes round. */
@@ -286,6 +134,7 @@ const shelves = [
 
   /* ---------- A card ---------- */
   .job {
+    position: relative;
     grid-area: 1 / 1;
     justify-self: center;
     display: flex;
@@ -298,6 +147,7 @@ const shelves = [
       inset 0 1px 0 rgb(255 255 255 / 0.07),
       0 0 0 1px rgb(243 242 238 / 0.08),
       0 40px 80px -36px rgb(0 0 0 / 0.9);
+    cursor: pointer;
     transition:
       transform 0.7s var(--ease-out),
       opacity 0.5s var(--ease-out);
@@ -317,14 +167,10 @@ const shelves = [
       0 0 0 1px color-mix(in srgb, var(--select) 30%, transparent);
     pointer-events: none;
   }
-  .job {
-    position: relative;
-  }
   .job[data-pos='prev'],
   .job[data-pos='next'] {
     z-index: 2;
     opacity: 0.5;
-    cursor: pointer;
   }
   .job[data-pos='prev'] {
     transform: translateX(calc(var(--card-w) * var(--side-x) * -1)) rotateY(var(--side-turn)) scale(var(--side-scale));
@@ -342,7 +188,7 @@ const shelves = [
   .job[data-pos='next']:hover {
     opacity: 0.72;
   }
-  /* Without the script they're a plain column, every one in front. */
+  /* Without the script they're a plain column, every one in front, each sheet under them. */
   :global(html:not(.js)) .jobs__track {
     gap: 20px;
   }
@@ -350,9 +196,9 @@ const shelves = [
     grid-area: auto;
     transform: none;
     opacity: 1;
+    cursor: auto;
   }
 
-  /* ---------- Its drawing ---------- */
   .job__art {
     position: relative;
     aspect-ratio: 400 / 200;
@@ -361,96 +207,6 @@ const shelves = [
       radial-gradient(70% 90% at 50% 100%, rgb(var(--blueprint-ink-rgb) / 0.22), transparent 70%),
       radial-gradient(60% 80% at 80% 0%, rgb(var(--moon-rgb) / 0.08), transparent 70%),
       #17181d;
-  }
-  .art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .art__link {
-    stroke: rgb(var(--moon-rgb) / 0.22);
-    stroke-width: 1.25;
-  }
-  .art__link--route {
-    stroke: var(--select);
-    stroke-width: 1.75;
-  }
-  .art__dot {
-    fill: rgb(var(--moon-rgb) / 0.55);
-  }
-  .art__node--route .art__dot {
-    fill: rgb(var(--moon-rgb));
-  }
-  .art__halo {
-    fill: rgb(var(--blueprint-ink-rgb) / 0.35);
-    opacity: 0;
-  }
-  .art__axis {
-    stroke: rgb(var(--moon-rgb) / 0.14);
-    stroke-width: 1;
-  }
-  .art__bar {
-    fill: rgb(var(--blueprint-ink-rgb) / 0.85);
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .art__shelf {
-    stroke: rgb(var(--moon-rgb) / 0.3);
-    stroke-width: 2;
-  }
-  .art__item {
-    fill: rgb(var(--moon-rgb) / 0.12);
-    stroke: rgb(var(--moon-rgb) / 0.22);
-    stroke-width: 1;
-  }
-  .art__item--lit {
-    fill: rgb(var(--blueprint-ink-rgb) / 0.55);
-    stroke: rgb(var(--blueprint-ink-rgb) / 0.9);
-  }
-
-  /* The drawing in front moves gently while it's on screen: the signal runs the network, the call
-     speaks, the shelves light as they're stocked. */
-  :global(.jobs.is-live) .job[data-pos='active'] .art__node--route .art__halo {
-    animation: art-signal 2.8s ease-in-out infinite;
-    animation-delay: calc(var(--k) * 0.35s);
-  }
-  @keyframes art-signal {
-    0%,
-    100% {
-      opacity: 0;
-    }
-    18% {
-      opacity: 1;
-    }
-    40% {
-      opacity: 0;
-    }
-  }
-  :global(.jobs.is-live) .job[data-pos='active'] .art__bar {
-    animation: art-speak 1.6s ease-in-out infinite alternate;
-    animation-delay: calc(var(--k) * -0.11s);
-  }
-  @keyframes art-speak {
-    from {
-      transform: scaleY(1);
-    }
-    to {
-      transform: scaleY(0.45);
-    }
-  }
-  :global(.jobs.is-live) .job[data-pos='active'] .art__item--lit {
-    animation: art-stock 3.2s ease-in-out infinite;
-    animation-delay: calc(var(--k) * 0.3s);
-  }
-  @keyframes art-stock {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.35;
-    }
   }
 
   /* ---------- Its words ---------- */
@@ -461,25 +217,11 @@ const shelves = [
     flex: 1;
     padding: 34px clamp(20px, 2.4vw, 30px) clamp(22px, 2.6vw, 30px);
   }
-  .job__mark {
+  .job__body :global(.job__mark) {
     position: absolute;
     top: 0;
     left: clamp(20px, 2.4vw, 30px);
-    display: grid;
-    place-items: center;
-    width: 52px;
-    height: 52px;
-    border-radius: 15px;
     translate: 0 -50%;
-    background: var(--tile-3);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      0 10px 24px -10px rgb(0 0 0 / 0.8);
-    color: var(--ink);
-  }
-  .job__mark svg {
-    width: 26px;
-    height: 26px;
   }
   .job__name {
     font-size: clamp(1.75rem, 2.6vw, 2.25rem);
@@ -513,8 +255,47 @@ const shelves = [
   }
   .job__summary {
     margin-top: 16px;
+    padding-right: 52px;
     color: var(--ink-2);
     line-height: 1.5;
+  }
+  /* It opens: a round arrow in the card's corner (the whole card opens too). */
+  .job__open {
+    position: absolute;
+    right: clamp(16px, 2vw, 24px);
+    bottom: clamp(16px, 2vw, 24px);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--tile-3);
+    color: var(--ink);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.1),
+      0 0 0 1px rgb(243 242 238 / 0.08);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform var(--d-press) ease-out;
+  }
+  .job__open :global(svg) {
+    width: 20px;
+    height: 20px;
+    transition: translate 0.3s var(--ease-out);
+  }
+  .job[data-pos='active']:hover .job__open {
+    background: var(--select-fill);
+  }
+  .job[data-pos='active']:hover .job__open :global(svg) {
+    translate: 2px -2px;
+  }
+  .job__open:active {
+    transform: scale(0.94);
+  }
+  :global(html:not(.js)) .job__open {
+    display: none;
   }
 
   /* ---------- The controls ---------- */
@@ -588,40 +369,6 @@ const shelves = [
     background: var(--select);
   }
 
-  /* ---------- What he did and learned at the one in front ---------- */
-  .jobs__details {
-    display: grid;
-    margin-top: clamp(40px, 5vw, 64px);
-  }
-  .job-detail {
-    grid-area: 1 / 1;
-    display: grid;
-    gap: 28px 48px;
-  }
-  :global(.js) .job-detail {
-    transition:
-      opacity 0.45s var(--ease-out),
-      translate 0.45s var(--ease-out);
-  }
-  :global(.js) .job-detail:not(.is-on) {
-    opacity: 0;
-    translate: 0 12px;
-    visibility: hidden;
-    pointer-events: none;
-  }
-  :global(html:not(.js)) .job-detail {
-    grid-area: auto;
-  }
-  .job-detail__h {
-    font-size: 1.25rem;
-    font-weight: 760;
-    letter-spacing: -0.02em;
-  }
-  .job-detail__list {
-    margin-top: 14px;
-    color: var(--ink-2);
-  }
-
   @media (min-width: 900px) {
     .jobs {
       --card-w: clamp(360px, 40vw, 540px);
@@ -629,19 +376,11 @@ const shelves = [
       --side-turn: -16deg;
       --side-scale: 0.82;
     }
-    .job-detail {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .job {
       transition: opacity 0.2s ease;
-    }
-    .art__halo,
-    .art__bar,
-    .art__item--lit {
-      animation: none !important;
     }
   }
 </style>

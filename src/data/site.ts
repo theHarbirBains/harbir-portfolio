@@ -147,6 +147,9 @@ export type Story = {
   summary: string;
   did: string[];
   learned: string[];
+  /** A job's skills: each one he used or gained there, and how it helped bring someone's vision to
+   *  life through tech. Harbir's to write; until then the job's sheet shows a "to fill in" spot. */
+  skills?: { skill: string; how: string }[];
   links?: { label: string; href: string }[];
   draft?: boolean;
 };

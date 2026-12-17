@@ -1,0 +1,216 @@
+---
+// A drawing of a job's work, in Moon and Blueprint Ink on a dark stage (his own, never a company's
+// photo or logo): a network for INETCOM, a call's waveform for RahimStudios, lit shelves for
+// Shoppers Drug Mart, and stars for a job without a drawing of its own. Shared by the carousel's
+// card and the job's sheet. It moves gently (a signal through the network, the call speaking, the
+// shelves lighting as they're stocked) while it's the card in front of a carousel on screen, or
+// in an open sheet; under Reduce Motion it rests.
+interface Props {
+  kind: string;
+}
+const { kind } = Astro.props;
+
+// The network: where its nodes are, and which are linked (the lit route runs through 0, 2, 4, 6).
+const nodes = [
+  [62, 150],
+  [118, 70],
+  [178, 128],
+  [238, 58],
+  [258, 158],
+  [312, 102],
+  [352, 166],
+];
+const links = [
+  [0, 1],
+  [0, 2],
+  [1, 2],
+  [1, 3],
+  [2, 3],
+  [2, 4],
+  [3, 5],
+  [4, 5],
+  [4, 6],
+  [5, 6],
+];
+const route = [0, 2, 4, 6];
+const onRoute = (a: number, b: number) =>
+  route.includes(a) && route.includes(b) && Math.abs(route.indexOf(a) - route.indexOf(b)) === 1;
+// The call: a waveform of bars, tallest in the middle.
+const bars = Array.from({ length: 31 }, (_, i) => {
+  const x = i / 30;
+  const h = 18 + 92 * Math.pow(Math.sin(Math.PI * x), 1.6) * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7)));
+  return { x: 44 + i * 10.4, h: Math.round(h) };
+});
+// The store: three shelves of products, some of them lit as they're stocked.
+const shelves = [
+  [26, 34, 22, 40, 30, 18, 44, 26, 36],
+  [40, 24, 30, 20, 46, 28, 22, 34],
+  [30, 42, 18, 26, 38, 24, 40, 28, 22],
+].map((row, r) => {
+  let x = 34;
+  const y = 64 + r * 60;
+  const items = row.flatMap((h, k) => {
+    const w = 24 + ((k * 7 + r * 5) % 4) * 6;
+    const item = { x, y: y - h, w, h, lit: (k + r * 2) % 4 === 1, k: r * 3 + (k % 3) };
+    x += w + 8;
+    return x < 380 ? [item] : [];
+  });
+  return { y, items };
+});
+---
+
+<svg class:list={['art', `art--${kind}`]} viewBox="0 0 400 220" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  {
+    kind === 'inetcom' && (
+      <>
+        {links.map(([a, b]) => (
+          <line
+            class:list={['art__link', { 'art__link--route': onRoute(a, b) }]}
+            x1={nodes[a][0]}
+            y1={nodes[a][1]}
+            x2={nodes[b][0]}
+            y2={nodes[b][1]}
+          />
+        ))}
+        {nodes.map(([x, y], k) => (
+          <g class:list={['art__node', { 'art__node--route': route.includes(k) }]} style={`--k: ${Math.max(0, route.indexOf(k))}`}>
+            <circle class="art__halo" cx={x} cy={y} r="14" />
+            <circle class="art__dot" cx={x} cy={y} r="5" />
+          </g>
+        ))}
+      </>
+    )
+  }
+  {
+    kind === 'rahimstudios' && (
+      <>
+        <line class="art__axis" x1="30" y1="110" x2="370" y2="110" />
+        {bars.map((b, k) => (
+          <rect class="art__bar" x={b.x - 2.5} y={110 - b.h / 2} width="5" height={b.h} rx="2.5" style={`--k: ${k}`} />
+        ))}
+      </>
+    )
+  }
+  {
+    kind === 'shoppers' &&
+      shelves.map((s) => (
+        <g>
+          <line class="art__shelf" x1="24" y1={s.y + 2} x2="376" y2={s.y + 2} />
+          {s.items.map((it) => (
+            <rect
+              class:list={['art__item', { 'art__item--lit': it.lit }]}
+              x={it.x}
+              y={it.y}
+              width={it.w}
+              height={it.h}
+              rx="3"
+              style={`--k: ${it.k}`}
+            />
+          ))}
+        </g>
+      ))
+  }
+  {kind === 'stars' && <circle class="art__dot" cx="200" cy="110" r="5" />}
+</svg>
+
+<style>
+  .art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .art__link {
+    stroke: rgb(var(--moon-rgb) / 0.22);
+    stroke-width: 1.25;
+  }
+  .art__link--route {
+    stroke: var(--select);
+    stroke-width: 1.75;
+  }
+  .art__dot {
+    fill: rgb(var(--moon-rgb) / 0.55);
+  }
+  .art__node--route .art__dot {
+    fill: rgb(var(--moon-rgb));
+  }
+  .art__halo {
+    fill: rgb(var(--blueprint-ink-rgb) / 0.35);
+    opacity: 0;
+  }
+  .art__axis {
+    stroke: rgb(var(--moon-rgb) / 0.14);
+    stroke-width: 1;
+  }
+  .art__bar {
+    fill: rgb(var(--blueprint-ink-rgb) / 0.85);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .art__shelf {
+    stroke: rgb(var(--moon-rgb) / 0.3);
+    stroke-width: 2;
+  }
+  .art__item {
+    fill: rgb(var(--moon-rgb) / 0.12);
+    stroke: rgb(var(--moon-rgb) / 0.22);
+    stroke-width: 1;
+  }
+  .art__item--lit {
+    fill: rgb(var(--blueprint-ink-rgb) / 0.55);
+    stroke: rgb(var(--blueprint-ink-rgb) / 0.9);
+  }
+
+  /* Moving: the card in front of a carousel on screen, or an open sheet. */
+  :global(.jobs.is-live .job[data-pos='active']) .art__node--route .art__halo,
+  :global(.sheet[open]) .art__node--route .art__halo {
+    animation: art-signal 2.8s ease-in-out infinite;
+    animation-delay: calc(var(--k) * 0.35s);
+  }
+  @keyframes art-signal {
+    0%,
+    100% {
+      opacity: 0;
+    }
+    18% {
+      opacity: 1;
+    }
+    40% {
+      opacity: 0;
+    }
+  }
+  :global(.jobs.is-live .job[data-pos='active']) .art__bar,
+  :global(.sheet[open]) .art__bar {
+    animation: art-speak 1.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--k) * -0.11s);
+  }
+  @keyframes art-speak {
+    from {
+      transform: scaleY(1);
+    }
+    to {
+      transform: scaleY(0.45);
+    }
+  }
+  :global(.jobs.is-live .job[data-pos='active']) .art__item--lit,
+  :global(.sheet[open]) .art__item--lit {
+    animation: art-stock 3.2s ease-in-out infinite;
+    animation-delay: calc(var(--k) * 0.3s);
+  }
+  @keyframes art-stock {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .art__halo,
+    .art__bar,
+    .art__item--lit {
+      animation: none !important;
+    }
+  }
+</style>
