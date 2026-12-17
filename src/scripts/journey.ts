@@ -82,12 +82,12 @@ export function runJourney(root: HTMLElement) {
     if (drawn) travel();
   };
 
-  // The spark: along the course in 5.2s, easing in and out, fading in at the first star and out
-  // as it runs on past the last; then 2.2s of rest. Only while it's all drawn and on screen.
+  // The spark: along the course in 3s, easing in and out, fading in at the first star and out
+  // as it runs on past the last; then 1.6s of rest. Only while it's all drawn and on screen.
   let live = false;
   let frame = 0;
-  const TRAVEL = 5.2;
-  const CYCLE = TRAVEL + 2.2;
+  const TRAVEL = 3;
+  const CYCLE = TRAVEL + 1.6;
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const at = (d: number): Point => {
     let left = d;
