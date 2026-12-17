@@ -1,7 +1,10 @@
-// The jobs carousel (JobCarousel.astro): one card in front, the ones either side behind it. The
-// dots, the arrow keys or a swipe bring another to the front, going round (after the
-// last comes the first); a swipe follows the finger, then settles on the card it was thrown
-// towards. Choosing a card (a click or tap on it, or its open button) brings it to the front and
+// The jobs carousel (JobCarousel.astro): one card in front, the ones either side behind it. They
+// go round by themselves every 6s, the dot in front filling as the next comes; they rest while
+// they're pointed at, tabbed through, have a sheet open or are off screen (and for good with the
+// pause button; never under Reduce Motion), carrying on from where they were. The dots, the arrow
+// keys or a swipe bring another to the front any time, going round (after the last comes the
+// first), and start its 6s afresh; a swipe follows the finger, then settles on the card it was
+// thrown towards. Choosing a card (a click or tap on it, or its open button) brings it to the front and
 // opens its sheet over the whole screen, growing out of the card; closing it (its button, Escape,
 // or a click outside it) shrinks it back into the card.
 
@@ -9,6 +12,8 @@ import { prefersReducedMotion } from './frame';
 
 const GROW = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const SHRINK = 'cubic-bezier(0.65, 0, 0.35, 1)';
+// How long each job stays in front before the next comes round by itself.
+const DWELL = 6000;
 
 export function runCarousel(root: HTMLElement) {
   const track = root.querySelector<HTMLElement>('[data-track]');
@@ -25,6 +30,8 @@ export function runCarousel(root: HTMLElement) {
 
   const show = (to: number, announce = true) => {
     active = ((to % n) + n) % n;
+    // A new one in front, by hand or by itself: its time starts afresh.
+    waited = 0;
     cards.forEach((c, i) => {
       // Where it sits from the front, going round: -1 just behind on the left, 1 on the right.
       let k = (i - active + n) % n;
@@ -37,6 +44,60 @@ export function runCarousel(root: HTMLElement) {
     dots.forEach((d, i) => (i === active ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current')));
     if (announce && status) status.textContent = `${names[active]}, ${active + 1} of ${n}`;
   };
+
+  // ---------- Going round by itself ----------
+  let waited = 0;
+  let paused = false;
+  let pointing = false;
+  let focused = false;
+  let onScreen = false;
+  let timer = 0;
+  let last = 0;
+  const play = root.querySelector<HTMLButtonElement>('[data-play]');
+  const running = () =>
+    !reduce && !paused && !pointing && !focused && onScreen && openIndex === -1 && !document.hidden && n > 1;
+  const tick = (ms: number) => {
+    timer = 0;
+    if (!running()) {
+      last = 0;
+      root.style.setProperty('--progress', '1');
+      return;
+    }
+    if (last) waited += ms - last;
+    last = ms;
+    if (waited >= DWELL) show(active + 1, false);
+    root.style.setProperty('--progress', Math.min(1, waited / DWELL).toFixed(4));
+    timer = requestAnimationFrame(tick);
+  };
+  const go = () => {
+    if (!timer && running()) timer = requestAnimationFrame(tick);
+  };
+  // Pointing at a card or the dots with a mouse (not the empty row either side), or tabbing
+  // through it, holds it.
+  root.addEventListener('pointermove', (e) => {
+    const was = pointing;
+    pointing = e.pointerType === 'mouse' && !!(e.target as Element).closest('[data-job], .jobs__controls');
+    if (was && !pointing) go();
+  });
+  root.addEventListener('pointerleave', () => {
+    pointing = false;
+    go();
+  });
+  // (Only tabbing: a click leaves focus on what was clicked, and that shouldn't hold it.)
+  root.addEventListener('focusin', (e) => (focused = (e.target as Element).matches(':focus-visible')));
+  root.addEventListener('focusout', (e) => {
+    if (!root.contains(e.relatedTarget as Node)) {
+      focused = false;
+      go();
+    }
+  });
+  play?.addEventListener('click', () => {
+    paused = !paused;
+    play.setAttribute('aria-pressed', String(paused));
+    play.setAttribute('aria-label', 'Pause the jobs going round');
+    go();
+  });
+  document.addEventListener('visibilitychange', go);
 
   // ---------- A job's sheet ----------
   let openIndex = -1;
@@ -129,6 +190,7 @@ export function runCarousel(root: HTMLElement) {
     sheet.addEventListener('close', () => {
       openIndex = -1;
       root$.classList.remove('has-sheet');
+      go();
     });
   });
   root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
@@ -220,10 +282,15 @@ export function runCarousel(root: HTMLElement) {
     track.style.transform = '';
   });
 
-  // Its drawings only move while it's on screen.
-  new IntersectionObserver(([e]) => root.classList.toggle('is-live', e.isIntersecting), { rootMargin: '10% 0px' }).observe(
-    root,
-  );
+  // Its pictures only move, and it only goes round, while it's on screen.
+  new IntersectionObserver(
+    ([e]) => {
+      onScreen = e.isIntersecting;
+      root.classList.toggle('is-live', onScreen);
+      go();
+    },
+    { rootMargin: '0px' },
+  ).observe(root);
 
   show(0, false);
 }
