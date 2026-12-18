@@ -222,34 +222,28 @@ export const education = {
   line: 'Data structures & algorithms, databases, operating systems, machine learning and artificial intelligence.',
 };
 
-// Side hustles: each gets a folder in the index and a section of its own.
+// Side hustles: each gets a folder in the index and a section of its own. The list is Harbir's
+// (2026-12-17), in his order; each is a draft until he sends its details.
+const hustle = (id: string, title: string, summary: string, extra: Partial<Story> = {}): Story => ({
+  id,
+  title,
+  summary,
+  did: [],
+  learned: [],
+  draft: true,
+  ...extra,
+});
+
 export const hustles: Story[] = [
-  {
-    id: 'training',
-    title: 'Personal training',
-    summary: 'The personal training I do.',
-    did: [],
-    learned: [],
-    draft: true,
-  },
-  {
-    id: 'guitar',
-    title: 'Guitar',
-    summary: 'My guitar page and its social accounts.',
-    did: [],
-    learned: [],
-    links: [],
-    draft: true,
-  },
-  {
-    id: 'websites',
-    title: 'Websites I’ve built',
-    summary: 'Other websites I’ve built.',
-    did: [],
-    learned: [],
-    links: [],
-    draft: true,
-  },
+  hustle('swim', 'Swim instructor', 'Teaching people to swim.'),
+  hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.'),
+  hustle('tutor', 'Tutor', 'The tutoring I do.'),
+  hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { links: [] }),
+  hustle('training', 'Personal training', 'The personal training I do.'),
+  hustle('detailing', 'Car detailing', 'The car detailing I do.'),
+  hustle('basketball', 'Basketball', 'The basketball I play.'),
+  hustle('running', 'Running', 'The running I do.'),
+  hustle('websites', 'Websites I’ve built', 'Other websites I’ve built.', { links: [] }),
 ];
 
 // Social accounts beyond LinkedIn and GitHub (guitar and the rest), as Harbir sends them.

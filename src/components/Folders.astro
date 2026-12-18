@@ -48,6 +48,12 @@ const pagesFor = (h: Story) => [
     margin-bottom: 40px;
     padding-top: 64px;
   }
+  /* Three across where there's room, so his nine fill whole rows. */
+  @media (min-width: 720px) {
+    .folders {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
   .folder {
     position: relative;
     display: block;

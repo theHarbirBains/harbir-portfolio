@@ -86,6 +86,7 @@ The one thing a visitor should remember: **he designs for the person using it.**
   - his guitar page and its social accounts
   - other websites he has built
 - Each job and each side hustle gets a section of its own: what he did and what he learned. Until he sends the details, each missing part shows as a marked "To fill in" spot. Those spots must be filled before the site goes live.
+- Beyond Code (added 2026-12-17, his list, in his order): swim instructor, lifeguard, tutor, guitar, personal training, car detailing, basketball and running, each a section to fill in, then the websites he's built. He'll send the details later.
 - The animation style follows a reference video he sent (a scroll-driven portfolio). He chose to keep the site's own look and take only the video's motion.
 
 **Absent:** screenshots, recordings, photos, testimonials, Progresso usage figures, and public links or repos for StockFlow and SDM World Cup (unconfirmed). None of these may be fabricated. Where the design needs them, the place is marked as a placeholder.
