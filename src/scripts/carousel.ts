@@ -9,9 +9,8 @@
 // or a click outside it) shrinks it back into the card.
 
 import { frameLoop, prefersReducedMotion } from './frame';
+import { closeSheet, openSheet, wireSheet } from './sheet';
 
-const GROW = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const SHRINK = 'cubic-bezier(0.65, 0, 0.35, 1)';
 // How long each job stays in front before the next comes round by itself.
 const DWELL = 6000;
 
@@ -90,100 +89,30 @@ export function runCarousel(root: HTMLElement) {
   });
   document.addEventListener('visibilitychange', go);
 
-  // ---------- A job's sheet ----------
+  // ---------- A job's sheet (sheet.ts) ----------
   let openIndex = -1;
-  let closing = false;
-  const root$ = document.documentElement;
 
   const open = (i: number) => {
     const sheet = sheets[i];
-    const card = cards[i];
     if (!sheet || openIndex !== -1) return;
     // Where the card is now, before it comes to the front.
-    const from = card.getBoundingClientRect();
+    const from = cards[i].getBoundingClientRect();
     show(i);
     openIndex = i;
-    root$.classList.add('has-sheet');
-    sheet.showModal();
-    sheet.querySelector<HTMLElement>('[data-sheet-panel]')?.scrollTo(0, 0);
-    if (reduce) return;
-    const frame = sheet.querySelector<HTMLElement>('[data-sheet-frame]');
-    const content = sheet.querySelector<HTMLElement>('[data-sheet-content]');
-    if (!frame) return;
-    const to = frame.getBoundingClientRect();
-    frame.animate(
-      [
-        {
-          transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width}, ${from.height / to.height})`,
-          opacity: 0.5,
-        },
-        { transform: 'none', opacity: 1 },
-      ],
-      { duration: 560, easing: GROW },
-    );
-    // Its words come in once it's nearly grown, so they never show squeezed.
-    content?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], {
-      duration: 420,
-      delay: 220,
-      easing: GROW,
-      fill: 'backwards',
-    });
+    openSheet(sheet, from, reduce);
   };
 
   const close = () => {
     const sheet = sheets[openIndex];
-    if (!sheet || closing) return;
-    const card = cards[openIndex];
-    const frame = sheet.querySelector<HTMLElement>('[data-sheet-frame]');
-    const done = () => {
-      sheet.close();
-      sheet.classList.remove('is-closing');
-      closing = false;
-    };
-    if (reduce || !frame) return done();
-    closing = true;
-    sheet.classList.add('is-closing');
-    const from = frame.getBoundingClientRect();
-    const to = card.getBoundingClientRect();
-    sheet.querySelector<HTMLElement>('[data-sheet-content]')?.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: 160,
-      fill: 'forwards',
-    });
-    const shrink = frame.animate(
-      [
-        { transform: 'none', opacity: 1 },
-        {
-          transform: `translate(${to.left - from.left}px, ${to.top - from.top}px) scale(${to.width / from.width}, ${to.height / from.height})`,
-          opacity: 0,
-        },
-      ],
-      { duration: 380, easing: SHRINK, fill: 'forwards' },
-    );
-    shrink.onfinish = () => {
-      done();
-      frame.getAnimations().forEach((a) => a.cancel());
-      sheet.querySelector<HTMLElement>('[data-sheet-content]')?.getAnimations().forEach((a) => a.cancel());
-    };
+    if (sheet) closeSheet(sheet, cards[openIndex].getBoundingClientRect(), reduce);
   };
 
-  sheets.forEach((sheet) => {
-    sheet.querySelector('[data-close]')?.addEventListener('click', close);
-    // Escape closes it the same way.
-    sheet.addEventListener('cancel', (e) => {
-      e.preventDefault();
-      close();
-    });
-    // A click outside the sheet itself (on the dimmed screen round it).
-    sheet.addEventListener('click', (e) => {
-      const frame = sheet.querySelector('[data-sheet-frame]');
-      if (frame && !frame.contains(e.target as Node)) close();
-    });
-    sheet.addEventListener('close', () => {
+  sheets.forEach((sheet) =>
+    wireSheet(sheet, close, () => {
       openIndex = -1;
-      root$.classList.remove('has-sheet');
       go();
-    });
-  });
+    }),
+  );
   root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((b) =>
     b.addEventListener('click', (e) => {
       e.stopPropagation();

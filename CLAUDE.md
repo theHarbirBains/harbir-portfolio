@@ -27,3 +27,9 @@ Rules for motion here:
 - Animate only transforms and opacity.
 - Everything respects `prefers-reduced-motion`.
 - Loops pause once they're off screen.
+
+## The resume
+
+The opening page's Resume opens a sheet showing the resume's page as a picture (a phone can't show a
+PDF inside a page). Whenever `public/Harbir-Bains-Resume.pdf` changes, make the picture again so the
+two match: `pip install pypdfium2 pillow`, then `python tools/resume-page.py`.

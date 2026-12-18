@@ -1,12 +1,12 @@
 ---
 // A job's sheet: what opens, filling the screen, when one of his jobs is chosen in the carousel
-// (a native modal dialog, opened and closed by scripts/carousel.ts, growing out of the card and
-// back into it). The job's picture across its top, its mark, the place, the role, when and where
-// and its line; then his responsibilities on one side and, on the other, the skills he used or
-// gained there and how each helped bring someone's vision to life through tech. A part Harbir
-// hasn't sent yet is a marked "to fill in" spot, never made-up text.
+// (a Sheet, opened and closed by scripts/carousel.ts, growing out of the card and back into it).
+// The job's picture across its top, its mark, the place, the role, when and where and its line;
+// then his responsibilities on one side and, on the other, the skills he used or gained there and
+// how each helped bring someone's vision to life through tech. A part Harbir hasn't sent yet is a
+// marked "to fill in" spot, never made-up text.
 import { orgName, type Story } from '../data/site';
-import Icon from './Icon.astro';
+import Sheet from './Sheet.astro';
 import ToFill from './ToFill.astro';
 import JobArt from './JobArt.astro';
 import JobMark from './JobMark.astro';
@@ -22,165 +22,60 @@ const name = orgName(j);
 const titleId = `sheet-${j.id}-title`;
 ---
 
-<dialog class="sheet" data-sheet={index} aria-labelledby={titleId}>
-  <div class="sheet__frame" data-sheet-frame>
-    <button class="sheet__close" type="button" data-close aria-label="Close">
-      <Icon name="close" />
-    </button>
-    <div class="sheet__panel" data-sheet-panel>
-      <div class="sheet__art">
-        <JobArt kind={kind} photo={j.photo} />
-      </div>
+<Sheet data-sheet={index} aria-labelledby={titleId} inline>
+  <div class="sheet__art">
+    <JobArt kind={kind} photo={j.photo} />
+  </div>
 
-      <div class="sheet__content" data-sheet-content>
-        <header class="sheet__head">
-          <JobMark kind={kind} class="sheet__mark" />
-          <h3 class="sheet__name" id={titleId}>{name}</h3>
-          {j.draft ? <ToFill inline label={`Your role and the dates you were at ${name}`} /> : <p class="sheet__role">{j.title}</p>}
-          <JobMeta dates={j.dates} place={j.place} />
-          <p class="sheet__summary">{j.summary}</p>
-        </header>
+  <div class="sheet__content" data-sheet-content>
+    <header class="sheet__head">
+      <JobMark kind={kind} class="sheet__mark" />
+      <h3 class="sheet__name" id={titleId}>{name}</h3>
+      {j.draft ? <ToFill inline label={`Your role and the dates you were at ${name}`} /> : <p class="sheet__role">{j.title}</p>}
+      <JobMeta dates={j.dates} place={j.place} />
+      <p class="sheet__summary">{j.summary}</p>
+    </header>
 
-        <div class="sheet__cols">
-          <section class="sheet__side">
-            <h4 class="sheet__h">Responsibilities</h4>
-            {
-              j.did.length ? (
-                <ul class="dash-list sheet__list">
-                  {j.did.map((d) => (
-                    <li>{d}</li>
-                  ))}
-                </ul>
-              ) : (
-                <ToFill label={`Your responsibilities at ${name}`} />
-              )
-            }
-          </section>
-          <section class="sheet__side">
-            <h4 class="sheet__h">Skills I used and gained</h4>
-            <p class="sheet__sub">And how each helped bring someone’s vision to life through tech.</p>
-            {
-              j.skills && j.skills.length ? (
-                <ul class="sheet__skills">
-                  {j.skills.map((s) => (
-                    <li>
-                      <b>{s.skill}</b>
-                      <span>{s.how}</span>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <ToFill
-                  label={`The skills you used or gained at ${name}, and how each helped bring someone’s vision to life through tech`}
-                />
-              )
-            }
-          </section>
-        </div>
-      </div>
+    <div class="sheet__cols">
+      <section class="sheet__side">
+        <h4 class="sheet__h">Responsibilities</h4>
+        {
+          j.did.length ? (
+            <ul class="dash-list sheet__list">
+              {j.did.map((d) => (
+                <li>{d}</li>
+              ))}
+            </ul>
+          ) : (
+            <ToFill label={`Your responsibilities at ${name}`} />
+          )
+        }
+      </section>
+      <section class="sheet__side">
+        <h4 class="sheet__h">Skills I used and gained</h4>
+        <p class="sheet__sub">And how each helped bring someone’s vision to life through tech.</p>
+        {
+          j.skills && j.skills.length ? (
+            <ul class="sheet__skills">
+              {j.skills.map((s) => (
+                <li>
+                  <b>{s.skill}</b>
+                  <span>{s.how}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ToFill
+              label={`The skills you used or gained at ${name}, and how each helped bring someone’s vision to life through tech`}
+            />
+          )
+        }
+      </section>
     </div>
   </div>
-</dialog>
+</Sheet>
 
 <style>
-  /* The screen, dimmed and softened behind it; the sheet fills nearly all of it. */
-  .sheet {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: clamp(10px, 2.4vw, 32px);
-    border: 0;
-    background: transparent;
-    color: var(--ink);
-    overflow: hidden;
-  }
-  .sheet::backdrop {
-    background: rgb(9 10 14 / 0.66);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-  }
-  .sheet[open]::backdrop {
-    animation: sheet-dim 0.45s var(--ease-out) both;
-  }
-  .sheet:global(.is-closing)::backdrop {
-    animation: sheet-undim 0.36s ease both;
-  }
-  @keyframes sheet-dim {
-    from {
-      opacity: 0;
-    }
-  }
-  @keyframes sheet-undim {
-    to {
-      opacity: 0;
-    }
-  }
-  .sheet__frame {
-    position: relative;
-    height: 100%;
-    max-width: 1240px;
-    margin-inline: auto;
-    transform-origin: 0 0;
-  }
-  /* Ringed in Selection Blue, over everything in it (it's the job chosen). */
-  .sheet__frame::after {
-    content: '';
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    border-radius: 26px;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--select) 55%, transparent);
-    pointer-events: none;
-  }
-  .sheet__panel {
-    height: 100%;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    border-radius: 26px;
-    background: linear-gradient(180deg, rgb(44 45 52 / 0.97), rgb(27 27 31 / 0.98));
-    box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.95);
-    scrollbar-width: thin;
-    scrollbar-color: rgb(243 242 238 / 0.18) transparent;
-  }
-
-  .sheet__close {
-    position: absolute;
-    z-index: 2;
-    top: 14px;
-    right: 14px;
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border: 0;
-    border-radius: 50%;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    color: var(--ink);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.07),
-      0 0 0 1px rgb(243 242 238 / 0.1);
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      transform var(--d-press) ease-out;
-  }
-  .sheet__close:hover {
-    background: var(--glass-hover);
-  }
-  .sheet__close:active {
-    transform: scale(0.94);
-  }
-  .sheet__close :global(svg) {
-    width: 20px;
-    height: 20px;
-  }
-
   /* Its picture across the top, settling into the sheet. */
   .sheet__art {
     position: relative;
@@ -287,20 +182,5 @@ const titleId = `sheet-${j.id}-title`;
       width: 1px;
       background: rgb(243 242 238 / 0.08);
     }
-  }
-
-  /* Without the script, each sheet sits in the page under the jobs. */
-  :global(html:not(.js)) .sheet {
-    position: static;
-    display: block;
-    height: auto;
-    padding: 0;
-    margin-top: 24px;
-  }
-  :global(html:not(.js)) .sheet__panel {
-    height: auto;
-  }
-  :global(html:not(.js)) .sheet__close {
-    display: none;
   }
 </style>

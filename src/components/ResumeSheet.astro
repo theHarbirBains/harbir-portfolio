@@ -1,0 +1,135 @@
+---
+// The resume's sheet: what the opening page's Resume opens (HeroBanner.astro), growing out of it
+// and back into it (a Sheet). Its title and the one action, Download PDF, over his resume's page
+// on paper. The page is a picture of the PDF (a phone can't show a PDF inside a page;
+// tools/resume-page.py makes it), fetched only once the resume is wanted.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import Sheet from './Sheet.astro';
+import resumePage from '../assets/resume-page.png';
+import { person } from '../data/site';
+---
+
+<Sheet width="940px" aria-labelledby="resume-title" data-resume-sheet>
+  <div class="resume" data-sheet-content>
+    <header class="resume__head">
+      <h2 class="resume__title" id="resume-title">Resume</h2>
+      <a class="pill pill--primary pill--sm" href={person.resume} download>Download PDF<Icon name="download" /></a>
+    </header>
+    <div class="resume__paper" data-resume-paper>
+      <Image
+        src={resumePage}
+        alt="Harbir Bains’s resume. Download the PDF to read its text."
+        widths={[860, 1290, 1700]}
+        sizes="(min-width: 960px) 860px, calc(100vw - 52px)"
+        loading="lazy"
+        decoding="async"
+        class="resume__page"
+        data-resume-page
+      />
+      <p class="resume__fail">The page didn’t load. Download the PDF to read it.</p>
+    </div>
+  </div>
+</Sheet>
+
+<style>
+  .resume {
+    padding: clamp(16px, 3vw, 40px);
+  }
+  /* Its title and Download PDF across the top, clear of the close button in the corner. */
+  .resume__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    min-height: 46px;
+    padding-right: 60px;
+  }
+  .resume__title {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 820;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  /* The page, laid on the sheet: paper-white, its corners just softened, a long low shadow. */
+  .resume__paper {
+    position: relative;
+    max-width: 860px;
+    margin: clamp(18px, 2.6vw, 30px) auto 0;
+    aspect-ratio: 1700 / 2200;
+    border-radius: 6px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 34px 70px -30px rgb(0 0 0 / 0.85);
+  }
+  .resume__page {
+    display: block;
+    width: 100%;
+    height: auto;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  .resume__paper:global(.is-loaded) .resume__page {
+    opacity: 1;
+  }
+  /* If the picture can't be fetched, the paper says so. */
+  .resume__fail {
+    position: absolute;
+    inset: 0;
+    display: none;
+    place-content: center;
+    padding: 24px;
+    color: #55545a;
+    font-weight: 560;
+    text-align: center;
+  }
+  .resume__paper:global(.is-failed) .resume__fail {
+    display: grid;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .resume__page {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Opened by any Resume in the banner (it shows each twice as it goes round), growing out of the
+  // one chosen and shrinking back into it (sheet.ts). The page is fetched as a Resume is pointed
+  // at, touched or focused, so it's usually there before the sheet is.
+  import { prefersReducedMotion } from '../scripts/frame';
+  import { closeSheet, openSheet, wireSheet } from '../scripts/sheet';
+
+  const sheet = document.querySelector<HTMLDialogElement>('[data-resume-sheet]');
+  const openers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-resume-open]'));
+  const paper = sheet?.querySelector<HTMLElement>('[data-resume-paper]');
+  const page = sheet?.querySelector<HTMLImageElement>('[data-resume-page]');
+
+  if (sheet && openers.length) {
+    const reduce = prefersReducedMotion();
+    let from = openers[0];
+
+    const want = () => {
+      if (page?.loading === 'lazy') page.loading = 'eager';
+    };
+    if (page && paper) {
+      const loaded = () => paper.classList.add('is-loaded');
+      if (page.complete && page.naturalWidth) loaded();
+      page.addEventListener('load', loaded);
+      page.addEventListener('error', () => paper.classList.add('is-failed'));
+    }
+
+    openers.forEach((b) => {
+      for (const type of ['pointerenter', 'focus', 'touchstart']) {
+        b.addEventListener(type, want, { once: true, passive: true });
+      }
+      b.addEventListener('click', () => {
+        if (sheet.open) return;
+        from = b;
+        want();
+        openSheet(sheet, b.getBoundingClientRect(), reduce);
+      });
+    });
+    wireSheet(sheet, () => closeSheet(sheet, from.getBoundingClientRect(), reduce));
+  }
+</script>

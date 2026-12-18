@@ -1,10 +1,14 @@
 ---
 // The opening page: his sunset (its clouds moving), he on the right, his name and who he is on
-// the left, then, as you scroll, his name in the middle with his statement and the prints of the
-// gym, his degree and his guitar (scripts/hero.ts, scripts/clouds.ts).
+// the left, and in the bottom left a banner of his LinkedIn, GitHub and resume passing slowly by
+// (HeroBanner.astro; its Resume opens ResumeSheet.astro); then, as you scroll, his name in the
+// middle with his statement and the prints of the gym, his degree and his guitar
+// (scripts/hero.ts, scripts/clouds.ts).
 import { Image } from 'astro:assets';
 import Frame from './Frame.astro';
+import HeroBanner from './HeroBanner.astro';
 import Portrait from './Portrait.astro';
+import ResumeSheet from './ResumeSheet.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import sunsetPhoto from '../assets/hero-mountains.jpg';
 import sunsetFlow from '../assets/hero-mountains-flow.png';
@@ -97,6 +101,9 @@ const prints = [
       <p class="hero__who">Developer. Creator. Entrepreneur.</p>
     </div>
 
+    <!-- In the bottom left, his LinkedIn, GitHub and resume, passing slowly by. -->
+    <HeroBanner />
+
     <!-- The ground: the land fades into the page, over the leaves and under the words. -->
     <div class="hero__fog" data-fog aria-hidden="true"></div>
 
@@ -158,6 +165,7 @@ const prints = [
     </div>
 
   </div>
+  <ResumeSheet />
 </section>
 
 <style>
@@ -177,6 +185,9 @@ const prints = [
     /* Where his words start, and how much of the top a bar takes (the nav, or the top bar). */
     --words-top: 49svh;
     --clear: 64px;
+    /* How far up the banner sits (HeroBanner.astro), and its height. */
+    --banner-y: max(16px, 2.6svh);
+    --banner-h: 46px;
     /* His name's size in its place over his words (before you scroll it's in the left column,
        scaled to fit it: scripts/hero.ts). */
     --ns: min(15vw, 9.5svh);
@@ -316,7 +327,8 @@ const prints = [
     z-index: 4;
     left: var(--gutter);
     right: var(--gutter);
-    bottom: max(28px, 7svh);
+    /* Over the banner. */
+    bottom: calc(var(--banner-y) + var(--banner-h) + max(14px, 2svh));
     will-change: transform, opacity;
   }
   .hero__who {
@@ -523,6 +535,7 @@ const prints = [
 
   @media (min-width: 980px) {
     .hero__stage {
+      --banner-y: max(26px, 5svh);
       --words-top: 57svh;
       --ns: min(10.4vw, 15svh);
     }
