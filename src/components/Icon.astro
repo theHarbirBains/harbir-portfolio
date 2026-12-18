@@ -13,6 +13,8 @@ type Name =
   | 'pin'
   | 'close'
   | 'file'
+  | 'expand'
+  | 'user'
   | 'linkedin'
   | 'github';
 interface Props {
@@ -71,6 +73,15 @@ const { name, class: className, ...rest } = Astro.props;
       <>
         <path d="M14 3.5H7.5A2.5 2.5 0 0 0 5 6v12a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18V8.5Z" />
         <path d="M14 3.5V7a1.5 1.5 0 0 0 1.5 1.5H19M8.5 13h7M8.5 16.5h4.5" />
+      </>
+    )
+  }
+  {name === 'expand' && <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />}
+  {
+    name === 'user' && (
+      <>
+        <circle cx="12" cy="8.5" r="3.5" />
+        <path d="M5 20a7 7 0 0 1 14 0" />
       </>
     )
   }

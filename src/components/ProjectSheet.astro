@@ -1,0 +1,242 @@
+---
+// A project's sheet: what its card's Expand opens, filling the screen (a Sheet, growing out of the
+// card and back into it: ProjectCarousel.astro). Its picture across the top, its name, what he did
+// and when, then its story: for Progresso, the decisions it's built on (eight, three of them
+// sketched), its stack and the way to its case study; for the rest, their lines and their link.
+// A part Harbir hasn't sent yet is a marked "to fill in" spot, never made-up text.
+import DecisionBoard from './DecisionBoard.astro';
+import Icon from './Icon.astro';
+import JobMeta from './JobMeta.astro';
+import ProjectArt from './ProjectArt.astro';
+import Sheet from './Sheet.astro';
+import ToFill from './ToFill.astro';
+import { decisions, person, progresso, type Project } from '../data/site';
+
+interface Props {
+  project: Project;
+  index: number;
+}
+const { project: p, index } = Astro.props;
+const titleId = `psheet-${p.id}-title`;
+const isProgresso = p.id === 'progresso';
+---
+
+<Sheet data-psheet={index} aria-labelledby={titleId} inline>
+  <div class="psheet__art">
+    <ProjectArt project={p} />
+  </div>
+
+  <div class="psheet__content" data-sheet-content>
+    <header class="psheet__head">
+      <h3 class="psheet__name" id={titleId}>{p.name}</h3>
+      <p class="psheet__role">
+        {p.role ? `${p.role} · ${p.kind}` : p.kind}
+      </p>
+      {p.draft && !p.role && <ToFill inline label={`Your role on the ${p.name} ${p.kind.toLowerCase()}, and when you built it`} />}
+      <JobMeta dates={p.dates} />
+      {
+        isProgresso && (
+          <ul class="psheet__chips">
+            <li class="chip">iPhone &amp; Android</li>
+            <li class="chip">{progresso.status}</li>
+          </ul>
+        )
+      }
+    </header>
+
+    {
+      isProgresso ? (
+        <div class="psheet__body">
+          <p class="lede psheet__lede">{progresso.summary}</p>
+          <p class="psheet__how">
+            Every behaviour in it is a decision about the person using it, and each one is written down with its
+            reason. Here are eight.
+          </p>
+          <div class="psheet__cols">
+            <div class="psheet__board">
+              <DecisionBoard />
+              <p class="label psheet__note">
+                Screens of the app in use are on their way. Until then, I’m happy to{' '}
+                <a class="blue" href={`mailto:${person.email}?subject=Progresso%20walkthrough`}>
+                  walk you through it
+                </a>
+                .
+              </p>
+            </div>
+            <ol class="decisions">
+              {decisions.map((d) => (
+                <li class="decision">
+                  <h4 class="decision__title">{d.title}</h4>
+                  <p class="decision__why">{d.why}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <div class="psheet__foot">
+            <ul class="psheet__chips" aria-label="Built with">
+              {progresso.stack.map((s) => (
+                <li class="chip">{s}</li>
+              ))}
+            </ul>
+            <a class="arrow-link" href="/progresso">
+              How it’s built, and why
+              <Icon name="arrow-right" />
+            </a>
+          </div>
+        </div>
+      ) : (
+        <div class="psheet__body">
+          {p.lines.length ? (
+            <ul class="dash-list psheet__lines">
+              {p.lines.map((l) => (
+                <li>{l}</li>
+              ))}
+            </ul>
+          ) : (
+            p.draft && <ToFill label={`What the ${p.name} ${p.kind.toLowerCase()} does, and what you built for it`} />
+          )}
+          {p.link ? (
+            <a class="arrow-link psheet__link" href={p.link} rel="noopener" target="_blank">
+              See {p.name}
+              <Icon name="arrow-up-right" />
+            </a>
+          ) : (
+            p.draft && <ToFill label={`The ${p.kind.toLowerCase()}’s address, to link to it`} />
+          )}
+          {!p.screen && <p class="label psheet__note">The picture is a sketch with sample data. Real screens are on their way.</p>}
+        </div>
+      )
+    }
+  </div>
+</Sheet>
+
+<style>
+  /* Its picture across the top, settling into the sheet. */
+  .psheet__art {
+    position: relative;
+    height: clamp(190px, 34vh, 320px);
+    overflow: hidden;
+    border-radius: 26px 26px 0 0;
+  }
+  .psheet__art::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 36%;
+    background: linear-gradient(180deg, transparent, rgb(36 37 43 / 0.92));
+    pointer-events: none;
+  }
+  .psheet__content {
+    padding: clamp(26px, 3.4vw, 44px) clamp(20px, 4vw, 56px) clamp(28px, 4vw, 56px);
+  }
+  .psheet__name {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+    font-weight: 840;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+  .psheet__role {
+    margin-top: 10px;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    font-weight: 560;
+  }
+  .psheet__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .psheet__body {
+    margin-top: clamp(28px, 3.4vw, 44px);
+    padding-top: clamp(26px, 3vw, 40px);
+    border-top: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .psheet__lede {
+    max-width: 34ch;
+  }
+  .psheet__how {
+    max-width: 52ch;
+    margin-top: 16px;
+    color: var(--ink-2);
+    font-size: 1.125rem;
+  }
+  .psheet__cols {
+    display: grid;
+    gap: 40px;
+    margin-top: clamp(28px, 3.4vw, 44px);
+  }
+  .psheet__board {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+  }
+  .psheet__note {
+    max-width: 44ch;
+    margin-top: 18px;
+    font-size: 0.875rem;
+  }
+  .psheet__board .psheet__note {
+    margin-top: 0;
+  }
+  .psheet__note a {
+    font-weight: 600;
+  }
+  .decisions {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .decision {
+    display: grid;
+    gap: 8px;
+    padding: 22px 0;
+    border-top: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .decision:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .decision__title {
+    font-size: clamp(1.25rem, 1.9vw, 1.625rem);
+    font-weight: 760;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .decision__why {
+    max-width: 52ch;
+    color: var(--ink-2);
+  }
+  .psheet__foot {
+    display: grid;
+    gap: 22px;
+    margin-top: clamp(28px, 3.4vw, 44px);
+    padding-top: clamp(24px, 3vw, 36px);
+    border-top: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .psheet__foot .psheet__chips {
+    margin-top: 0;
+  }
+  .psheet__lines {
+    gap: 10px;
+    color: var(--ink-2);
+    font-size: 1.0625rem;
+  }
+  .psheet__link {
+    margin-top: 22px;
+  }
+  @media (min-width: 980px) {
+    .psheet__cols {
+      grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr);
+      gap: clamp(40px, 5vw, 80px);
+    }
+    .psheet__board {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+    }
+  }
+</style>

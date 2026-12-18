@@ -1,0 +1,290 @@
+---
+// A project's picture, filling whatever holds it (a card on the Projects ring, or the top of its
+// sheet): Progresso's mark on its own ground with its amber glow; SDM World Cup's bracket, drawing
+// its winners' path as it comes to the front; StockFlow's stock, its counts ticking while it's on
+// screen; or a website as a browser window round its owner's mark. The sketches are sample data.
+import { Image } from 'astro:assets';
+import pMark from '../assets/progresso-p.png';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+---
+
+<div class:list={['art', `art--${p.art}`]} aria-hidden="true">
+  {
+    p.screen ? (
+      <img class="art__screen" src={p.screen} alt="" loading="lazy" />
+    ) : p.art === 'progresso' ? (
+      <Image src={pMark} alt="" widths={[240, 480]} sizes="200px" class="art__mark" loading="lazy" />
+    ) : p.art === 'site' && p.site ? (
+      <div class="browser">
+        <div class="browser__bar">
+          <i />
+          <i />
+          <i />
+          <span class="browser__url" />
+        </div>
+        <div class="browser__page" style={`background: ${p.site.ground}`}>
+          <Image src={p.site.mark} alt="" widths={[400, 800]} sizes="400px" class="browser__mark" loading="lazy" />
+        </div>
+      </div>
+    ) : p.art === 'bracket' ? (
+      <svg viewBox="0 0 280 120" class="bracket">
+        <g class="bracket__lines">
+          <path d="M64 13H82V39H100M64 39H82M64 79H82V105H100M64 105H82M164 39H182V72H200M164 105H182V72" />
+        </g>
+        <path class="bracket__win" pathLength="1" d="M64 79H82V105H100M164 105H182V72H200" />
+        <g class="bracket__slots">
+          <rect x="0" y="6" width="64" height="14" rx="7" />
+          <rect x="0" y="32" width="64" height="14" rx="7" />
+          <rect x="0" y="72" width="64" height="14" rx="7" class="win" />
+          <rect x="0" y="98" width="64" height="14" rx="7" />
+          <rect x="100" y="32" width="64" height="14" rx="7" />
+          <rect x="100" y="98" width="64" height="14" rx="7" class="win" />
+        </g>
+        <rect x="200" y="63" width="76" height="18" rx="9" class="bracket__champ" />
+      </svg>
+    ) : (
+      <div class="stock" data-stock>
+        <div class="stock__row stock__head">
+          <span>Item</span>
+          <span>On hand</span>
+        </div>
+        <div class="stock__row" data-item data-low="20" data-restock="260">
+          <span>Shipping boxes</span>
+          <b class="tnum">248</b>
+          <em>Low</em>
+        </div>
+        <div class="stock__row is-low" data-item data-low="15" data-restock="40">
+          <span>Label rolls</span>
+          <b class="tnum">12</b>
+          <em>Low</em>
+        </div>
+        <div class="stock__row" data-item data-low="15" data-restock="90">
+          <span>Packing tape</span>
+          <b class="tnum">86</b>
+          <em>Low</em>
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .art {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 9% 9% 14%;
+    background:
+      radial-gradient(80% 70% at 50% 100%, rgb(var(--blueprint-ink-rgb) / 0.16), transparent 70%),
+      #1a1b21;
+  }
+  .art__screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Progresso: its mark on its own ground, its amber glowing behind it (the app icon's look). */
+  .art--progresso {
+    background:
+      radial-gradient(55% 50% at 50% 46%, rgb(var(--amber-rgb) / 0.34), transparent 72%),
+      var(--progresso);
+  }
+  .art--progresso :global(.art__mark) {
+    width: min(46%, 200px);
+    height: auto;
+    filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5));
+  }
+
+  /* A website: a browser window (its three dots, an address bar left blank), its page the owner's
+     mark on its own ground. */
+  .art--site {
+    padding: 8% 8% 13%;
+  }
+  .browser {
+    width: 100%;
+    max-width: 400px;
+    overflow: hidden;
+    border-radius: 12px;
+    background: var(--tile-2);
+    box-shadow:
+      0 0 0 1px rgb(243 242 238 / 0.06),
+      0 18px 40px -20px rgb(0 0 0 / 0.8);
+  }
+  .browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    height: 24px;
+    padding: 0 10px;
+  }
+  .browser__bar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--tile-3);
+  }
+  .browser__url {
+    flex: 1;
+    height: 11px;
+    margin-left: 8px;
+    border-radius: 999px;
+    background: var(--tile-3);
+  }
+  .browser__page {
+    aspect-ratio: 16 / 10;
+  }
+  .browser__page :global(.browser__mark) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* SDM World Cup: a bracket, drawing its winners' path, then crowning the champion. */
+  .bracket {
+    width: 100%;
+    max-width: 380px;
+    height: auto;
+  }
+  .bracket__lines path {
+    fill: none;
+    stroke: var(--rule-strong);
+    stroke-width: 1.5;
+  }
+  .bracket__win {
+    fill: none;
+    stroke: var(--select);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .bracket__slots rect {
+    fill: var(--tile-3);
+  }
+  .bracket__slots rect.win {
+    fill: var(--win);
+    stroke: var(--select);
+    stroke-width: 1.5;
+  }
+  .bracket__champ {
+    fill: var(--yellow);
+    opacity: 0;
+  }
+  /* It plays as its card comes to the front, and in its open sheet. */
+  :global(.is-front) .bracket__win,
+  :global(dialog[open]) .bracket__win {
+    animation: bracket-draw 1.1s 0.2s var(--ease-in-out) both;
+  }
+  :global(.is-front) .bracket__champ,
+  :global(dialog[open]) .bracket__champ {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: bracket-crown 0.5s 1.2s var(--ease-spring) both;
+  }
+  @keyframes bracket-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes bracket-crown {
+    from {
+      opacity: 0;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  /* Where it can't play, it shows as it ends. */
+  @media (prefers-reduced-motion: reduce) {
+    .bracket__win {
+      stroke-dashoffset: 0;
+    }
+    .bracket__champ {
+      opacity: 1;
+    }
+  }
+
+  /* StockFlow: a few stock rows, a count changing now and then (scripts in ProjectCarousel). */
+  .stock {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .stock__row {
+    display: grid;
+    grid-template-columns: 1fr 48px 40px;
+    align-items: center;
+    gap: 10px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: var(--r-field);
+    background: var(--tile-2);
+    transition: background-color 0.6s ease;
+  }
+  .stock__head {
+    height: 20px;
+    background: transparent;
+    font-size: 0.6875rem;
+    color: var(--ink-3);
+    font-weight: 560;
+  }
+  .stock__head span:last-child {
+    grid-column: 2 / span 2;
+  }
+  .stock__row > span {
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+  }
+  .stock__row b {
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-align: right;
+  }
+  /* A count that changes flashes its row and rolls its number in. */
+  .stock__row:global(.is-tick) {
+    background: rgb(var(--blueprint-ink-rgb) / 0.12);
+    transition: none;
+  }
+  .stock__row:global(.is-tick) b {
+    animation: count-in 0.45s var(--ease-out);
+  }
+  @keyframes count-in {
+    from {
+      opacity: 0;
+      transform: translateY(45%);
+    }
+  }
+  .stock__row em {
+    font-style: normal;
+    font-size: 0.625rem;
+    font-weight: 700;
+    color: var(--on-yellow);
+    background: var(--yellow);
+    border-radius: 999px;
+    padding: 2px 6px;
+    justify-self: end;
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s var(--ease-spring);
+  }
+  .stock__row:global(.is-low) em {
+    opacity: 1;
+    transform: none;
+  }
+</style>

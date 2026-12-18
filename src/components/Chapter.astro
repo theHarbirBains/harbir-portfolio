@@ -6,14 +6,13 @@ interface Props {
   title: string;
   index?: { id: string; label: string }[];
   class?: string;
-  flip?: boolean;
   /** Title over the content instead of beside it, for chapters that need the full width. */
   wide?: boolean;
 }
-const { id, title, index = [], class: className, flip = false, wide = false } = Astro.props;
+const { id, title, index = [], class: className, wide = false } = Astro.props;
 ---
 
-<section class:list={['chapter', { 'chapter--wide': wide }, className]} id={id} aria-labelledby={`${id}-title`} data-flip={flip ? '' : undefined}>
+<section class:list={['chapter', { 'chapter--wide': wide }, className]} id={id} aria-labelledby={`${id}-title`}>
   <div class="chapter__grid wrap">
     <div class="chapter__side">
       <h2 class="chapter__title" id={`${id}-title`} data-chapter-title>{title}</h2>

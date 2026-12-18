@@ -105,10 +105,17 @@ export type Project = {
   kind: string;
   dates?: string;
   role?: string;
+  /** Where it stands (Progresso: in TestFlight). */
+  status?: string;
+  /** Its card's line; without one, the card has its first two lines. */
+  blurb?: string;
   lines: string[];
+  /** Its picture (ProjectArt.astro): Progresso's mark on its own ground, SDM's bracket, StockFlow's
+   *  stock, or a website's browser window round its owner's mark (`site`). */
+  art: 'progresso' | 'bracket' | 'stock' | 'site';
   // The screen's place: a picture in public/ (e.g. /sdm.png) replaces the sketch.
   screen?: string;
-  // A website: sketched as a browser window round its owner's mark (on the mark's own ground).
+  // A website's owner's mark, on the mark's own ground.
   site?: { mark: ImageMetadata; ground: string };
   // A live link or public repo, if there is one.
   link?: string;
@@ -116,13 +123,26 @@ export type Project = {
   draft?: boolean;
 };
 
+// Every project, in the order the Projects ring shows them: Progresso first.
 export const projects: Project[] = [
+  {
+    id: 'progresso',
+    name: 'Progresso',
+    kind: 'Fitness app',
+    dates: progresso.since,
+    role: 'Team lead & developer',
+    status: progresso.status,
+    blurb: 'A fitness app for iPhone and Android: workouts, food, progress and the people you train with.',
+    lines: [],
+    art: 'progresso',
+  },
   {
     id: 'sdm',
     name: 'SDM World Cup',
     kind: 'Tournament app',
     dates: 'Jun – Jul 2026',
     role: 'Full-stack developer',
+    art: 'bracket',
     lines: [
       'Used by 60+ people across three Shoppers Drug Mart stores.',
       'Automates sign-ups, brackets and scoring.',
@@ -135,6 +155,7 @@ export const projects: Project[] = [
     kind: 'Inventory platform',
     dates: 'Aug – Oct 2026',
     role: 'Full-stack developer',
+    art: 'stock',
     lines: [
       'Frontend, backend, database and sign-in, built end to end.',
       'PostgreSQL for stock, users, roles and day-to-day records.',
@@ -146,6 +167,7 @@ export const projects: Project[] = [
     name: 'RahimStudios',
     kind: 'Website',
     lines: [],
+    art: 'site',
     site: { mark: rahimstudiosMark, ground: '#160d01' },
     draft: true,
   },
