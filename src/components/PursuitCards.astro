@@ -1,7 +1,7 @@
 ---
 // Beyond Code's cards (after a reference Harbir sent): one per side hustle, in his order, each its
 // picture (PursuitArt.astro: his own photo where he's sent one, else its glyph drawn large), its
-// glyph in a round glass tile, its name and its line. A card opens the hustle's sheet
+// glyph in a round glass tile and its name (its line is in its sheet). A card opens the hustle's sheet
 // (HustleSheet.astro), growing out of the card and back into it. Pointed at, the picture eases in
 // a little and the page's selection frame comes round it.
 // The first card stands two rows tall, the shape of his photo, so all of him shows; the rest fill
@@ -33,7 +33,6 @@ const { items } = Astro.props;
                 </span>
               )}
               <span class="pursuit__name">{h.title}</span>
-              <span class="pursuit__line">{h.summary}</span>
             </span>
           </button>
         </li>
@@ -148,16 +147,6 @@ const { items } = Astro.props;
     letter-spacing: -0.025em;
     line-height: 1.1;
   }
-  .pursuit__line {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    color: var(--ink-2);
-    font-size: 0.9375rem;
-    line-height: 1.45;
-  }
   /* Pointed at: the picture eases in and the card lifts. */
   @media (hover: hover) and (pointer: fine) {
     .pursuit__card:hover {
@@ -174,7 +163,7 @@ const { items } = Astro.props;
     translate: 0 0;
   }
 
-  /* A small card (two across on a phone): its words smaller, its line left for its sheet. */
+  /* A small card (two across on a phone): its words smaller. */
   @container pursuits (max-width: 559px) {
     .pursuit__body {
       gap: 4px;
@@ -191,9 +180,6 @@ const { items } = Astro.props;
     }
     .pursuit__name {
       font-size: 1.0625rem;
-    }
-    .pursuit__line {
-      display: none;
     }
   }
   /* Wide: the first card two rows tall at its photo's 3:4, the other six in the two rows beside it,
