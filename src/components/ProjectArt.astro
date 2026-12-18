@@ -1,7 +1,7 @@
 ---
-// A project's picture, filling whatever holds it (a card on the Projects ring, or the top of its
+// A project's picture, filling whatever holds it (its tile in the Projects grid, or the top of its
 // sheet): Progresso's mark on its own ground with its amber glow; SDM World Cup's bracket, drawing
-// its winners' path as it comes to the front; StockFlow's stock, its counts ticking while it's on
+// its winners' path as it shows; StockFlow's stock, its counts ticking while it's on
 // screen; or a website as a browser window round its owner's mark. The sketches are sample data.
 import { Image } from 'astro:assets';
 import pMark from '../assets/progresso-p.png';
@@ -180,14 +180,11 @@ const { project: p } = Astro.props;
     fill: var(--yellow);
     opacity: 0;
   }
-  /* It plays in its tile as the grid of all of them shows, as its card comes to the front, and in
-     its open sheet. */
-  :global(.is-front) .bracket__win,
+  /* It plays in its tile and in its open sheet. */
   :global(.ptile) .bracket__win,
   :global(dialog[open]) .bracket__win {
     animation: bracket-draw 1.1s 0.2s var(--ease-in-out) both;
   }
-  :global(.is-front) .bracket__champ,
   :global(.ptile) .bracket__champ,
   :global(dialog[open]) .bracket__champ {
     transform-box: fill-box;

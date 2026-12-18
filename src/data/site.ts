@@ -107,8 +107,6 @@ export type Project = {
   role?: string;
   /** Where it stands (Progresso: in TestFlight). */
   status?: string;
-  /** Its card's line; without one, the card has its first two lines. */
-  blurb?: string;
   lines: string[];
   /** Its picture (ProjectArt.astro): Progresso's mark on its own ground, SDM's bracket, StockFlow's
    *  stock, or a website's browser window round its owner's mark (`site`). */
@@ -123,7 +121,7 @@ export type Project = {
   draft?: boolean;
 };
 
-// Every project, in the order the Projects ring shows them: Progresso first.
+// Every project, in the order the Projects grid shows them: Progresso first.
 export const projects: Project[] = [
   {
     id: 'progresso',
@@ -132,7 +130,6 @@ export const projects: Project[] = [
     dates: progresso.since,
     role: 'Team lead & developer',
     status: progresso.status,
-    blurb: 'A fitness app for iPhone and Android: workouts, food, progress and the people you train with.',
     lines: [],
     art: 'progresso',
   },
