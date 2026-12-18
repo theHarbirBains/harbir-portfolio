@@ -9,7 +9,6 @@ import { hustles } from '../data/site';
 
 <!-- ============ Beyond Code: his side hustles, a card each, then a section each ============ -->
 <Chapter id="beyond-code" title="Beyond Code" index={hustles.map((h) => ({ id: h.id, label: h.title, icon: h.icon }))}>
-  <p class="hustles__lede">What I do outside of my day job. Choose one to read about it.</p>
   <PursuitCards items={hustles} />
   <div class="stories" data-rail data-scroll-select>
     <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
@@ -18,14 +17,6 @@ import { hustles } from '../data/site';
 </Chapter>
 
 <style>
-  /* ---------- Beyond Code (his side hustles) ---------- */
-  .hustles__lede {
-    margin-bottom: 28px;
-    max-width: 44ch;
-    color: var(--ink-2);
-    font-size: 1.125rem;
-  }
-
   /* ---------- Stories with their timeline rail ---------- */
   .stories {
     position: relative;
