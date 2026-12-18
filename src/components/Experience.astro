@@ -32,10 +32,12 @@ import { jobs, education, toolkit } from '../data/site';
 </Chapter>
 
 <style>
+  /* Centred under the jobs' carousel, its words centred in it. */
   .edu {
     max-width: 820px;
-    margin-top: clamp(48px, 6vw, 80px);
+    margin: clamp(48px, 6vw, 80px) auto 0;
     padding: 26px;
+    text-align: center;
   }
   .edu__title {
     font-size: 1.25rem;
@@ -54,7 +56,7 @@ import { jobs, education, toolkit } from '../data/site';
     color: var(--ink-3);
   }
   .edu__line {
-    margin-top: 12px;
+    margin: 12px auto 0;
     color: var(--ink-2);
     max-width: 56ch;
   }

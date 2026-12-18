@@ -36,8 +36,6 @@ const { id, title, index = [], class: className, wide = false } = Astro.props;
       <slot />
     </div>
   </div>
-  <!-- Anything that needs the whole width, after the chapter's columns (About's philosophy). -->
-  <slot name="after" />
 </section>
 
 <style>

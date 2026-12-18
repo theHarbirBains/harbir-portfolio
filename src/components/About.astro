@@ -1,8 +1,7 @@
 ---
-// About: his photo beside his own words and a few facts, closing with his philosophy.
+// About: his photo beside his own words and a few facts.
 import { Image } from 'astro:assets';
 import Chapter from './Chapter.astro';
-import Philosophy from './Philosophy.astro';
 import aboutPhoto from '../assets/harbir-about.jpg';
 import { person } from '../data/site';
 ---
@@ -64,7 +63,6 @@ import { person } from '../data/site';
       </div>
     </dl>
   </div>
-  <Philosophy slot="after" />
 </Chapter>
 
 <style>
