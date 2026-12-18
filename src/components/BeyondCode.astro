@@ -1,15 +1,16 @@
 ---
-// Beyond Code: his side hustles, a folder each, then a section each along a timeline.
+// Beyond Code: his side hustles, a card each (PursuitCards.astro), then a section each along a
+// timeline; beside them the chapter's index, each with its glyph.
 import Chapter from './Chapter.astro';
-import Folders from './Folders.astro';
+import PursuitCards from './PursuitCards.astro';
 import StorySection from './StorySection.astro';
 import { hustles } from '../data/site';
 ---
 
-<!-- ============ Beyond Code: his side hustles, a folder each, then a section each ============ -->
-<Chapter id="beyond-code" title="Beyond Code" index={hustles.map((h) => ({ id: h.id, label: h.title }))}>
-  <p class="hustles__lede">What I do outside of my day job. Open a folder to jump to it.</p>
-  <Folders items={hustles} />
+<!-- ============ Beyond Code: his side hustles, a card each, then a section each ============ -->
+<Chapter id="beyond-code" title="Beyond Code" index={hustles.map((h) => ({ id: h.id, label: h.title, icon: h.icon }))}>
+  <p class="hustles__lede">What I do outside of my day job. Choose one to read about it.</p>
+  <PursuitCards items={hustles} />
   <div class="stories" data-rail data-scroll-select>
     <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
     {hustles.map((h) => <StorySection story={h} kind="hustle" />)}

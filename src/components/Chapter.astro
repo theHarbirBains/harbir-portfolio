@@ -1,10 +1,14 @@
 ---
 // A chapter of the page: its big title slides into place as you arrive (the video's pinned
 // title), then stays beside its sections, with an index that lights the one you're reading.
+import type { ComponentProps } from 'astro/types';
+import Icon from './Icon.astro';
+
 interface Props {
   id: string;
   title: string;
-  index?: { id: string; label: string }[];
+  /** Its sections, for the index beside them; each with a glyph, or a dash. */
+  index?: { id: string; label: string; icon?: ComponentProps<typeof Icon>['name'] }[];
   class?: string;
   /** Title over the content instead of beside it, for chapters that need the full width. */
   wide?: boolean;
@@ -21,7 +25,12 @@ const { id, title, index = [], class: className, wide = false } = Astro.props;
           <ol class="chapter__index" aria-label={`${title}: sections`}>
             {index.map((s) => (
               <li>
-                <a href={`#${s.id}`} data-subnav={s.id}>
+                <a href={`#${s.id}`} data-subnav={s.id} class:list={{ 'has-icon': s.icon }}>
+                  {s.icon && (
+                    <span class="chapter__icon">
+                      <Icon name={s.icon} />
+                    </span>
+                  )}
                   {s.label}
                 </a>
               </li>
@@ -93,6 +102,36 @@ const { id, title, index = [], class: className, wide = false } = Astro.props;
   .chapter__index a.is-on::before {
     width: 28px;
     background: var(--select);
+  }
+  /* With glyphs (Beyond Code): each in a small round tile in place of the dash, the one you're
+     reading ringed in Selection Blue. */
+  .chapter__index a.has-icon {
+    gap: 12px;
+    min-height: 42px;
+  }
+  .chapter__index a.has-icon::before {
+    display: none;
+  }
+  .chapter__icon {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.05);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    transition:
+      color 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .chapter__icon :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  .chapter__index a.is-on .chapter__icon {
+    color: var(--select);
+    box-shadow: inset 0 0 0 1.5px var(--select);
   }
   @media (min-width: 980px) {
     .chapter:not(.chapter--wide) .chapter__title {

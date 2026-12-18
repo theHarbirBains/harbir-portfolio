@@ -75,15 +75,9 @@
   /* Strong rules inside sketches */
   --rule-strong: #4a4a52;
   --win: #333a6c;
-  /* Folders and their paper pages */
-  --folder: #2b2b30;
-  --folder-front: #3a3a40;
-  --folder-front-2: #2c2c31;
-  --paper: #f1ece1;
-  --paper-2: #e6dfcf;
+  /* Paper, and the ink on it */
   --paper-3: #f6f1e6;
   --paper-ink: #26241f;
-  --paper-todo: #3b4a9a;
   /* A light blue for tints (a count that changes flashes in it) */
   --blueprint-ink-rgb: 150 172 255;
   /* Moonlight: the hero's night scene and the light it puts on him. */

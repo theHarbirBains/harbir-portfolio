@@ -1,6 +1,8 @@
 // Everything the site says lives here, so it can be changed in one place.
 // Every fact comes from Harbir's resume or Progresso's own documentation (see PRODUCT.md).
 import type { ImageMetadata } from 'astro';
+import guitarPhoto from '../assets/harbir-guitar.jpg';
+import gymPhoto from '../assets/harbir-gym.jpg';
 import inetcomStore from '../assets/inetcom-store.jpg';
 import rahimstudiosMark from '../assets/rahimstudios-mark.jpg';
 import shoppersStore from '../assets/shoppers-store.jpg';
@@ -190,6 +192,8 @@ export type Story = {
    *  by `zoom` about `focus` (x% y%) to its best part. */
   photo?: { src: ImageMetadata; zoom?: number; focus?: string; ground?: string };
   links?: { label: string; href: string }[];
+  /** A side hustle's glyph, on its card and in the chapter's index. */
+  icon?: 'waves' | 'life-buoy' | 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball' | 'footprints' | 'window';
   draft?: boolean;
 };
 
@@ -265,16 +269,17 @@ const hustle = (id: string, title: string, summary: string, extra: Partial<Story
   ...extra,
 });
 
+// Each with its glyph; the two he has photos for (his own) show them on their cards.
 export const hustles: Story[] = [
-  hustle('swim', 'Swim instructor', 'Teaching people to swim.'),
-  hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.'),
-  hustle('tutor', 'Tutor', 'The tutoring I do.'),
-  hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { links: [] }),
-  hustle('training', 'Personal training', 'The personal training I do.'),
-  hustle('detailing', 'Car detailing', 'The car detailing I do.'),
-  hustle('basketball', 'Basketball', 'The basketball I play.'),
-  hustle('running', 'Running', 'The running I do.'),
-  hustle('websites', 'Websites I’ve built', 'Other websites I’ve built.', { links: [] }),
+  hustle('swim', 'Swim instructor', 'Teaching people to swim.', { icon: 'waves' }),
+  hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.', { icon: 'life-buoy' }),
+  hustle('tutor', 'Tutor', 'The tutoring I do.', { icon: 'cap' }),
+  hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 15%' } }),
+  hustle('training', 'Personal training', 'The personal training I do.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 7%' } }),
+  hustle('detailing', 'Car detailing', 'The car detailing I do.', { icon: 'car' }),
+  hustle('basketball', 'Basketball', 'The basketball I play.', { icon: 'basketball' }),
+  hustle('running', 'Running', 'The running I do.', { icon: 'footprints' }),
+  hustle('websites', 'Websites I’ve built', 'Other websites I’ve built.', { icon: 'window', links: [] }),
 ];
 
 // Social accounts beyond LinkedIn and GitHub (guitar and the rest), as Harbir sends them.
