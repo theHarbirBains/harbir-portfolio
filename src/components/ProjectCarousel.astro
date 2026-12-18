@@ -14,8 +14,8 @@ import ProjectSheet from './ProjectSheet.astro';
 import { projects } from '../data/site';
 
 const n = projects.length;
-// A card's line: its own, else its first two.
-const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines.slice(0, 2).join(' ');
+// A card's line: its own, else its first.
+const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
 ---
 
 <div class="ring" data-ring aria-roledescription="carousel" aria-label="Projects">
@@ -94,9 +94,11 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines.slice(0, 2)
 
 <style>
   .ring {
-    /* A card's size: the ring is built round it (scripts/ring.ts measures it). */
-    --pw: clamp(258px, 24vw, 336px);
+    /* A card's size: the ring is built round it (scripts/ring.ts measures it). As wide as a
+       quarter of the screen, never so tall the ring and its bar can't share the screen. */
+    --pw: clamp(258px, min(24vw, 44svh), 380px);
     --ph: calc(var(--pw) * 1.42);
+    --stage-pad: 18px;
     position: relative;
     margin-top: clamp(8px, 2vw, 24px);
   }
@@ -104,7 +106,7 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines.slice(0, 2)
   /* The stage the ring turns on: wide as the page, a soft pool of light on the floor under it. */
   .ring__stage {
     position: relative;
-    height: calc(var(--ph) + 56px);
+    height: calc(var(--ph) + var(--stage-pad) * 3);
     margin-inline: calc(var(--gutter) * -1);
     perspective: 1500px;
     perspective-origin: 50% 42%;
@@ -133,7 +135,8 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines.slice(0, 2)
   /* A card: glass, the picture fading into it from the top. Placed round the ring by the script. */
   .pcard {
     position: absolute;
-    top: 18px;
+    top: var(--stage-pad);
+    container: pcard / inline-size;
     left: 50%;
     width: var(--pw);
     height: var(--ph);
@@ -181,13 +184,11 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines.slice(0, 2)
     flex: none;
     height: 54%;
   }
-  /* A phone's smaller card: a shorter picture, so its words keep their room. */
-  @media (max-width: 600px) {
-    .pcard__art {
-      height: 46%;
-    }
-    .pcard__body {
-      padding: 2px 18px 18px;
+  /* A phone on its side: the cards sized to its height, so a card and the bar fit on it. */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .ring {
+      --pw: clamp(180px, calc((100svh - 150px) / 1.42), 258px);
+      --stage-pad: 8px;
     }
   }
   /* The picture fades into the glass. */
@@ -277,6 +278,8 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines.slice(0, 2)
     line-height: 1.45;
   }
   .pcard__blurb--todo {
+    display: block;
+    overflow: visible;
     color: var(--ink-3);
   }
   .pcard__blurb--todo .layer-tag {
@@ -303,6 +306,43 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines.slice(0, 2)
     flex: none;
   }
 
+  /* A smaller card: a shorter picture and smaller words, so they keep their room; the smallest (a
+     phone on its side) its name, dates and role alone. */
+  @container pcard (max-width: 300px) {
+    .pcard__art {
+      height: 46%;
+    }
+    .pcard__body {
+      gap: 8px;
+      padding: 2px 16px 16px;
+    }
+    .pcard__blurb {
+      font-size: 0.8125rem;
+    }
+  }
+  @container pcard (max-width: 220px) {
+    .pcard__art {
+      height: 44%;
+    }
+    .pcard__expand {
+      top: 10px;
+      left: 10px;
+      min-height: 28px;
+      font-size: 0.75rem;
+    }
+    .pcard__body {
+      padding: 2px 14px 14px;
+    }
+    .pcard__name {
+      font-size: 1.0625rem;
+    }
+    .pcard__blurb {
+      display: none;
+    }
+    .pcard__meta {
+      font-size: 0.75rem;
+    }
+  }
   /* The bar under the ring: back, what's in front, on. */
   .ring__bar {
     display: flex;

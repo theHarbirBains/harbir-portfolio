@@ -103,10 +103,11 @@ import { person } from '../data/site';
     line-height: 1.35;
   }
 
-  /* His photo under the title. On a phone it's 4:5, his whole height still in it; beside the
-     words (from 980px) it's the full 2:3, never taller than the screen leaves room for. */
+  /* His photo under the title. On a phone it's 4:5, his whole height still in it (and never taller
+     than the screen, for a phone on its side); beside the words (from 980px) it's the full 2:3,
+     never taller than the screen leaves room for. */
   .about-me {
-    width: min(100%, 400px);
+    width: min(100%, 400px, calc((100svh - 80px) * 4 / 5));
     margin: 28px 0 0;
   }
   .about-me__frame {

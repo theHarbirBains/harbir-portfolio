@@ -94,6 +94,12 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
   .ctile__value:hover {
     text-decoration: underline;
   }
+  /* The narrowest phones: a size down, so the email address stays whole. */
+  @media (max-width: 380px) {
+    .ctile__value {
+      font-size: 1rem;
+    }
+  }
   .ctile__link {
     display: inline-flex;
     align-items: center;

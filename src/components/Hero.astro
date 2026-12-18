@@ -218,7 +218,7 @@ const prints = [
     object-fit: cover;
     object-position: 30% 50%;
   }
-  @media (max-width: 979px) {
+  @media (max-width: 979px) and (orientation: portrait), (max-width: 979px) and (min-height: 521px) {
     .hero__bg-img {
       object-position: 66% 50%;
     }
@@ -313,7 +313,7 @@ const prints = [
     transform-origin: 50% 100%;
     will-change: transform, opacity;
   }
-  @media (min-width: 980px) {
+  @media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
     .hero__me {
       right: clamp(8px, 7vw, 140px);
       top: auto;
@@ -339,7 +339,7 @@ const prints = [
     letter-spacing: -0.02em;
     line-height: 1.2;
   }
-  @media (min-width: 980px) {
+  @media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
     .hero__intro {
       left: max(var(--gutter), 6vw);
       right: auto;
@@ -355,7 +355,7 @@ const prints = [
     background: linear-gradient(0deg, rgb(8 9 12 / 0.72), rgb(8 9 12 / 0.3) 38%, transparent 62%);
     pointer-events: none;
   }
-  @media (min-width: 980px) {
+  @media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
     .hero__shade {
       background: linear-gradient(90deg, rgb(8 9 12 / 0.6), rgb(8 9 12 / 0.32) 34%, transparent 60%);
     }
@@ -520,12 +520,12 @@ const prints = [
     line-height: 1.2;
   }
   .print__cap b {
-    font-size: clamp(0.625rem, 0.9vw, 0.8125rem);
+    font-size: clamp(0.6875rem, 0.95vw, 0.8125rem);
     font-weight: 720;
     letter-spacing: -0.005em;
   }
   .print__cap span {
-    font-size: clamp(0.5625rem, 0.8vw, 0.75rem);
+    font-size: clamp(0.6875rem, 0.85vw, 0.75rem);
     color: rgb(38 36 31 / 0.66);
   }
 
@@ -540,7 +540,7 @@ const prints = [
     translate: 0 72px;
   }
 
-  @media (min-width: 980px) {
+  @media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
     .hero__stage {
       --links-y: max(26px, 5svh);
       --words-top: 57svh;
@@ -567,9 +567,21 @@ const prints = [
     }
   }
   /* A short phone: the words start higher. */
-  @media (max-width: 979px) and (max-height: 700px) {
+  @media (max-width: 979px) and (max-height: 700px) and (orientation: portrait) {
     .hero__stage {
       --words-top: 46svh;
+    }
+  }
+  /* A phone turned on its side (short and wide): laid out as a wide screen (he on the right, his
+     name on the left: the queries above), the stage only as tall as the screen; once you scroll,
+     his name and statement sit in the middle, without the prints (there's no room for them). */
+  @media (orientation: landscape) and (max-height: 520px) {
+    .hero__stage {
+      --words-top: 30svh;
+      min-height: 0;
+    }
+    .prints {
+      display: none;
     }
   }
   @media (min-width: 1100px) {

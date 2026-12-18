@@ -46,7 +46,7 @@ const links = [
     bottom: var(--links-y, 16px);
     will-change: transform, opacity;
   }
-  @media (min-width: 980px) {
+  @media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
     .links {
       left: max(var(--gutter), 6vw);
     }

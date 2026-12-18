@@ -53,7 +53,8 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     runway = Math.max(1, hero.offsetHeight - vh);
     const left = words.offsetLeft + name.offsetLeft;
     const top = words.offsetTop + name.offsetTop;
-    const wide = vw >= 980;
+    // A wide screen, or a phone on its side (Hero.astro lays both out the same way).
+    const wide = matchMedia('(min-width: 980px), (orientation: landscape) and (max-height: 520px)').matches;
     const room = wide ? Math.min(vw * 0.46, 760) : vw - intro.offsetLeft * 2;
     fromScale = clamp(room / Math.max(1, name.offsetWidth), 0.4, 1.1);
     const gap = Math.max(10, vh * 0.016);
