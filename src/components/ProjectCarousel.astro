@@ -5,9 +5,11 @@
 // (1/4), a line on it, and when and what he did. A glass bar under the ring turns it, and says
 // which is in front. Drag or swipe it (the ring follows the finger, then carries the throw and
 // settles on the nearest card), use the arrows or the arrow keys, or choose a card to bring it
-// round; the card in front (or its Expand) opens its sheet (ProjectSheet.astro). Under Reduce
-// Motion the cards change places at once. Without the script, the cards sit in a row with their
-// sheets under them.
+// round; the card in front (or its Expand) opens its sheet (ProjectSheet.astro). Three are seen at
+// a time. "Explore all projects" under it turns the ring into a grid of every project, its
+// picture and name (scripts/projectGrid.ts: the cards fly into their tiles and back), each tile
+// opening its sheet; "Back to carousel" returns. Under Reduce Motion the cards change places at
+// once. Without the script, the cards sit in a row with their sheets under them.
 import Icon from './Icon.astro';
 import ProjectArt from './ProjectArt.astro';
 import ProjectSheet from './ProjectSheet.astro';
@@ -18,76 +20,114 @@ const n = projects.length;
 const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
 ---
 
-<div class="ring" data-ring aria-roledescription="carousel" aria-label="Projects">
+<div class="ring" data-ring>
   <p class="visually-hidden" aria-live="polite" data-ring-status></p>
 
-  <div class="ring__stage" data-ring-stage tabindex="0" aria-label="Projects. Use the left and right arrow keys to turn.">
-    {
-      projects.map((p, i) => (
-        <article
-          class:list={['pcard', { 'is-front': i === 0 }]}
-          data-pcard={i}
-          data-name={p.name}
-          data-kind={p.kind}
-          aria-roledescription="slide"
-          aria-label={`${p.name}, ${i + 1} of ${n}`}
-          aria-hidden={i === 0 ? 'false' : 'true'}
-        >
-          <div class="pcard__art">
-            <ProjectArt project={p} />
-          </div>
-          <button class="pcard__expand" type="button" data-pexpand={i} aria-haspopup="dialog" tabindex={i === 0 ? 0 : -1}>
-            <Icon name="expand" />
-            Expand<span class="visually-hidden"> {p.name}</span>
-          </button>
-          <div class="pcard__body">
-            <div class="pcard__head">
-              <h3 class="pcard__name">{p.name}</h3>
-              <span class="pcard__count tnum">
-                {i + 1}/{n}
-              </span>
+  <div class="ring__carousel" aria-roledescription="carousel" aria-label="Projects">
+
+    <div class="ring__stage" data-ring-stage tabindex="0" aria-label="Projects. Use the left and right arrow keys to turn.">
+      {
+        projects.map((p, i) => (
+          <article
+            class:list={['pcard', { 'is-front': i === 0 }]}
+            data-pcard={i}
+            data-name={p.name}
+            data-kind={p.kind}
+            aria-roledescription="slide"
+            aria-label={`${p.name}, ${i + 1} of ${n}`}
+            aria-hidden={i === 0 ? 'false' : 'true'}
+          >
+            <div class="pcard__art">
+              <ProjectArt project={p} />
             </div>
-            {blurbOf(p) ? (
-              <p class="pcard__blurb">{blurbOf(p)}</p>
-            ) : (
-              <p class="pcard__blurb pcard__blurb--todo">
-                <span class="layer-tag">To fill in</span> What it does, and your part in it.
-              </p>
-            )}
-            {(p.dates || p.role) && (
-              <ul class="pcard__meta">
-                {p.dates && (
-                  <li class="tnum">
-                    <Icon name="calendar" />
-                    {p.dates}
-                  </li>
-                )}
-                {p.role && (
-                  <li>
-                    <Icon name="user" />
-                    {p.role}
-                  </li>
-                )}
-              </ul>
-            )}
-          </div>
-        </article>
-      ))
-    }
+            <button class="pcard__expand" type="button" data-pexpand={i} aria-haspopup="dialog" tabindex={i === 0 ? 0 : -1}>
+              <Icon name="expand" />
+              Expand<span class="visually-hidden"> {p.name}</span>
+            </button>
+            <div class="pcard__body">
+              <div class="pcard__head">
+                <h3 class="pcard__name">{p.name}</h3>
+                <span class="pcard__count tnum">
+                  {i + 1}/{n}
+                </span>
+              </div>
+              {blurbOf(p) ? (
+                <p class="pcard__blurb">{blurbOf(p)}</p>
+              ) : (
+                <p class="pcard__blurb pcard__blurb--todo">
+                  <span class="layer-tag">To fill in</span> What it does, and your part in it.
+                </p>
+              )}
+              {(p.dates || p.role) && (
+                <ul class="pcard__meta">
+                  {p.dates && (
+                    <li class="tnum">
+                      <Icon name="calendar" />
+                      {p.dates}
+                    </li>
+                  )}
+                  {p.role && (
+                    <li>
+                      <Icon name="user" />
+                      {p.role}
+                    </li>
+                  )}
+                </ul>
+              )}
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="ring__bar">
+      <button class="ring__step" type="button" data-ring-prev aria-label="Previous project">
+        <Icon name="arrow-left" />
+      </button>
+      <div class="ring__now" aria-hidden="true">
+        <b data-ring-name>{projects[0].name}</b>
+        <span class="chip ring__kind" data-ring-kind>{projects[0].kind}</span>
+      </div>
+      <button class="ring__step" type="button" data-ring-next aria-label="Next project">
+        <Icon name="arrow-right" />
+      </button>
+    </div>
   </div>
 
-  <div class="ring__bar">
-    <button class="ring__step" type="button" data-ring-prev aria-label="Previous project">
-      <Icon name="arrow-left" />
-    </button>
-    <div class="ring__now" aria-hidden="true">
-      <b data-ring-name>{projects[0].name}</b>
-      <span class="chip ring__kind" data-ring-kind>{projects[0].kind}</span>
+  <button class="pill pill--glass ring__more" type="button" data-explore aria-expanded="false" aria-controls="projects-all">
+    <Icon name="grid" />
+    Explore all projects
+  </button>
+
+  <!-- Every project at once: its picture and name, each opening its sheet. -->
+  <section class="pgrid" id="projects-all" data-pgrid aria-labelledby="projects-all-title">
+    <div class="pgrid__head" data-pgrid-head>
+      <h3 class="pgrid__title" id="projects-all-title" tabindex="-1" data-pgrid-title>
+        All projects <span class="pgrid__count tnum">{n}</span>
+      </h3>
+      <button class="pill pill--glass pill--sm" type="button" data-back>
+        <Icon name="arrow-left" />
+        Back to carousel
+      </button>
     </div>
-    <button class="ring__step" type="button" data-ring-next aria-label="Next project">
-      <Icon name="arrow-right" />
-    </button>
-  </div>
+    <ul class="pgrid__list">
+      {
+        projects.map((p, i) => (
+          <li class="ptile" data-ptile={i}>
+            <div class="ptile__thumb">
+              <ProjectArt project={p} />
+            </div>
+            <h4 class="ptile__name">
+              <button class="ptile__open" type="button" data-pshow={i} aria-haspopup="dialog">
+                {p.name}
+              </button>
+            </h4>
+            <p class="ptile__kind">{p.kind}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
 
   {projects.map((p, i) => <ProjectSheet project={p} index={i} />)}
 </div>
@@ -400,7 +440,169 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
     letter-spacing: -0.01em;
   }
 
+  /* "Explore all projects", under the bar. */
+  .ring__more {
+    display: flex;
+    width: fit-content;
+    margin: 16px auto 0;
+  }
+
+  /* ---------- Every project at once ---------- */
+  .pgrid {
+    display: none;
+  }
+  .ring:global(.is-grid) .ring__carousel,
+  .ring:global(.is-grid) .ring__more {
+    display: none;
+  }
+  .ring:global(.is-grid) .pgrid {
+    display: block;
+  }
+  .pgrid__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: clamp(8px, 1.6vw, 20px) 0 clamp(18px, 2.4vw, 28px);
+  }
+  .pgrid__title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+    font-weight: 780;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .pgrid__title:focus:not(:focus-visible) {
+    outline: none;
+  }
+  .pgrid__count {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--ink-2);
+    font-size: 0.8125rem;
+    font-weight: 640;
+    letter-spacing: 0;
+  }
+  /* Two across, four from 820px, so four projects always fill whole rows. */
+  .pgrid__list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(14px, 2vw, 22px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* A tile: the cards' glass, its picture in a rounded window, its name and kind under it. The
+     whole tile opens its sheet (its name is the button). */
+  .ptile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 10px 16px;
+    border-radius: 22px;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02) 60%),
+      rgb(24 25 30 / 0.82);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.14),
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      0 24px 50px -28px rgb(0 0 0 / 0.9);
+    transition:
+      translate 0.35s var(--ease-spring),
+      box-shadow 0.3s ease;
+  }
+  .ptile__thumb {
+    position: relative;
+    aspect-ratio: 16 / 11;
+    margin-bottom: 12px;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+  /* The picture with even room round it (on a card its foot fades into the glass). */
+  .ptile__thumb :global(.art) {
+    padding: 9%;
+  }
+  .ptile__name {
+    padding: 0 6px;
+    font-size: clamp(1rem, 1.4vw, 1.1875rem);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .ptile__open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .ptile__open::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 22px;
+  }
+  .ptile__open:focus-visible {
+    outline: none;
+  }
+  .ptile:has(.ptile__open:focus-visible) {
+    outline: 1.5px solid var(--select);
+    outline-offset: 4px;
+  }
+  .ptile__kind {
+    margin-top: 4px;
+    padding: 0 6px;
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+    font-weight: 560;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ptile:hover {
+      translate: 0 -4px;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.18),
+        inset 0 0 0 1px rgb(255 255 255 / 0.12),
+        0 34px 60px -28px rgb(0 0 0 / 0.95);
+    }
+  }
+  @media (min-width: 820px) {
+    .pgrid__list {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  /* Phones: tighter tiles. */
+  @media (max-width: 599px) {
+    .ptile {
+      padding: 8px 8px 12px;
+      border-radius: 18px;
+    }
+    .ptile__thumb {
+      margin-bottom: 10px;
+      border-radius: 12px;
+    }
+    .ptile__open::after {
+      border-radius: 18px;
+    }
+    .ptile__kind {
+      font-size: 0.75rem;
+    }
+  }
+
   @media (prefers-reduced-transparency: reduce) {
+    .ptile {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--tile);
+    }
     .pcard,
     .ring__bar {
       -webkit-backdrop-filter: none;
@@ -427,6 +629,7 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
     margin-left: 0;
   }
   :global(html:not(.js)) .ring__bar,
+  :global(html:not(.js)) .ring__more,
   :global(html:not(.js)) .pcard__expand {
     display: none;
   }
@@ -434,9 +637,13 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
 
 <script>
   import { prefersReducedMotion } from '../scripts/frame';
+  import { runProjectGrid } from '../scripts/projectGrid';
   import { runRing } from '../scripts/ring';
 
-  document.querySelectorAll<HTMLElement>('[data-ring]').forEach(runRing);
+  document.querySelectorAll<HTMLElement>('[data-ring]').forEach((root) => {
+    const ring = runRing(root);
+    if (ring) runProjectGrid(root, ring);
+  });
 
   // StockFlow's sketch, alive: every few seconds an order goes out and a count drops, a count
   // under its line is marked Low, and a low one is restocked a little later. Sample data only

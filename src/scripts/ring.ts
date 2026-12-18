@@ -4,8 +4,11 @@
 // Turning settles on a spring that starts wherever the ring is and at whatever speed it's
 // already turning, so a drag hands its throw straight over and a press mid-turn carries on
 // without a jolt. A drag follows the finger 1:1 (the ring caught where it is), then lands on the
-// card nearest where the throw was heading; a trackpad's sideways swipe turns it too. Under
-// Reduce Motion it changes at once, and a swipe only says which way.
+// card nearest where the throw was heading; a trackpad's sideways swipe turns it too. Three are
+// seen at a time: the one in front and one either side. Under Reduce Motion it changes at once,
+// and a swipe only says which way. It hands back what the grid of all of them (projectGrid.ts)
+// needs: its cards, a way to draw it again once it's shown, and a way to open a project's sheet
+// from wherever it was chosen.
 
 import { frameLoop, prefersReducedMotion } from './frame';
 import { closeSheet, openSheet, wireSheet } from './sheet';
@@ -14,7 +17,18 @@ import { closeSheet, openSheet, wireSheet } from './sheet';
 const STEP = 34;
 const RESPONSE = 0.5;
 
-export function runRing(root: HTMLElement) {
+export type Ring = {
+  stage: HTMLElement;
+  cards: HTMLElement[];
+  /** Measures and draws it again (once it's shown after being hidden). */
+  refresh: () => void;
+  /** Opens project i's sheet, growing out of `from` and shrinking back into it. */
+  open: (i: number, from: HTMLElement) => void;
+  /** Says something to a screen reader (its live region). */
+  say: (text: string) => void;
+};
+
+export function runRing(root: HTMLElement): Ring | undefined {
   const stage = root.querySelector<HTMLElement>('[data-ring-stage]');
   const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-pcard]'));
   const sheets = Array.from(root.querySelectorAll<HTMLDialogElement>('[data-psheet]'));
@@ -35,10 +49,11 @@ export function runRing(root: HTMLElement) {
     W = cards[0].offsetWidth || W;
     R = W * 1.75;
   };
-  // How far round a card is still seen: fully up to two either side, gone before the back (with
-  // few cards, before the one straight behind, so it's never seen changing sides).
-  const fullTo = Math.min(2, n / 2 - 1);
-  const goneAt = Math.min(2.6, n / 2 - 0.15);
+  // How far round a card is still seen: three at a time (fully the one in front and one either
+  // side), gone well before the back (with few cards, before the one straight behind, so it's
+  // never seen changing sides).
+  const fullTo = Math.min(1, n / 2 - 1);
+  const goneAt = Math.min(1.85, n / 2 - 0.15);
   // Where card i is from the front, going round the shorter way.
   const around = (d: number) => {
     const w = ((d % n) + n) % n;
@@ -236,17 +251,19 @@ export function runRing(root: HTMLElement) {
     { passive: false },
   );
 
-  // ---------- A project's sheet (sheet.ts) ----------
+  // ---------- A project's sheet (sheet.ts), from a card or from the grid ----------
   let openIndex = -1;
-  function open(i: number) {
+  let openFrom: HTMLElement = cards[0];
+  function open(i: number, from: HTMLElement = cards[i]) {
     const sheet = sheets[i];
     if (!sheet || openIndex !== -1) return;
     openIndex = i;
-    openSheet(sheet, cards[i].getBoundingClientRect(), reduce);
+    openFrom = from;
+    openSheet(sheet, from.getBoundingClientRect(), reduce);
   }
   const close = () => {
     const sheet = sheets[openIndex];
-    if (sheet) closeSheet(sheet, cards[openIndex].getBoundingClientRect(), reduce);
+    if (sheet) closeSheet(sheet, openFrom.getBoundingClientRect(), reduce);
   };
   sheets.forEach((sheet) => wireSheet(sheet, close, () => (openIndex = -1)));
   root.querySelectorAll<HTMLButtonElement>('[data-pexpand]').forEach((b) =>
@@ -258,10 +275,20 @@ export function runRing(root: HTMLElement) {
     }),
   );
 
-  new ResizeObserver(() => {
+  const refresh = () => {
     measure();
     render();
-  }).observe(stage);
-  measure();
-  render();
+  };
+  new ResizeObserver(refresh).observe(stage);
+  refresh();
+
+  return {
+    stage,
+    cards,
+    refresh,
+    open,
+    say: (text) => {
+      if (status) status.textContent = text;
+    },
+  };
 }
