@@ -1,6 +1,6 @@
 ---
-// The resume's sheet: what the opening page's Resume opens (HeroLinks.astro), growing out of it
-// and back into it (a Sheet). Its title and the one action, Download PDF, over his resume's page
+// The resume's sheet: what a Resume opens (the opening page's, HeroLinks.astro, and the contact
+// section's, ContactBlock.astro, which holds it), growing out of it and back into it (a Sheet). Its title and the one action, Download PDF, over his resume's page
 // on paper. The page is a picture of the PDF (a phone can't show a PDF inside a page;
 // tools/resume-page.py makes it), fetched only once the resume is wanted.
 import { Image } from 'astro:assets';
@@ -94,14 +94,15 @@ import { person } from '../data/site';
 </style>
 
 <script>
-  // Opened by Resume on the opening page, growing out of it and shrinking back into it
+  // Opened by a Resume (a button, or a link to the PDF for when there's no script), growing out of
+  // it and shrinking back into it
   // (sheet.ts). The page is fetched as a Resume is pointed
   // at, touched or focused, so it's usually there before the sheet is.
   import { prefersReducedMotion } from '../scripts/frame';
   import { closeSheet, openSheet, wireSheet } from '../scripts/sheet';
 
   const sheet = document.querySelector<HTMLDialogElement>('[data-resume-sheet]');
-  const openers = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-resume-open]'));
+  const openers = Array.from(document.querySelectorAll<HTMLElement>('[data-resume-open]'));
   const paper = sheet?.querySelector<HTMLElement>('[data-resume-paper]');
   const page = sheet?.querySelector<HTMLImageElement>('[data-resume-page]');
 
@@ -123,7 +124,8 @@ import { person } from '../data/site';
       for (const type of ['pointerenter', 'focus', 'touchstart']) {
         b.addEventListener(type, want, { once: true, passive: true });
       }
-      b.addEventListener('click', () => {
+      b.addEventListener('click', (e) => {
+        e.preventDefault();
         if (sheet.open) return;
         from = b;
         want();

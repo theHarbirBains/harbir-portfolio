@@ -1,8 +1,8 @@
 ---
 // His jobs as a carousel: the job in front, the ones either side turned away in depth behind it.
 // Each card is a picture of the job (its photo, or a drawing of the work: JobArt.astro), a small
-// mark of it, the place, the role, when and where, and one line on it. Choosing a card (a click or tap, or
-// its open button) opens its sheet over the whole screen, growing out of the card (JobSheet.astro):
+// mark of it, the place, the role, when and where, and one line on it. Choosing a card (a click or tap,
+// or, from the keyboard, its unseen open button) opens its sheet over the whole screen, growing out of the card (JobSheet.astro):
 // his responsibilities there, and the skills he used and gained. They go round by themselves
 // every 6s (the dot in front filling as the next comes), resting while you point at them, tab
 // through them, have one open, or have them off screen; the dots, a swipe or the arrow keys bring
@@ -13,7 +13,6 @@
 // while it's on screen. Only transforms and opacity move; under Reduce Motion they change places
 // at once and the pictures rest.
 import { orgName as name, type Story } from '../data/site';
-import Icon from './Icon.astro';
 import ToFill from './ToFill.astro';
 import JobArt from './JobArt.astro';
 import JobMark from './JobMark.astro';
@@ -51,9 +50,7 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
             {j.draft ? <ToFill inline label={`Your role and the dates you were at ${name(j)}`} /> : <p class="job__role">{j.title}</p>}
             <JobMeta dates={j.dates} place={j.place} size="card" />
             <p class="job__summary">{j.summary}</p>
-            <button class="job__open" type="button" data-open={i} aria-label={`Open ${name(j)}: responsibilities and skills`}>
-              <Icon name="arrow-up-right" />
-            </button>
+            <button class="job__open" type="button" data-open={i} aria-label={`Open ${name(j)}: responsibilities and skills`} />
           </div>
         </article>
       ))
@@ -213,47 +210,24 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
   }
   .job__summary {
     margin-top: 16px;
-    padding-right: 52px;
     color: var(--ink-2);
     line-height: 1.5;
   }
-  /* It opens: a round arrow in the card's corner (the whole card opens too). */
+  /* It opens with a click anywhere on it; from the keyboard, by an open button that isn't seen
+     (no arrow: his call), the card ringed in Selection Blue while it's focused. */
   .job__open {
     position: absolute;
-    right: clamp(16px, 2vw, 24px);
-    bottom: clamp(16px, 2vw, 24px);
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 1px;
+    height: 1px;
+    padding: 0;
     border: 0;
-    border-radius: 50%;
-    background: var(--tile-3);
-    color: var(--ink);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      0 0 0 1px rgb(243 242 238 / 0.08);
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      transform var(--d-press) ease-out;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .job__open :global(svg) {
-    width: 20px;
-    height: 20px;
-    transition: translate 0.3s var(--ease-out);
-  }
-  .job[data-pos='active']:hover .job__open {
-    background: var(--select-fill);
-  }
-  .job[data-pos='active']:hover .job__open :global(svg) {
-    translate: 2px -2px;
-  }
-  .job__open:active {
-    transform: scale(0.94);
-  }
-  :global(html:not(.js)) .job__open {
-    display: none;
+  .job:has(.job__open:focus-visible) {
+    outline: 1.5px solid var(--select);
+    outline-offset: 6px;
   }
 
   /* ---------- The controls ---------- */

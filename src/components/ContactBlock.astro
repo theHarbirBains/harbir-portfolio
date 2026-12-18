@@ -1,14 +1,26 @@
 ---
-// The close of every page: a line in the slot (where the page has one), the contact tiles and
-// the footer.
+// The close of every page, as a chapter: "Contact", then (where the page has one) a line in the
+// slot, then a glass card over his sunset: his picture, name and city, his email (a link, with
+// Copy), and the same links as the opening page (LinkedIn, GitHub, Linktree and the resume, which
+// opens its sheet: ResumeSheet.astro lives here, for every page). The page ends on the sunset it
+// opened with, rising out of the night under the card, and the footer over its foot.
+import { Image } from 'astro:assets';
+import Chapter from './Chapter.astro';
 import Icon from './Icon.astro';
+import ResumeSheet from './ResumeSheet.astro';
+import portrait from '../assets/harbir-portrait.jpg';
+import sunset from '../assets/hero-mountains.jpg';
 import { person } from '../data/site';
 
 const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
+const links = [
+  { name: 'LinkedIn', mark: 'linkedin', href: person.linkedin, brand: '#4a9ff5' },
+  { name: 'GitHub', mark: 'github', href: person.github, brand: 'var(--ink)' },
+  { name: 'Linktree', mark: 'linktree', href: person.linktree, brand: '#43e55e' },
+] as const;
 ---
 
-<section class="section contact wrap" id="contact" aria-labelledby="contact-title">
-  <h2 class="visually-hidden" id="contact-title">Contact</h2>
+<Chapter id="contact" title="Contact" wide>
   {
     Astro.slots.has('default') && (
       <div class="contact__lede" data-reveal>
@@ -17,145 +29,332 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
     )
   }
 
-  <ul class="contact__tiles">
-    <li class="tile ctile ctile--email" data-layer="Email">
-      <span class="label">Email</span>
-      <a class="ctile__value" href={`mailto:${person.email}`}>{person.email}</a>
-      <button class="pill pill--ghost pill--sm ctile__copy" type="button" data-copy={person.email}>
-        <span class="copy-idle"><Icon name="copy" />Copy</span>
-        <span class="copy-done" hidden><Icon name="check" />Copied</span>
-      </button>
-      <span class="visually-hidden" aria-live="polite" data-copy-status></span>
-    </li>
-    <li class="tile ctile" data-layer="LinkedIn">
-      <span class="label">LinkedIn</span>
-      <a class="ctile__value ctile__link" href={person.linkedin} rel="noopener" target="_blank"
-        >{handle(person.linkedin)}<Icon name="arrow-up-right" /></a
-      >
-    </li>
-    <li class="tile ctile" data-layer="GitHub">
-      <span class="label">GitHub</span>
-      <a class="ctile__value ctile__link" href={person.github} rel="noopener" target="_blank"
-        >{handle(person.github)}<Icon name="arrow-up-right" /></a
-      >
-    </li>
-    <li class="tile ctile" data-layer="Resume · PDF">
-      <span class="label">Resume</span>
-      <a class="ctile__value ctile__link" href={person.resume} download
-        >Download PDF<Icon name="download" /></a
-      >
-    </li>
-  </ul>
+  <div class="ccard" data-reveal>
+    <div class="ccard__main">
+      <div class="ccard__me">
+        <Image src={portrait} alt="" widths={[112, 168]} sizes="56px" class="ccard__face" loading="lazy" />
+        <div>
+          <p class="ccard__name">{person.name}</p>
+          <p class="ccard__place"><Icon name="pin" />{person.place}</p>
+        </div>
+      </div>
 
-  <footer class="foot">
-    <p class="label">© 2026 Harbir Bains · Designed and built by me, in Astro.</p>
-    <p class="label">
-      {person.place} · <a href={person.linktree} rel="noopener" target="_blank">Linktree</a>
-    </p>
+      <div class="ccard__mail">
+        <a class="ccard__email" href={`mailto:${person.email}`} data-layer="Email">
+          <Icon name="mail" class="ccard__mailmark" />
+          <span>{person.email}</span>
+        </a>
+        <button class="pill pill--glass pill--sm ccard__copy" type="button" data-copy={person.email}>
+          <span class="copy-idle"><Icon name="copy" />Copy</span>
+          <span class="copy-done" hidden><Icon name="check" />Copied</span>
+        </button>
+        <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+      </div>
+    </div>
+
+    <ul class="ccard__links" aria-label="Profiles and resume">
+      {
+        links.map((l) => (
+          <li>
+            <a class="clink" href={l.href} target="_blank" rel="noopener" style={`--brand: ${l.brand}`} data-layer={l.name}>
+              <Icon name={l.mark} class="clink__mark" />
+              <span class="clink__name">{l.name}</span>
+              <span class="clink__detail">{handle(l.href)}</span>
+              <Icon name="arrow-up-right" class="clink__out" />
+              <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a class="clink" href={person.resume} download aria-haspopup="dialog" data-resume-open style="--brand: var(--yellow)" data-layer="Resume">
+          <Icon name="file" class="clink__mark" />
+          <span class="clink__name">Resume</span>
+          <span class="clink__detail">One page</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <footer class="cfoot">
+    <p>© 2026 {person.name} · Designed and built by me, in Astro.</p>
   </footer>
-</section>
+
+  <!-- His sunset again, under the card: the page ends where it began. -->
+  <div class="cscene" slot="after" aria-hidden="true">
+    <div class="cscene__pan" data-pan>
+      <Image src={sunset} alt="" widths={[900, 1400, 1774]} sizes="100vw" class="cscene__img" loading="lazy" />
+    </div>
+  </div>
+  <ResumeSheet slot="after" />
+</Chapter>
 
 <style>
-  /* The page ends on the footer, clear of the menu bar floating at the foot of a phone's screen. */
-  .contact {
-    padding-bottom: clamp(40px, 6vw, 72px);
+  /* The chapter holds its sunset behind its words, and ends clear of a phone's floating menu bar. */
+  :global(#contact) {
+    isolation: isolate;
+    padding-bottom: clamp(28px, 4vw, 44px);
   }
   @media (max-width: 979px) {
-    .contact {
-      padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    :global(#contact) {
+      padding-bottom: calc(104px + env(safe-area-inset-bottom));
     }
   }
+
   .contact__lede {
     max-width: 22ch;
-    font-size: clamp(2rem, 4.4vw, 3.75rem);
+    margin-bottom: clamp(32px, 4vw, 48px);
+    font-size: clamp(1.75rem, 3.6vw, 3rem);
     font-weight: 780;
     letter-spacing: -0.035em;
-    line-height: 1.02;
-    margin-bottom: clamp(40px, 5vw, 64px);
+    line-height: 1.04;
   }
   .contact__lede :global(p + p) {
     margin-top: 0.4em;
   }
-  .contact__tiles {
+
+  /* ---------- The card: him and his email, then his links ---------- */
+  .ccard {
     display: grid;
+    gap: clamp(22px, 3vw, 32px);
+    max-width: 1040px;
+    padding: clamp(20px, 3vw, 36px);
+    border-radius: 30px;
+    background:
+      linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 55%),
+      rgb(20 21 27 / 0.62);
+    -webkit-backdrop-filter: blur(22px) saturate(150%);
+    backdrop-filter: blur(22px) saturate(150%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.16),
+      inset 0 0 0 1px rgb(255 255 255 / 0.09),
+      0 50px 90px -40px rgb(0 0 0 / 0.9);
+  }
+  .ccard__main {
+    display: grid;
+    gap: clamp(22px, 3vw, 30px);
+    align-content: start;
+  }
+  .ccard__me {
+    display: flex;
+    align-items: center;
     gap: 14px;
   }
-  .ctile {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 36px;
-    min-height: 150px;
-    padding: 22px 22px 24px;
+  .ccard :global(.ccard__face) {
+    width: 56px;
+    height: 56px;
+    flex: none;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 22%;
+    box-shadow:
+      0 0 0 1.5px rgb(255 255 255 / 0.18),
+      0 10px 24px -10px rgb(0 0 0 / 0.8);
   }
-  .ctile__value {
-    font-size: clamp(1.125rem, 1.6vw, 1.375rem);
-    font-weight: 680;
+  .ccard__name {
+    font-size: 1.25rem;
+    font-weight: 760;
     letter-spacing: -0.02em;
-    text-decoration: none;
-    overflow-wrap: anywhere;
+    line-height: 1.15;
   }
-  .ctile__value:hover {
-    text-decoration: underline;
+  .ccard__place {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    color: var(--ink-3);
+    font-size: 0.9375rem;
   }
-  /* The narrowest phones: a size down, so the email address stays whole. */
-  @media (max-width: 380px) {
-    .ctile__value {
-      font-size: 1rem;
-    }
+  .ccard__place :global(svg) {
+    width: 15px;
+    height: 15px;
   }
-  .ctile__link {
+
+  /* His email, large: the one thing to do here. */
+  .ccard__mail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 18px;
+  }
+  .ccard__email {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 14px;
+    min-width: 0;
+    color: var(--ink);
+    font-size: clamp(1.25rem, 3vw, 2.25rem);
+    font-weight: 760;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-decoration: underline 2px transparent;
+    text-underline-offset: 7px;
+    overflow-wrap: anywhere;
+    transition: text-decoration-color 0.25s ease;
   }
-  .ctile__link :global(svg) {
-    width: 20px;
-    height: 20px;
+  .ccard__email :global(.ccard__mailmark) {
+    width: 0.9em;
+    height: 0.9em;
+    flex: none;
     color: var(--select);
-    transition: translate 0.35s var(--ease-spring);
   }
-  .ctile__link:hover :global(svg) {
-    translate: 2px -2px;
+  .ccard__email:hover {
+    text-decoration-color: rgb(243 242 238 / 0.55);
   }
-  .ctile__copy {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-  }
-  .ctile__copy span {
+  .ccard__copy span {
     display: inline-flex;
     align-items: center;
     gap: 6px;
   }
-  .ctile__copy span[hidden] {
+  .ccard__copy span[hidden] {
     display: none;
   }
-  .ctile__copy :global(svg) {
+  .ccard__copy :global(svg) {
     width: 16px;
     height: 16px;
   }
-  @media (min-width: 720px) {
-    .contact__tiles {
-      grid-template-columns: repeat(2, 1fr);
-    }
+
+  /* ---------- His links: a glass tile each ---------- */
+  .ccard__links {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
-  @media (min-width: 1100px) {
-    .contact__tiles {
-      grid-template-columns: 2fr 1fr 1fr 1fr;
+  .clink {
+    position: relative;
+    display: grid;
+    grid-template-areas: 'mark' 'name' 'detail';
+    align-content: start;
+    gap: 2px;
+    height: 100%;
+    min-height: 112px;
+    padding: 16px 16px 15px;
+    border-radius: 18px;
+    background: rgb(255 255 255 / 0.04);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      translate 0.35s var(--ease-spring),
+      background-color 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .clink :global(.clink__mark) {
+    grid-area: mark;
+    width: 26px;
+    height: 26px;
+    margin-bottom: 14px;
+    transition: color 0.25s ease;
+  }
+  .clink__name {
+    grid-area: name;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .clink__detail {
+    grid-area: detail;
+    overflow: hidden;
+    color: var(--ink-3);
+    font-size: 0.875rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .clink :global(.clink__out) {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 16px;
+    height: 16px;
+    opacity: 0.55;
+    transition:
+      translate 0.35s var(--ease-spring),
+      opacity 0.2s ease;
+  }
+  .clink:focus-visible {
+    outline: 1.5px solid var(--select);
+    outline-offset: 3px;
+  }
+  /* Pointed at: it lifts, its mark takes its maker's colour, the arrow nudges out. */
+  @media (hover: hover) and (pointer: fine) {
+    .clink:hover {
+      translate: 0 -3px;
+      background: rgb(255 255 255 / 0.07);
+    }
+    .clink:hover :global(.clink__mark) {
+      color: var(--brand);
+    }
+    .clink:hover :global(.clink__out) {
+      translate: 2px -2px;
+      opacity: 1;
     }
   }
 
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 8px 24px;
-    margin-top: clamp(72px, 10vw, 140px);
+  .cfoot {
+    position: relative;
+    margin-top: clamp(120px, 18vw, 260px);
+    color: rgb(243 242 238 / 0.72);
+    font-size: 0.875rem;
   }
-  .foot a {
-    color: var(--ink-2);
+
+  /* ---------- His sunset, rising out of the night under the card ---------- */
+  .cscene {
+    position: absolute;
+    z-index: -1;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: min(78%, 980px);
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 42%);
+    mask-image: linear-gradient(180deg, transparent, #000 42%);
+    pointer-events: none;
+  }
+  .cscene__pan {
+    position: absolute;
+    inset: -6% 0;
+  }
+  .cscene :global(.cscene__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 66% 42%;
+    filter: saturate(0.92);
+  }
+  /* A shade over it, deepest at its foot, so the footer reads. */
+  .cscene::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgb(20 21 27 / 0.25), rgb(20 21 27 / 0.15) 50%, rgb(12 12 15 / 0.7));
+  }
+
+  /* Wide: him and his email beside his links. */
+  @media (min-width: 860px) {
+    .ccard {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      align-items: stretch;
+    }
+    .ccard__main {
+      align-content: space-between;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .clink,
+    .clink :global(.clink__out) {
+      transition: none;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .ccard {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--tile);
+    }
   }
 </style>
 

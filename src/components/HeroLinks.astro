@@ -1,8 +1,8 @@
 ---
-// The opening page's links, in its bottom left: LinkedIn, GitHub and the resume, each by its
-// mark and its name (never the address), standing still on the picture, all of them in view.
-// LinkedIn and GitHub open his profiles in a new tab; Resume isn't a link, it opens the resume's
-// sheet over the page (ResumeSheet.astro). They arrive just after his name, and go with the
+// The opening page's links, in its bottom left: LinkedIn, GitHub, Linktree and the resume, each
+// by its mark and its name (never the address), standing still on the picture, all of them in
+// view. LinkedIn, GitHub and Linktree open in a new tab; Resume isn't a link, it opens the
+// resume's sheet over the page (ResumeSheet.astro, in ContactBlock.astro). They arrive just after his name, and go with the
 // words under it as the page scrolls on (scripts/hero.ts).
 import Icon from './Icon.astro';
 import { person } from '../data/site';
@@ -10,6 +10,7 @@ import { person } from '../data/site';
 const links = [
   { name: 'LinkedIn', href: person.linkedin, mark: 'linkedin' },
   { name: 'GitHub', href: person.github, mark: 'github' },
+  { name: 'Linktree', href: person.linktree, mark: 'linktree' },
 ] as const;
 ---
 
@@ -133,7 +134,19 @@ const links = [
     display: none;
   }
 
-  /* The narrowest phones: a little tighter, so all three stay on one line. */
+  /* A phone: two by two (four don't fit a line), no dots between; the hero keeps two lines' room
+     for them (Hero.astro). */
+  @media (max-width: 479px) {
+    .links__row {
+      display: grid;
+      grid-template-columns: repeat(2, max-content);
+      column-gap: 8px;
+    }
+    .links__item + .links__item::before {
+      display: none;
+    }
+  }
+  /* The narrowest phones: a little tighter. */
   @media (max-width: 380px) {
     .links__row {
       --link-pad: 8px;

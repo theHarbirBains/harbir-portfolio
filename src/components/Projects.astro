@@ -1,10 +1,13 @@
 ---
-// Projects: every project he's built, in a grid (ProjectGrid.astro), each opening its own sheet.
+// Projects: every project he's built, in a grid (ProjectGrid.astro), each opening its own sheet;
+// then his toolkit under them (Toolkit.astro).
 import Chapter from './Chapter.astro';
 import ProjectGrid from './ProjectGrid.astro';
+import Toolkit from './Toolkit.astro';
 ---
 
 <!-- ============ Projects: every project, in a grid ============ -->
 <Chapter id="projects" title="Projects" wide>
   <ProjectGrid />
+  <Toolkit slot="after" />
 </Chapter>

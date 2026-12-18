@@ -1,14 +1,13 @@
 ---
 // The opening page: his sunset (its clouds moving), he on the right, his name and who he is on
-// the left, and in the bottom left his LinkedIn, GitHub and resume (HeroLinks.astro; its Resume
-// opens ResumeSheet.astro); then, as you scroll, his name in the
+// the left, and in the bottom left his LinkedIn, GitHub, Linktree and resume (HeroLinks.astro;
+// its Resume opens the resume's sheet, ContactBlock.astro); then, as you scroll, his name in the
 // middle with his statement and the prints of the gym, his degree and his guitar
 // (scripts/hero.ts, scripts/clouds.ts).
 import { Image } from 'astro:assets';
 import Frame from './Frame.astro';
 import HeroLinks from './HeroLinks.astro';
 import Portrait from './Portrait.astro';
-import ResumeSheet from './ResumeSheet.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import sunsetPhoto from '../assets/hero-mountains.jpg';
 import sunsetFlow from '../assets/hero-mountains-flow.png';
@@ -166,7 +165,6 @@ const prints = [
     </div>
 
   </div>
-  <ResumeSheet />
 </section>
 
 <style>
@@ -189,6 +187,7 @@ const prints = [
     /* How far up his links sit (HeroLinks.astro), and their height. */
     --links-y: max(16px, 2.6svh);
     --links-h: 44px;
+    /* (On a phone they're two lines: HeroLinks.astro.) */
     /* His name's size in its place over his words (before you scroll it's in the left column,
        scaled to fit it: scripts/hero.ts). */
     --ns: min(15vw, 9.5svh);
@@ -197,7 +196,12 @@ const prints = [
     height: 100svh;
     min-height: 560px;
     overflow: hidden;
+  }  @media (max-width: 479px) {
+    .hero__stage {
+      --links-h: 88px;
+    }
   }
+
   /* Before you scroll: his sunset over the mountains fills the stage, a little larger than the
      stage so it can drift with the cursor. It arrives as the page does, and fades away as you
      scroll. */
