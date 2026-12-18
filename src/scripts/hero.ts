@@ -2,7 +2,7 @@
 // clouds moving), he on the right, and on the left his name with a few words on who he is; the bar
 // is on top (warmed to the sunset while it shows: PillNav). His name blurs in a letter at a time as the page arrives (the CSS).
 // The stage is held in place for a runway of scroll:
-//   0.00-0.15  the words under his name fade away, and the banner in the bottom left sinks away
+//   0.00-0.15  the words under his name fade away, and his links in the bottom left sink away
 //   0.00-0.30  he fades and drifts away to the right
 //   0.00-0.36  his name glides from the left into its place in the middle, growing as it goes
 //   0.40-0.48  its selection frame draws around it
@@ -29,7 +29,7 @@ function run(hero: HTMLElement, stage: HTMLElement) {
   const bg = stage.querySelector<HTMLElement>('[data-bg]');
   const motes = stage.querySelector<HTMLElement>('[data-motes]');
   const fog = stage.querySelector<HTMLElement>('[data-fog]');
-  const banner = stage.querySelector<HTMLElement>('[data-banner]');
+  const links = stage.querySelector<HTMLElement>('[data-hero-links]');
   const caps = q('[data-cap]');
   if (!me || !words || !name || !intro) return;
   // The sunset's clouds move, while it can be seen (src/scripts/clouds.ts).
@@ -85,12 +85,11 @@ function run(hero: HTMLElement, stage: HTMLElement) {
     intro.style.opacity = (1 - fade).toFixed(3);
     intro.style.transform = reduce ? '' : `translate3d(${(-px * 4).toFixed(1)}px, ${(-fade * 24 - py * 3).toFixed(1)}px, 0)`;
     intro.style.visibility = fade >= 1 ? 'hidden' : '';
-    // The banner with them, sinking a little; once it's gone it rests (HeroBanner.astro).
-    if (banner) {
-      banner.style.opacity = (1 - fade).toFixed(3);
-      banner.style.transform = reduce ? '' : `translate3d(0, ${(fade * 16).toFixed(1)}px, 0)`;
-      banner.style.visibility = fade >= 1 ? 'hidden' : '';
-      banner.classList.toggle('is-off', fade >= 1);
+    // His links with them, sinking a little (HeroLinks.astro).
+    if (links) {
+      links.style.opacity = (1 - fade).toFixed(3);
+      links.style.transform = reduce ? '' : `translate3d(0, ${(fade * 16).toFixed(1)}px, 0)`;
+      links.style.visibility = fade >= 1 ? 'hidden' : '';
     }
 
     // His name: from the left column to its place in the middle (at once under Reduce Motion).

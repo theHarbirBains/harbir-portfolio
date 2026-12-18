@@ -1,5 +1,5 @@
 ---
-// The resume's sheet: what the opening page's Resume opens (HeroBanner.astro), growing out of it
+// The resume's sheet: what the opening page's Resume opens (HeroLinks.astro), growing out of it
 // and back into it (a Sheet). Its title and the one action, Download PDF, over his resume's page
 // on paper. The page is a picture of the PDF (a phone can't show a PDF inside a page;
 // tools/resume-page.py makes it), fetched only once the resume is wanted.
@@ -94,8 +94,8 @@ import { person } from '../data/site';
 </style>
 
 <script>
-  // Opened by any Resume in the banner (it shows each twice as it goes round), growing out of the
-  // one chosen and shrinking back into it (sheet.ts). The page is fetched as a Resume is pointed
+  // Opened by Resume on the opening page, growing out of it and shrinking back into it
+  // (sheet.ts). The page is fetched as a Resume is pointed
   // at, touched or focused, so it's usually there before the sheet is.
   import { prefersReducedMotion } from '../scripts/frame';
   import { closeSheet, openSheet, wireSheet } from '../scripts/sheet';
