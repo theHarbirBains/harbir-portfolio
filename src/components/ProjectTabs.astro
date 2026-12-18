@@ -2,8 +2,11 @@
 // The video's tabs: a highlight slides to the project you pick, stretching like liquid, and its
 // panel takes over. Real tabs: arrow keys move between them, and each panel is labelled by its
 // tab. The sketches are alive: StockFlow's counts tick as orders go out, SDM's bracket draws its
-// winners' path, and each sketch leans towards the cursor.
+// winners' path, a website is a browser window round its owner's mark, and each sketch leans
+// towards the cursor. A project Harbir hasn't sent the details of shows "to fill in" spots.
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
+import ToFill from './ToFill.astro';
 import { projects } from '../data/site';
 ---
 
@@ -40,23 +43,53 @@ import { projects } from '../data/site';
         <div class="ptabs__copy">
           <h3 class="ptabs__name">{p.name}</h3>
           <p class="ptabs__meta">
-            <b>{p.role}</b> · {p.kind} · <span class="tnum">{p.dates}</span>
+            {p.role && (
+              <>
+                <b>{p.role}</b> ·{' '}
+              </>
+            )}
+            {p.kind}
+            {p.dates && (
+              <>
+                {' '}
+                · <span class="tnum">{p.dates}</span>
+              </>
+            )}
           </p>
-          <ul class="dash-list ptabs__lines">
-            {p.lines.map((l) => (
-              <li>{l}</li>
-            ))}
-          </ul>
-          {p.link && (
+          {p.draft && !p.role && <ToFill inline label={`Your role on the ${p.name} ${p.kind.toLowerCase()}, and when you built it`} />}
+          {p.lines.length ? (
+            <ul class="dash-list ptabs__lines">
+              {p.lines.map((l) => (
+                <li>{l}</li>
+              ))}
+            </ul>
+          ) : (
+            p.draft && <ToFill label={`What the ${p.name} ${p.kind.toLowerCase()} does, and what you built for it`} />
+          )}
+          {p.link ? (
             <a class="arrow-link" href={p.link} rel="noopener" target="_blank">
               See {p.name}
               <Icon name="arrow-up-right" />
             </a>
+          ) : (
+            p.draft && <ToFill label={`The ${p.kind.toLowerCase()}’s address, to link to it`} />
           )}
         </div>
         <figure class="ptabs__art" data-tilt>
           {p.screen ? (
             <img src={p.screen} alt={`${p.name}, a screen`} loading="lazy" />
+          ) : p.site ? (
+            <div class="browser" aria-hidden="true">
+              <div class="browser__bar">
+                <i />
+                <i />
+                <i />
+                <span class="browser__url" />
+              </div>
+              <div class="browser__page" style={`background: ${p.site.ground}`}>
+                <Image src={p.site.mark} alt="" widths={[400, 800]} sizes="400px" class="browser__mark" loading="lazy" />
+              </div>
+            </div>
           ) : p.id === 'sdm' ? (
             <svg viewBox="0 0 280 120" class="bracket" aria-hidden="true">
               <g class="bracket__lines">
@@ -96,7 +129,11 @@ import { projects } from '../data/site';
               </div>
             </div>
           )}
-          {!p.screen && <figcaption class="label">A sketch with sample data. Real screens are on their way.</figcaption>}
+          {!p.screen && (
+            <figcaption class="label">
+              {p.site ? 'A sketch, round its mark. Real screens are on their way.' : 'A sketch with sample data. Real screens are on their way.'}
+            </figcaption>
+          )}
         </figure>
       </section>
     ))
@@ -104,14 +141,22 @@ import { projects } from '../data/site';
 </div>
 
 <style>
+  /* Where the tabs don't fit (a small phone), the row slides sideways, the one picked kept in view. */
   .ptabs__list {
     position: relative;
     display: inline-flex;
     gap: 2px;
+    max-width: 100%;
     padding: 5px;
     margin-bottom: 20px;
     border-radius: 999px;
     background: var(--tile);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ptabs__list::-webkit-scrollbar {
+    display: none;
   }
   .ptabs__tab {
     position: relative;
@@ -125,6 +170,8 @@ import { projects } from '../data/site';
     font: inherit;
     font-size: 0.9375rem;
     font-weight: 650;
+    white-space: nowrap;
+    flex: none;
     cursor: pointer;
     transition:
       color 0.25s ease,
@@ -133,6 +180,16 @@ import { projects } from '../data/site';
   }
   .ptabs__tab:active {
     transform: scale(0.96);
+  }
+  /* The focus ring, inside the row's padding so its edges don't clip it. */
+  .ptabs__tab:focus-visible {
+    outline-offset: 1px;
+  }
+  @media (max-width: 520px) {
+    .ptabs__tab {
+      padding: 0 11px;
+      font-size: 0.875rem;
+    }
   }
   .ptabs__tab[aria-selected='true'] {
     color: var(--on-select);
@@ -195,6 +252,44 @@ import { projects } from '../data/site';
   .ptabs__art img {
     width: 100%;
     border-radius: var(--r-field);
+  }
+  /* A website: a browser window (its three dots and an address bar left blank), its page the
+     owner's mark on its own ground. */
+  .browser {
+    max-width: 400px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--tile-2);
+    box-shadow: 0 0 0 1px rgb(243 242 238 / 0.06);
+  }
+  .browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+  }
+  .browser__bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--tile-3);
+  }
+  .browser__url {
+    flex: 1;
+    height: 14px;
+    margin-left: 10px;
+    border-radius: 999px;
+    background: var(--tile-3);
+  }
+  .browser__page {
+    aspect-ratio: 16 / 10;
+  }
+  .browser__page :global(.browser__mark) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .bracket {
     width: 100%;
@@ -325,8 +420,16 @@ import { projects } from '../data/site';
   document.querySelectorAll<HTMLElement>('[data-ptabs]').forEach((root) => {
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const hl = root.querySelector<HTMLElement>('.ptabs__hl');
+    const list = root.querySelector<HTMLElement>('[role="tablist"]');
     const place = (t: HTMLButtonElement, instant = false) => {
       if (hl) slidePill(hl, t.offsetLeft, t.offsetWidth, instant);
+      // Where the row slides (it doesn't fit), the one picked comes to its middle.
+      if (list && list.scrollWidth > list.clientWidth) {
+        list.scrollTo({
+          left: t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2,
+          behavior: instant || prefersReducedMotion() ? 'auto' : 'smooth',
+        });
+      }
     };
     const pick = (t: HTMLButtonElement, focus = false) => {
       tabs.forEach((x) => {
@@ -336,8 +439,9 @@ import { projects } from '../data/site';
         const panel = document.getElementById(x.getAttribute('aria-controls') ?? '');
         if (panel) panel.hidden = !on;
       });
+      // Focus first (without the browser's own scrolling, which would cut the row's slide short).
+      if (focus) t.focus({ preventScroll: true });
       place(t);
-      if (focus) t.focus();
     };
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => pick(t));

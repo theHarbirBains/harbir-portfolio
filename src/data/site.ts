@@ -103,13 +103,17 @@ export type Project = {
   id: string;
   name: string;
   kind: string;
-  dates: string;
-  role: string;
+  dates?: string;
+  role?: string;
   lines: string[];
   // The screen's place: a picture in public/ (e.g. /sdm.png) replaces the sketch.
   screen?: string;
+  // A website: sketched as a browser window round its owner's mark (on the mark's own ground).
+  site?: { mark: ImageMetadata; ground: string };
   // A live link or public repo, if there is one.
   link?: string;
+  // Details Harbir hasn't sent yet: each missing part shows as a "to fill in" spot.
+  draft?: boolean;
 };
 
 export const projects: Project[] = [
@@ -136,6 +140,14 @@ export const projects: Project[] = [
       'PostgreSQL for stock, users, roles and day-to-day records.',
       'Backend APIs behind its real-time inventory workflows.',
     ],
+  },
+  {
+    id: 'rahimstudios-site',
+    name: 'RahimStudios',
+    kind: 'Website',
+    lines: [],
+    site: { mark: rahimstudiosMark, ground: '#160d01' },
+    draft: true,
   },
 ];
 
