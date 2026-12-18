@@ -180,15 +180,15 @@ const { project: p } = Astro.props;
     fill: var(--yellow);
     opacity: 0;
   }
-  /* It plays as its card comes to the front, as the grid of all of them opens, and in its open
-     sheet. */
+  /* It plays in its tile as the grid of all of them shows, as its card comes to the front, and in
+     its open sheet. */
   :global(.is-front) .bracket__win,
-  :global(.is-grid) .bracket__win,
+  :global(.ptile) .bracket__win,
   :global(dialog[open]) .bracket__win {
     animation: bracket-draw 1.1s 0.2s var(--ease-in-out) both;
   }
   :global(.is-front) .bracket__champ,
-  :global(.is-grid) .bracket__champ,
+  :global(.ptile) .bracket__champ,
   :global(dialog[open]) .bracket__champ {
     transform-box: fill-box;
     transform-origin: center;

@@ -1,15 +1,16 @@
 ---
-// Projects, on a turning ring of glass cards (after a "glassy carousel" Harbir sent): one card in
-// front, the ones either side turned away round the ring, the rest round the back. Each card is
-// the project's picture fading into the glass, an Expand pill, its name and place in the ring
-// (1/4), a line on it, and when and what he did. A glass bar under the ring turns it, and says
-// which is in front. Drag or swipe it (the ring follows the finger, then carries the throw and
-// settles on the nearest card), use the arrows or the arrow keys, or choose a card to bring it
-// round; the card in front (or its Expand) opens its sheet (ProjectSheet.astro). Three are seen at
-// a time. "Explore all projects" under it turns the ring into a grid of every project, its
-// picture and name (scripts/projectGrid.ts: the cards fly into their tiles and back), each tile
-// opening its sheet; "Back to carousel" returns. Under Reduce Motion the cards change places at
-// once. Without the script, the cards sit in a row with their sheets under them.
+// Projects: first a grid of every project, its picture, name and kind, each tile opening its
+// sheet (ProjectSheet.astro). "View as carousel" under it turns the grid into a turning ring of
+// glass cards (after a "glassy carousel" Harbir sent; scripts/projectGrid.ts: the tiles fly onto
+// the ring and back): one card in front, the ones either side turned away round the ring, the
+// rest round the back. Each card is the project's picture fading into the glass, an Expand pill,
+// its name and place in the ring (1/4), a line on it, and when and what he did. A glass bar under
+// the ring turns it, and says which is in front. Drag or swipe it (the ring follows the finger,
+// then carries the throw and settles on the nearest card), use the arrows or the arrow keys, or
+// choose a card to bring it round; the card in front (or its Expand) opens its sheet. Three are
+// seen at a time. "Back to all projects" under the bar (or Escape) returns to the grid. Under
+// Reduce Motion it changes at once. Without the script, the cards sit in a row with their sheets
+// under them.
 import Icon from './Icon.astro';
 import ProjectArt from './ProjectArt.astro';
 import ProjectSheet from './ProjectSheet.astro';
@@ -23,8 +24,32 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
 <div class="ring" data-ring>
   <p class="visually-hidden" aria-live="polite" data-ring-status></p>
 
-  <div class="ring__carousel" aria-roledescription="carousel" aria-label="Projects">
+  <!-- Every project at once, first: its picture and name, each opening its sheet. -->
+  <section class="pgrid" aria-label="All projects" data-pgrid>
+    <ul class="pgrid__list">
+      {
+        projects.map((p, i) => (
+          <li class="ptile" data-ptile={i}>
+            <div class="ptile__thumb">
+              <ProjectArt project={p} />
+            </div>
+            <h3 class="ptile__name">
+              <button class="ptile__open" type="button" data-pshow={i} aria-haspopup="dialog">
+                {p.name}
+              </button>
+            </h3>
+            <p class="ptile__kind">{p.kind}</p>
+          </li>
+        ))
+      }
+    </ul>
+    <button class="pill pill--glass ring__switch" type="button" data-to-ring>
+      <Icon name="carousel" />
+      View as carousel
+    </button>
+  </section>
 
+  <div class="ring__carousel" aria-roledescription="carousel" aria-label="Projects" data-ring-carousel>
     <div class="ring__stage" data-ring-stage tabindex="0" aria-label="Projects. Use the left and right arrow keys to turn.">
       {
         projects.map((p, i) => (
@@ -92,42 +117,12 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
         <Icon name="arrow-right" />
       </button>
     </div>
+
+    <button class="pill pill--glass ring__switch" type="button" data-to-grid>
+      <Icon name="grid" />
+      Back to all projects
+    </button>
   </div>
-
-  <button class="pill pill--glass ring__more" type="button" data-explore aria-expanded="false" aria-controls="projects-all">
-    <Icon name="grid" />
-    Explore all projects
-  </button>
-
-  <!-- Every project at once: its picture and name, each opening its sheet. -->
-  <section class="pgrid" id="projects-all" data-pgrid aria-labelledby="projects-all-title">
-    <div class="pgrid__head" data-pgrid-head>
-      <h3 class="pgrid__title" id="projects-all-title" tabindex="-1" data-pgrid-title>
-        All projects <span class="pgrid__count tnum">{n}</span>
-      </h3>
-      <button class="pill pill--glass pill--sm" type="button" data-back>
-        <Icon name="arrow-left" />
-        Back to carousel
-      </button>
-    </div>
-    <ul class="pgrid__list">
-      {
-        projects.map((p, i) => (
-          <li class="ptile" data-ptile={i}>
-            <div class="ptile__thumb">
-              <ProjectArt project={p} />
-            </div>
-            <h4 class="ptile__name">
-              <button class="ptile__open" type="button" data-pshow={i} aria-haspopup="dialog">
-                {p.name}
-              </button>
-            </h4>
-            <p class="ptile__kind">{p.kind}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </section>
 
   {projects.map((p, i) => <ProjectSheet project={p} index={i} />)}
 </div>
@@ -440,53 +435,36 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
     letter-spacing: -0.01em;
   }
 
-  /* "Explore all projects", under the bar. */
-  .ring__more {
+  /* The switch between the two, under each: "View as carousel", "Back to all projects". */
+  .ring__switch {
     display: flex;
     width: fit-content;
     margin: 16px auto 0;
   }
+  .pgrid .ring__switch {
+    margin-top: clamp(20px, 2.6vw, 30px);
+  }
 
-  /* ---------- Every project at once ---------- */
+  /* ---------- Which is shown ----------
+     Without the script, the ring's cards in a row; with it, the grid of all of them first, and
+     the ring once it's chosen. */
   .pgrid {
     display: none;
   }
-  .ring:global(.is-grid) .ring__carousel,
-  .ring:global(.is-grid) .ring__more {
-    display: none;
-  }
-  .ring:global(.is-grid) .pgrid {
+  :global(html.js) .pgrid {
     display: block;
   }
-  .pgrid__head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px 20px;
-    margin: clamp(8px, 1.6vw, 20px) 0 clamp(18px, 2.4vw, 28px);
+  :global(html.js) .ring__carousel {
+    display: none;
   }
-  .pgrid__title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-size: clamp(1.375rem, 2.2vw, 1.875rem);
-    font-weight: 780;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
+  .ring:global(.is-ring) .pgrid {
+    display: none;
   }
-  .pgrid__title:focus:not(:focus-visible) {
-    outline: none;
+  .ring:global(.is-ring) .ring__carousel {
+    display: block;
   }
-  .pgrid__count {
-    padding: 3px 10px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.08);
-    color: var(--ink-2);
-    font-size: 0.8125rem;
-    font-weight: 640;
-    letter-spacing: 0;
-  }
+
+  /* ---------- Every project at once ---------- */
   /* Two across, four from 820px, so four projects always fill whole rows. */
   .pgrid__list {
     display: grid;
@@ -629,7 +607,7 @@ const blurbOf = (p: (typeof projects)[number]) => p.blurb ?? p.lines[0];
     margin-left: 0;
   }
   :global(html:not(.js)) .ring__bar,
-  :global(html:not(.js)) .ring__more,
+  :global(html:not(.js)) .ring__switch,
   :global(html:not(.js)) .pcard__expand {
     display: none;
   }
