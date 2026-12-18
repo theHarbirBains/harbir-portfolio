@@ -1,7 +1,7 @@
 ---
 // The close of every page, as a chapter: "Contact", then (where the page has one) a line in the
-// slot, then a glass card over his sunset: his picture, name and city, his email (a link, with
-// Copy), and the same links as the opening page (LinkedIn, GitHub, Linktree and the resume, which
+// slot, then a glass card over his sunset, the width of the page: his picture, name and city,
+// his email (a link, with a round copy button), and the same links as the opening page (LinkedIn, GitHub, Linktree and the resume, which
 // opens its sheet: ResumeSheet.astro lives here, for every page). The page ends on the sunset it
 // opened with, rising out of the night under the card, and the footer over its foot.
 import { Image } from 'astro:assets';
@@ -44,14 +44,15 @@ const links = [
           <Icon name="mail" class="ccard__mailmark" />
           <span>{person.email}</span>
         </a>
-        <button class="pill pill--glass pill--sm ccard__copy" type="button" data-copy={person.email}>
-          <span class="copy-idle"><Icon name="copy" />Copy</span>
-          <span class="copy-done" hidden><Icon name="check" />Copied</span>
+        <button class="ccard__copy" type="button" data-copy={person.email} aria-label="Copy email address" title="Copy email address">
+          <span class="copy-idle"><Icon name="copy" /></span>
+          <span class="copy-done" hidden><Icon name="check" /></span>
         </button>
         <span class="visually-hidden" aria-live="polite" data-copy-status></span>
       </div>
     </div>
 
+    <div class="ccard__side">
     <ul class="ccard__links" aria-label="Profiles and resume">
       {
         links.map((l) => (
@@ -60,7 +61,6 @@ const links = [
               <Icon name={l.mark} class="clink__mark" />
               <span class="clink__name">{l.name}</span>
               <span class="clink__detail">{handle(l.href)}</span>
-              <Icon name="arrow-up-right" class="clink__out" />
               <span class="visually-hidden">(opens in a new tab)</span>
             </a>
           </li>
@@ -74,6 +74,7 @@ const links = [
         </a>
       </li>
     </ul>
+    </div>
   </div>
 
   <footer class="cfoot">
@@ -116,9 +117,8 @@ const links = [
   /* ---------- The card: him and his email, then his links ---------- */
   .ccard {
     display: grid;
-    gap: clamp(22px, 3vw, 32px);
-    max-width: 1040px;
-    padding: clamp(20px, 3vw, 36px);
+    gap: clamp(22px, 3vw, 40px);
+    padding: clamp(20px, 3vw, 40px);
     border-radius: 30px;
     background:
       linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.015) 55%),
@@ -201,27 +201,69 @@ const links = [
   .ccard__email:hover {
     text-decoration-color: rgb(243 242 238 / 0.55);
   }
+  /* Copy: a round glass button, its glyph alone (a check once it's copied). */
+  .ccard__copy {
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(14px) saturate(150%);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform var(--d-press) ease-out;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .ccard__copy:hover {
+    background: var(--glass-hover);
+  }
+  .ccard__copy:active {
+    transform: scale(0.94);
+  }
+  .ccard__copy:focus-visible {
+    outline: 1.5px solid var(--select);
+    outline-offset: 3px;
+  }
   .ccard__copy span {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+    display: grid;
+    place-items: center;
   }
   .ccard__copy span[hidden] {
     display: none;
   }
   .ccard__copy :global(svg) {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
 
   /* ---------- His links: a glass tile each ---------- */
+  .ccard__side {
+    container: clinks / inline-size;
+  }
   .ccard__links {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
+  }
+  /* Room for all four: one row. */
+  @container clinks (min-width: 520px) {
+    .ccard__links {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
   .clink {
     position: relative;
@@ -231,7 +273,7 @@ const links = [
     gap: 2px;
     height: 100%;
     min-height: 112px;
-    padding: 16px 16px 15px;
+    padding: 16px 14px 15px;
     border-radius: 18px;
     background: rgb(255 255 255 / 0.04);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
@@ -263,22 +305,11 @@ const links = [
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .clink :global(.clink__out) {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    width: 16px;
-    height: 16px;
-    opacity: 0.55;
-    transition:
-      translate 0.35s var(--ease-spring),
-      opacity 0.2s ease;
-  }
   .clink:focus-visible {
     outline: 1.5px solid var(--select);
     outline-offset: 3px;
   }
-  /* Pointed at: it lifts, its mark takes its maker's colour, the arrow nudges out. */
+  /* Pointed at: it lifts and its mark takes its maker's colour. */
   @media (hover: hover) and (pointer: fine) {
     .clink:hover {
       translate: 0 -3px;
@@ -286,10 +317,6 @@ const links = [
     }
     .clink:hover :global(.clink__mark) {
       color: var(--brand);
-    }
-    .clink:hover :global(.clink__out) {
-      translate: 2px -2px;
-      opacity: 1;
     }
   }
 
@@ -332,20 +359,16 @@ const links = [
     background: linear-gradient(180deg, rgb(20 21 27 / 0.25), rgb(20 21 27 / 0.15) 50%, rgb(12 12 15 / 0.7));
   }
 
-  /* Wide: him and his email beside his links. */
+  /* Wide: two even halves, him and his email beside his links, both centred in the card. */
   @media (min-width: 860px) {
     .ccard {
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      align-items: stretch;
-    }
-    .ccard__main {
-      align-content: space-between;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .clink,
-    .clink :global(.clink__out) {
+    .clink {
       transition: none;
     }
   }
@@ -354,6 +377,11 @@ const links = [
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       background: var(--tile);
+    }
+    .ccard__copy {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--tile-2);
     }
   }
 </style>
