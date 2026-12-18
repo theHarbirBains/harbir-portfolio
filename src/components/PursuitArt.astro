@@ -1,0 +1,77 @@
+---
+// A side hustle's picture, filling whatever holds it (its card, or the top of its sheet): his own
+// photo where he's sent one, framed on him and a little muted; otherwise its glyph drawn large in
+// faint Blueprint Ink over a soft glow and grain.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Story } from '../data/site';
+
+interface Props {
+  story: Story;
+  /** How wide it shows, for the photo's sizes. */
+  sizes: string;
+}
+const { story: s, sizes } = Astro.props;
+---
+
+<span class:list={['part', { 'part--photo': s.photo }]} aria-hidden="true">
+  {
+    s.photo ? (
+      <Image
+        src={s.photo.src}
+        alt=""
+        widths={[400, 600]}
+        sizes={sizes}
+        class="part__photo"
+        style={`object-position: ${s.photo.focus ?? '50% 40%'}`}
+      />
+    ) : (
+      s.icon && <Icon name={s.icon} class="part__glyph" />
+    )
+  }
+</span>
+
+<style>
+  .part {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .part:not(.part--photo) {
+    background:
+      radial-gradient(55% 75% at 78% 38%, rgb(var(--blueprint-ink-rgb) / 0.16), transparent 70%),
+      linear-gradient(160deg, rgb(32 34 43), rgb(17 18 23) 70%);
+  }
+  .part:not(.part--photo)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: var(--grain);
+    opacity: 0.07;
+  }
+  .part :global(.part__glyph) {
+    position: absolute;
+    top: 50%;
+    right: 4%;
+    width: auto;
+    height: 74%;
+    aspect-ratio: 1;
+    translate: 0 -54%;
+    color: rgb(var(--blueprint-ink-rgb) / 0.26);
+    stroke-width: 0.85;
+    transition: transform 0.8s var(--ease-out);
+  }
+  .part :global(.part__photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: saturate(0.85) brightness(0.86);
+    transition: transform 0.8s var(--ease-out);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .part :global(.part__glyph),
+    .part :global(.part__photo) {
+      transition: none;
+    }
+  }
+</style>

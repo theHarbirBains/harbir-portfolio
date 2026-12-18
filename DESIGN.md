@@ -163,7 +163,7 @@ A near-neutral charcoal ladder with one cool selection blue and one warm highlig
 - **Deep Selection Fill** (select-fill): the filled layer tags and live-size readouts on frames, and `::selection`, always under white text. It exists because Selection Blue is too light to carry white.
 
 ### Secondary
-- **Highlighter Yellow** (yellow): the primary action pill (Email me), the skip link, the closing word on hover, and small marks of a result (a bracket's champion, a stock badge, a diagram's "Undo"). Text on it is always Ink on Yellow (on-yellow).
+- **Highlighter Yellow** (yellow): the primary action pill (Email me), the skip link, and small marks of a result (a bracket's champion, a stock badge, a diagram's "Undo"). Text on it is always Ink on Yellow (on-yellow).
 
 ### Tertiary
 - **Progresso Ground** (progresso): reserved for Progresso's own surfaces, the tilted sticker card and the phone placeholder, matching the app icon's ground. It appears nowhere else.
@@ -204,7 +204,7 @@ A near-neutral charcoal ladder with one cool selection blue and one warm highlig
 - **Label** (560, 0.8125rem, 1.3, +0.005em, Ink 3): definition terms, footnotes, the footer. Sentence case, never uppercase.
 - **Tag** (600, 0.75rem, 1.1): layer tags and size readouts on frames; size readouts in tabular figures at 0.6875rem.
 
-Headings h1-h3 default to 800, -0.035em, 0.95 and `text-wrap: balance`; paragraphs use `text-wrap: pretty`. The closing word goes to 880 at -0.05em.
+Headings h1-h3 default to 800, -0.035em, 0.95 and `text-wrap: balance`; paragraphs use `text-wrap: pretty`.
 
 ### Named Rules
 **The Tight Display Rule.** Display type is always tracked between -0.035em and -0.045em with leading under 1. Loosening it breaks the poster scale the canvas depends on.
@@ -217,7 +217,7 @@ Content sits in one wrap: up to 1440px wide, centred, with a fluid gutter (clamp
 
 The hero is one column on phones and splits at 980px: the framed name and the lede on the left, the decision board on the right. The tilted sticker card sits over the name's last letters on wide screens and drops to the frame's lower corner below 980px. Long content pages (the case study) use a split layout from 980px: a 4fr title column, sticky 40px from the top, beside 8fr of content (gaps 28px by 64px). Grids of tiles go from one column to two at 720px and to a weighted 2fr 1fr 1fr 1fr row at 1100px (contact); project tiles split 7fr 5fr from 900px. Grid gaps are 14px for tiles and 24px for larger blocks.
 
-The page ends on the closing word: "Let's talk" sized from its container's width (100cqi / 4.16) and cropped at 62% of its own height, so it runs off the foot of the page.
+The page ends on the contact tiles and the footer (no closing word, his call), clear of the menu bar floating at a phone's foot.
 
 ## Elevation & Depth
 
@@ -310,9 +310,6 @@ His photo under About's title (the chapter's `side` slot, `.about-me` in `src/pa
 
 ### Toolkit
 About's close (`src/components/Toolkit.astro`, `src/scripts/toolkit.ts`, after a reference he sent): "The tools I use to *build, design* and ship." (800, up to 2.75rem; those two words in Selection Blue and leaning, the statement-line use of blue) and a line under it; beside it a hub of his seven groups of tools (Languages, Web, Mobile, Data, Cloud, Systems, How I work), dark glass tiles (22px corners) standing on a faint ring round a glowing glass block (two slabs seen from above at an angle, built of layers 2px apart, edges lit in Selection Blue, the chosen group's glyph on top); then a glass panel of the chosen group's tools, each with its maker's mark (Devicon, MIT: `public/tools/`, the dark ones in their makers' light forms) or, for a skill without one, a glyph in a soft round tile. The tiles are the one way to choose (a bar of the same choices under them went as redundant, his call). The chosen group is ringed and lit in Selection Blue (it's the one chosen). Choosing one turns the block a quarter turn the way the choice moved round the ring (0.76s on a spring), its glyph rising on top as the old one goes, glides the light on the ring round to its tile the shorter way (0.82s), and brings its tools in 28ms apart. The block floats gently (6s) only while it's on screen. Side by side from 1180px (the words, the hub, the panel), the panel keeping its tallest group's height so it doesn't change size; stacked below that, the hub using the page's side margins on a phone. Under Reduce Motion it all changes at once and holds still. Without script, every group is listed with its tools.
-
-### Closing Word
-"Let's talk", the email link, set at container width, 880 weight, cropped at its foot. It rises from 40% below into place as it arrives (1.2s ease-out) and turns Highlighter Yellow on hover.
 
 ### Motion
 Two easings: ease-out `cubic-bezier(0.16, 1, 0.3, 1)` for glides and reveals, spring `cubic-bezier(0.34, 1.4, 0.64, 1)` for small overshoots (pill lift, arrows, handles, the sticker, the menu plus). One reveal for section titles and key blocks: content is visible by default, and only with script and no Reduce Motion does it start 28px low and transparent and rise in over 0.9s as it enters view. Under Reduce Motion smooth scrolling is off and every transition and animation is cut to nothing.

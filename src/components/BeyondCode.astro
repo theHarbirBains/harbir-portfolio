@@ -1,45 +1,25 @@
 ---
-// Beyond Code: his side hustles, a card each (PursuitCards.astro), then a section each along a
-// timeline; beside them the chapter's index, each with its glyph.
+// Beyond Code: his side hustles, under the chapter's title, a card each (PursuitCards.astro), each
+// opening a sheet with more of it.
 import Chapter from './Chapter.astro';
 import PursuitCards from './PursuitCards.astro';
-import StorySection from './StorySection.astro';
 import { hustles } from '../data/site';
 ---
 
-<!-- ============ Beyond Code: his side hustles, a card each, then a section each ============ -->
-<Chapter id="beyond-code" title="Beyond Code" index={hustles.map((h) => ({ id: h.id, label: h.title, icon: h.icon }))}>
+<!-- ============ Beyond Code: his side hustles, a card each ============ -->
+<Chapter id="beyond-code" title="Beyond Code" wide>
   <PursuitCards items={hustles} />
-  <div class="stories" data-rail data-scroll-select>
-    <span class="rail" aria-hidden="true"><span class="rail__fill" data-rail-fill></span></span>
-    {hustles.map((h) => <StorySection story={h} kind="hustle" />)}
-  </div>
 </Chapter>
 
 <style>
-  /* ---------- Stories with their timeline rail ---------- */
-  .stories {
-    position: relative;
+  /* Its title on one line, however narrow the screen. */
+  :global(#beyond-code .chapter__title) {
+    font-size: min(clamp(3rem, 9vw, 4.5rem), 13vw);
+    white-space: nowrap;
   }
-  .rail {
-    position: absolute;
-    left: 6px;
-    top: 54px;
-    bottom: 40px;
-    width: 1.5px;
-    background: var(--tile-3);
-  }
-  .rail__fill {
-    position: absolute;
-    inset: 0;
-    background: var(--select);
-    transform: scaleY(0);
-    transform-origin: 50% 0;
-  }
-  .stories :global(.story:first-of-type) {
-    padding-top: 6px;
-  }
-  .stories :global(.story:first-of-type .story__dot) {
-    top: 14px;
+  @media (min-width: 980px) {
+    :global(#beyond-code .chapter__title) {
+      font-size: clamp(3rem, 7.4vw, 6.25rem);
+    }
   }
 </style>

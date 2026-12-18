@@ -1,43 +1,20 @@
 ---
 // A chapter of the page: its big title slides into place as you arrive (the video's pinned
-// title), then stays beside its sections, with an index that lights the one you're reading.
-import type { ComponentProps } from 'astro/types';
-import Icon from './Icon.astro';
-
+// title), then stays beside its sections (or, wide, sits over them).
 interface Props {
   id: string;
   title: string;
-  /** Its sections, for the index beside them; each with a glyph, or a dash. */
-  index?: { id: string; label: string; icon?: ComponentProps<typeof Icon>['name'] }[];
   class?: string;
   /** Title over the content instead of beside it, for chapters that need the full width. */
   wide?: boolean;
 }
-const { id, title, index = [], class: className, wide = false } = Astro.props;
+const { id, title, class: className, wide = false } = Astro.props;
 ---
 
 <section class:list={['chapter', { 'chapter--wide': wide }, className]} id={id} aria-labelledby={`${id}-title`}>
   <div class="chapter__grid wrap">
     <div class="chapter__side">
       <h2 class="chapter__title" id={`${id}-title`} data-chapter-title>{title}</h2>
-      {
-        index.length > 1 && (
-          <ol class="chapter__index" aria-label={`${title}: sections`}>
-            {index.map((s) => (
-              <li>
-                <a href={`#${s.id}`} data-subnav={s.id} class:list={{ 'has-icon': s.icon }}>
-                  {s.icon && (
-                    <span class="chapter__icon">
-                      <Icon name={s.icon} />
-                    </span>
-                  )}
-                  {s.label}
-                </a>
-              </li>
-            ))}
-          </ol>
-        )
-      }
       <!-- Anything that stays beside the words under the title (About's photo of him). -->
       <slot name="side" />
     </div>
@@ -72,67 +49,6 @@ const { id, title, index = [], class: className, wide = false } = Astro.props;
     transform-origin: 0 100%;
     will-change: transform;
   }
-  .chapter__index {
-    display: none;
-    margin-top: 28px;
-    gap: 2px;
-  }
-  .chapter__index a {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 36px;
-    color: var(--ink-3);
-    font-size: 0.9375rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: color 0.25s ease;
-  }
-  .chapter__index a::before {
-    content: '';
-    width: 14px;
-    height: 1.5px;
-    background: currentColor;
-    transition: width 0.35s var(--ease-out);
-  }
-  .chapter__index a:hover,
-  .chapter__index a.is-on {
-    color: var(--ink);
-  }
-  .chapter__index a.is-on::before {
-    width: 28px;
-    background: var(--select);
-  }
-  /* With glyphs (Beyond Code): each in a small round tile in place of the dash, the one you're
-     reading ringed in Selection Blue. */
-  .chapter__index a.has-icon {
-    gap: 12px;
-    min-height: 42px;
-  }
-  .chapter__index a.has-icon::before {
-    display: none;
-  }
-  .chapter__icon {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    flex: none;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
-    transition:
-      color 0.25s ease,
-      box-shadow 0.25s ease;
-  }
-  .chapter__icon :global(svg) {
-    width: 16px;
-    height: 16px;
-  }
-  .chapter__index a.is-on .chapter__icon {
-    color: var(--select);
-    box-shadow: inset 0 0 0 1.5px var(--select);
-  }
   @media (min-width: 980px) {
     .chapter:not(.chapter--wide) .chapter__title {
       font-size: min(4.9vw, 5rem);
@@ -148,9 +64,6 @@ const { id, title, index = [], class: className, wide = false } = Astro.props;
       position: sticky;
       top: 96px;
       align-self: start;
-    }
-    .chapter:not(.chapter--wide) .chapter__index {
-      display: grid;
     }
   }
 </style>

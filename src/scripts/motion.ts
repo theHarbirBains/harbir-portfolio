@@ -1,7 +1,7 @@
 // The page's scroll motion, after the reference video, in one requestAnimationFrame loop.
 // (The opening page has its own: scripts/hero.ts.)
-// Each step below has one job; only transforms and opacity move. Under Reduce Motion the
-// lights and the index still work, and nothing travels.
+// Each step below has one job; only transforms and opacity move. Under Reduce Motion nothing
+// travels.
 
 import { clamp, onScrollFrame, prefersReducedMotion } from './frame';
 
@@ -9,14 +9,7 @@ const reduce = prefersReducedMotion();
 
 const hero = document.querySelector<HTMLElement>('[data-hero]');
 const titles = Array.from(document.querySelectorAll<HTMLElement>('[data-chapter-title]'));
-const rails = Array.from(document.querySelectorAll<HTMLElement>('[data-rail]'));
-const stories = Array.from(document.querySelectorAll<HTMLElement>('[data-story]'));
 const pans = Array.from(document.querySelectorAll<HTMLElement>('[data-pan]'));
-
-// Each chapter index with its links, so one section is lit per index.
-const indexes = Array.from(document.querySelectorAll<HTMLOListElement>('ol'))
-  .map((ol) => Array.from(ol.querySelectorAll<HTMLAnchorElement>('[data-subnav]')))
-  .filter((links) => links.length > 0);
 
 /** Chapter titles grow into place as their chapter arrives, never past their column. On a phone,
  * where the title sits right above its words, it only grows: rising, it would cross them. */
@@ -40,37 +33,13 @@ function photoPans(vh: number) {
   }
 }
 
-/** The timeline fills as you read, and each section's dot lights as it arrives. */
-function timelines(vh: number) {
-  for (const rail of rails) {
-    const r = rail.getBoundingClientRect();
-    const fill = rail.querySelector<HTMLElement>('[data-rail-fill]');
-    if (fill) fill.style.transform = `scaleY(${clamp((vh * 0.55 - r.top) / Math.max(1, r.height)).toFixed(4)})`;
-  }
-  for (const s of stories) s.classList.toggle('is-lit', s.getBoundingClientRect().top < vh * 0.55);
-}
-
-/** Each chapter's index lights the last of its sections you've reached. */
-function chapterIndexes(vh: number) {
-  for (const links of indexes) {
-    let last: HTMLAnchorElement | null = null;
-    for (const a of links) {
-      const el = document.getElementById(a.dataset.subnav ?? '');
-      if (el && el.getBoundingClientRect().top < vh * 0.45) last = a;
-    }
-    for (const a of links) a.classList.toggle('is-on', a === last);
-  }
-}
-
-onScrollFrame(() => {
-  const vh = window.innerHeight;
-  if (!reduce) {
+if (!reduce) {
+  onScrollFrame(() => {
+    const vh = window.innerHeight;
     chapterTitles(vh);
     photoPans(vh);
-  }
-  timelines(vh);
-  chapterIndexes(vh);
-});
+  });
+}
 
 // The hero's entrance: one authored moment once the type is ready.
 if (hero) {

@@ -1,6 +1,6 @@
 ---
-// The close of every page: a line in the slot, the contact tiles, the footer, and the
-// giant cropped word that is itself the email link.
+// The close of every page: a line in the slot (where the page has one), the contact tiles and
+// the footer.
 import Icon from './Icon.astro';
 import { person } from '../data/site';
 
@@ -9,9 +9,13 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
 
 <section class="section contact wrap" id="contact" aria-labelledby="contact-title">
   <h2 class="visually-hidden" id="contact-title">Contact</h2>
-  <div class="contact__lede" data-reveal>
-    <slot />
-  </div>
+  {
+    Astro.slots.has('default') && (
+      <div class="contact__lede" data-reveal>
+        <slot />
+      </div>
+    )
+  }
 
   <ul class="contact__tiles">
     <li class="tile ctile ctile--email" data-layer="Email">
@@ -49,16 +53,17 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
       {person.place} · <a href={person.linktree} rel="noopener" target="_blank">Linktree</a>
     </p>
   </footer>
-
-  <a class="bigword" href={`mailto:${person.email}`} data-bigword>
-    <span class="bigword__inner">Let’s talk</span>
-  </a>
 </section>
 
 <style>
+  /* The page ends on the footer, clear of the menu bar floating at the foot of a phone's screen. */
   .contact {
-    padding-bottom: 0;
-    container-type: inline-size;
+    padding-bottom: clamp(40px, 6vw, 72px);
+  }
+  @media (max-width: 979px) {
+    .contact {
+      padding-bottom: calc(112px + env(safe-area-inset-bottom));
+    }
   }
   .contact__lede {
     max-width: 22ch;
@@ -152,38 +157,6 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
   .foot a {
     color: var(--ink-2);
   }
-
-  .bigword {
-    --bw: calc(100cqi / 4.16);
-    display: block;
-    height: calc(var(--bw) * 0.62);
-    overflow: hidden;
-    margin-top: 12px;
-    font-size: var(--bw);
-    font-weight: 880;
-    letter-spacing: -0.05em;
-    line-height: 0.8;
-    text-decoration: none;
-    white-space: nowrap;
-    color: var(--ink);
-    transition: color 0.3s ease;
-  }
-  .bigword:hover {
-    color: var(--select);
-  }
-  .bigword__inner {
-    display: block;
-    padding-top: 0.02em;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .bigword__inner {
-      translate: 0 40%;
-      transition: translate var(--d-enter) var(--ease-out);
-    }
-    :global(.js) .bigword:global(.is-in) .bigword__inner {
-      translate: 0 0;
-    }
-  }
 </style>
 
 <script>
@@ -214,18 +187,4 @@ const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
       }
     });
   });
-
-  // The closing word rises into place as it arrives.
-  const big = document.querySelector<HTMLElement>('[data-bigword]');
-  if (big) {
-    new IntersectionObserver(
-      ([en], io) => {
-        if (en.isIntersecting) {
-          big.classList.add('is-in');
-          io.disconnect();
-        }
-      },
-      { threshold: 0.2 },
-    ).observe(big);
-  }
 </script>
