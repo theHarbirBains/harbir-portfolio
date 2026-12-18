@@ -6,7 +6,7 @@
 //   0.00-0.30  he fades and drifts away to the right
 //   0.00-0.36  his name glides from the left into its place in the middle, growing as it goes
 //   0.40-0.48  its selection frame draws around it
-//   0.42-0.70  his words, then the prints, where he stood before
+//   0.42-0.87  his statement a line at a time, then the prints, where he stood before
 // then the stage lets go, and his words fade as they scroll away. His sunset fades away over the
 // first stretch, easing in closer as it goes, and leaves the site's night sky behind it
 // (NightSky.astro). With a mouse, the sunset and he shift against the cursor by depth.

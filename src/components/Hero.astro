@@ -132,13 +132,14 @@ const prints = [
         </Frame>
       </div>
 
+      <!-- His statement, a line at a time, each rising in after the last (scripts/hero.ts). -->
       <div class="hero__caption">
-        <div class="hero__say" data-cap>
-          <p class="hero__statement">
-            Computer Science graduate with an entrepreneurial mindset, a passion for design, and a drive to turn
-            ideas into something real.
-          </p>
-        </div>
+        <p class="hero__statement">
+          <span class="hero__line" data-cap>Computer Science graduate.</span>
+          <span class="hero__line" data-cap>An entrepreneurial mindset.</span>
+          <span class="hero__line" data-cap>A passion for design.</span>
+          <span class="hero__line" data-cap>A drive to turn ideas into <span class="blue">something real.</span></span>
+        </p>
       </div>
     </div>
 
@@ -430,16 +431,22 @@ const prints = [
     justify-items: center;
     margin-top: 38px;
   }
-  /* His statement, under his name. */
+  /* His statement under his name, in four large lines, its close in Selection Blue (the statement
+     line). */
   .hero__statement {
-    max-width: 44ch;
+    display: grid;
+    gap: 0.12em;
+    max-width: 22ch;
     margin-inline: auto;
-    color: var(--ink-2);
-    font-size: clamp(1.0625rem, 1.5vw, 1.3125rem);
-    font-weight: 500;
-    line-height: 1.45;
-    letter-spacing: -0.008em;
+    color: var(--ink);
+    font-size: clamp(1.25rem, 6vw, 1.75rem);
+    font-weight: 720;
+    line-height: 1.12;
+    letter-spacing: -0.028em;
     text-wrap: balance;
+  }
+  .hero__line {
+    display: block;
   }
 
 
@@ -544,15 +551,19 @@ const prints = [
       margin-inline: auto;
       padding-inline: 0;
     }
-    /* Under his name, what he is, from its left edge. */
+    /* Under his name, what he is, from its left edge, clear of the frame's size tag. */
     .hero__caption {
-      margin-top: clamp(20px, 3.4svh, 36px);
+      margin-top: clamp(34px, 5svh, 52px);
       justify-items: start;
       width: 100%;
       text-align: left;
     }
+    /* As large as lets its longest line fit under his name (which is sized the same way). */
     .hero__statement {
+      max-width: none;
       margin-inline: 0;
+      font-size: clamp(1.25rem, min(2.5vw, 4svh), 2.5rem);
+      font-weight: 700;
     }
   }
   /* A short phone: the words start higher. */
