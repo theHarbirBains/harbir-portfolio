@@ -1,7 +1,8 @@
 ---
-// About: his photo beside his own words and a few facts.
+// About: his photo beside his own words and a few facts, closing with his toolkit.
 import { Image } from 'astro:assets';
 import Chapter from './Chapter.astro';
+import Toolkit from './Toolkit.astro';
 import aboutPhoto from '../assets/harbir-about.jpg';
 import { person } from '../data/site';
 ---
@@ -63,6 +64,7 @@ import { person } from '../data/site';
       </div>
     </dl>
   </div>
+  <Toolkit slot="after" />
 </Chapter>
 
 <style>

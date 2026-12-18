@@ -1,11 +1,11 @@
 ---
-// Experience: his jobs as a carousel, then his education and toolkit.
+// Experience: his jobs as a carousel, then his education.
 import Chapter from './Chapter.astro';
 import JobCarousel from './JobCarousel.astro';
-import { jobs, education, toolkit } from '../data/site';
+import { jobs, education } from '../data/site';
 ---
 
-<!-- ============ Experience: his jobs as a carousel, then education and toolkit ============ -->
+<!-- ============ Experience: his jobs as a carousel, then education ============ -->
 <Chapter id="experience" title="Experience" wide>
   <JobCarousel jobs={jobs} />
 
@@ -14,20 +14,6 @@ import { jobs, education, toolkit } from '../data/site';
     <p class="edu__name">{education.title}</p>
     <p class="edu__meta">{education.org} · {education.place} · <span class="tnum">{education.dates}</span></p>
     <p class="edu__line">{education.line}</p>
-  </div>
-
-  <div class="toolkit">
-    <h3 class="toolkit__title">Toolkit</h3>
-    <dl class="toolkit__groups">
-      {
-        toolkit.map((t, i) => (
-          <div data-reveal style={`--d: ${i * 70}ms`}>
-            <dt class="label">{t.group}</dt>
-            <dd>{t.items.join(', ')}</dd>
-          </div>
-        ))
-      }
-    </dl>
   </div>
 </Chapter>
 
@@ -59,24 +45,5 @@ import { jobs, education, toolkit } from '../data/site';
     margin: 12px auto 0;
     color: var(--ink-2);
     max-width: 56ch;
-  }
-
-  .toolkit {
-    margin-top: clamp(56px, 7vw, 88px);
-  }
-  .toolkit__title {
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.035em;
-    margin-bottom: 24px;
-  }
-  .toolkit__groups {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 24px 32px;
-  }
-  .toolkit__groups dd {
-    margin-top: 8px;
-    line-height: 1.5;
   }
 </style>

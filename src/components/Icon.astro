@@ -1,5 +1,6 @@
 ---
-// One stroke icon set, drawn on a 24px grid at 1.75 stroke; and two marks that aren't ours,
+// One stroke icon set, drawn on a 24px grid at 1.75 stroke (the toolkit's after Lucide's, ISC
+// License, Copyright (c) Lucide Icons and Contributors); and two marks that aren't ours,
 // LinkedIn's and GitHub's (filled, as their makers draw them: Simple Icons, CC0), scaled to the
 // set's size.
 type Name =
@@ -13,10 +14,21 @@ type Name =
   | 'pin'
   | 'close'
   | 'file'
-  | 'expand'
-  | 'grid'
-  | 'carousel'
-  | 'user'
+  | 'code'
+  | 'window'
+  | 'mobile'
+  | 'database'
+  | 'cloud'
+  | 'network'
+  | 'workflow'
+  | 'layers'
+  | 'globe'
+  | 'headset'
+  | 'plug'
+  | 'wrench'
+  | 'flask'
+  | 'pull-request'
+  | 'doc'
   | 'linkedin'
   | 'github';
 interface Props {
@@ -78,33 +90,49 @@ const { name, class: className, ...rest } = Astro.props;
       </>
     )
   }
-  {name === 'expand' && <path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7" />}
+  {name === 'code' && <path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16" />}
   {
-    name === 'grid' && (
-      <>
-        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" />
-        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" />
-        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" />
-        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" />
-      </>
+    name === 'window' && (
+      <><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M14 4v4M18 4v4M2 8h20" /></>
     )
   }
   {
-    name === 'carousel' && (
-      <>
-        <rect x="7.5" y="4.5" width="9" height="15" rx="2" />
-        <path d="M3.75 7.5v9M20.25 7.5v9" />
-      </>
+    name === 'mobile' && (
+      <><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M12 18h.01" /></>
     )
   }
   {
-    name === 'user' && (
-      <>
-        <circle cx="12" cy="8.5" r="3.5" />
-        <path d="M5 20a7 7 0 0 1 14 0" />
-      </>
+    name === 'database' && (
+      <><ellipse cx="12" cy="5" rx="9" ry="3" /><path d="M3 5v14a9 3 0 0 0 18 0V5M3 12a9 3 0 0 0 18 0" /></>
     )
   }
+  {name === 'cloud' && <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9" />}
+  {
+    name === 'network' && (
+      <><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3M12 12V8" /></>
+    )
+  }
+  {
+    name === 'workflow' && (
+      <><rect x="3" y="3" width="8" height="8" rx="2" /><path d="M7 11v4a2 2 0 0 0 2 2h4" /><rect x="13" y="13" width="8" height="8" rx="2" /></>
+    )
+  }
+  {name === 'layers' && <path d="M13 13.74a2 2 0 0 1-2 0L2.5 8.87a1 1 0 0 1 0-1.74L11 2.26a2 2 0 0 1 2 0l8.5 4.87a1 1 0 0 1 0 1.74zM20 14.285l1.5.845a1 1 0 0 1 0 1.74L13 21.74a2 2 0 0 1-2 0l-8.5-4.87a1 1 0 0 1 0-1.74l1.5-.845" />}
+  {
+    name === 'globe' && (
+      <><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" /></>
+    )
+  }
+  {name === 'headset' && <path d="M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2zM21 16v2a4 4 0 0 1-4 4h-5" />}
+  {name === 'plug' && <path d="M12 22v-5M15 8V2M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1zM9 8V2" />}
+  {name === 'wrench' && <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z" />}
+  {name === 'flask' && <path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2M6.453 15h11.094M8.5 2h7" />}
+  {
+    name === 'pull-request' && (
+      <><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M13 6h3a2 2 0 0 1 2 2v7M6 9v12" /></>
+    )
+  }
+  {name === 'doc' && <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8" />}
   {
     name === 'linkedin' && (
       <path
