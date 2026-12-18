@@ -2,21 +2,14 @@
 // His toolkit, closing About (after a reference he sent): "The tools I use to build, design and
 // ship." beside a hub of his seven groups of tools, glass tiles round a ring with a glowing
 // glass block in the middle, and a panel of the chosen group's tools, each with its maker's mark
-// (public/tools/, Devicon) or, for a skill without one, a glyph. A bar under them chooses too,
-// with All. Choosing a group turns the block a quarter turn to show its glyph on top, glides the
-// light on the ring round to its tile, and brings its tools in (scripts/toolkit.ts). The block
-// floats gently while it's on screen. Under Reduce Motion it all changes at once and holds still.
-// Without the script, every tool is listed.
+// (public/tools/, Devicon) or, for a skill without one, a glyph. Choosing a group's tile turns the
+// block a quarter turn to show its glyph on top, glides the light on the ring round to the tile,
+// and brings its tools in (scripts/toolkit.ts). The block floats gently while it's on screen.
+// Under Reduce Motion it all changes at once and holds still. Without the script, every group is
+// listed with its tools.
 import Icon from './Icon.astro';
 import { toolkit } from '../data/site';
 
-const count = toolkit.reduce((n, g) => n + g.items.length, 0);
-// A view for each group, and one of all of them.
-const views = [
-  ...toolkit,
-  { id: 'all', name: 'Everything', icon: 'layers' as const, line: `All ${count}, from what I write code in to how I work.`, items: toolkit.flatMap((g) => g.items) },
-];
-const picks = [{ id: 'all', name: 'All', icon: 'layers' as const }, ...toolkit];
 const first = toolkit[0].id;
 // The block's two slabs, in layers 2px apart (their sides are the layers' edges).
 const low = Array.from({ length: 12 }, (_, i) => i);
@@ -46,9 +39,9 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
           <span class="block__top" style={`--z: ${high.length + 15}`}>
             <span class="block__glyphs" data-tk-turn>
               {
-                views.map((v) => (
-                  <span class="block__glyph" data-tk-glyph={v.id}>
-                    <Icon name={v.icon} />
+                toolkit.map((g) => (
+                  <span class="block__glyph" data-tk-glyph={g.id}>
+                    <Icon name={g.icon} />
                   </span>
                 ))
               }
@@ -71,18 +64,18 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
   </div>
 
   <div class="tk__panel" id="toolkit-panel" data-reveal style="--d: 160ms">
-    <!-- Each view (a group, or all of them) in the same place, so on a wide screen the panel
-         keeps the tallest one's height and nothing under it moves. -->
+    <!-- Each group's view in the same place, so on a wide screen the panel keeps the tallest one's
+         height and doesn't change size as the choice changes. -->
     {
-      views.map((v) => (
-        <div class="tk__view" data-tk-view={v.id}>
+      toolkit.map((g) => (
+        <div class="tk__view" data-tk-view={g.id}>
           <h4 class="tk__name">
-            <Icon name={v.icon} />
-            {v.name}
+            <Icon name={g.icon} />
+            {g.name}
           </h4>
-          <p class="tk__line">{v.line}</p>
+          <p class="tk__line">{g.line}</p>
           <ul class="tk__tools">
-            {v.items.map((t) => (
+            {g.items.map((t) => (
               <li class="tool">
                 <span class:list={['tool__mark', { 'tool__mark--glyph': !t.logo }]}>
                   {t.logo ? (
@@ -99,26 +92,12 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
       ))
     }
   </div>
-
-  <div class="tk__bar-wrap" data-reveal style="--d: 240ms">
-    <div class="tk__bar" role="group" aria-label="Show" data-tk-bar>
-      <span class="tk__hl liquid" aria-hidden="true" data-tk-hl></span>
-      {
-        picks.map((p) => (
-          <button class="pick" type="button" data-tk-pick={p.id} aria-pressed="false" aria-controls="toolkit-panel">
-            <Icon name={p.icon} />
-            {p.name}
-          </button>
-        ))
-      }
-    </div>
-  </div>
 </section>
 
 <style>
   .tk {
     display: grid;
-    grid-template-areas: 'intro' 'hub' 'bar' 'panel';
+    grid-template-areas: 'intro' 'hub' 'panel';
     gap: clamp(24px, 4vw, 40px);
     margin-top: clamp(88px, 11vw, 160px);
   }
@@ -190,7 +169,6 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
   }
   .orbit__ring {
     background: rgb(var(--blueprint-ink-rgb) / 0.16);
-    transition: opacity 0.5s ease;
   }
   /* The light, at the top until it's turned to the chosen tile. */
   .orbit__comet {
@@ -202,13 +180,6 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
       var(--select) 360deg
     );
     filter: drop-shadow(0 0 5px var(--select));
-    transition: opacity 0.4s ease;
-  }
-  .tk:global(.is-all) .orbit__comet {
-    opacity: 0;
-  }
-  .tk:global(.is-all) .orbit__ring {
-    background: rgb(var(--blueprint-ink-rgb) / 0.42);
   }
 
   /* The block: two glass slabs seen from above at an angle, each made of layers 2px apart. */
@@ -443,14 +414,19 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
       inset 0 0 0 1px rgb(255 255 255 / 0.08),
       0 34px 70px -34px rgb(0 0 0 / 0.9);
   }
-  /* Without the script, all of them; with it, the chosen view. Stacked, the panel follows the
-     chosen view's height; side by side (below), every view keeps its place. */
+  /* The chosen group's view (without the script, every group's, one after another). Stacked, the
+     panel follows the chosen view's height; side by side (below), every view keeps its place. */
   .tk__view {
     display: none;
   }
-  :global(html:not(.js)) .tk__view[data-tk-view='all'],
   .tk__view:global(.is-on) {
     display: block;
+  }
+  :global(html:not(.js)) .tk__view {
+    display: block;
+  }
+  :global(html:not(.js)) .tk__view + .tk__view {
+    margin-top: 32px;
   }
   .tk__name {
     display: flex;
@@ -516,184 +492,58 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
     line-height: 1.25;
   }
 
-  /* All of them: each a compact chip, so the panel stays the hub's height. */
-  .tk__view[data-tk-view='all'] .tk__tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 20px;
-  }
-  .tk__view[data-tk-view='all'] .tool {
-    flex-direction: row;
-    gap: 6px;
-    padding: 4px 11px 4px 4px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.05);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
-  }
-  .tk__view[data-tk-view='all'] .tool__mark {
-    width: 26px;
-    height: 26px;
-  }
-  .tk__view[data-tk-view='all'] .tool__mark img {
-    width: 20px;
-    height: 20px;
-  }
-  .tk__view[data-tk-view='all'] .tool__mark--glyph {
-    background: none;
-    box-shadow: none;
-  }
-  .tk__view[data-tk-view='all'] .tool__mark--glyph :global(svg) {
-    width: 17px;
-    height: 17px;
-  }
-  .tk__view[data-tk-view='all'] .tool__name {
-    color: var(--ink);
-    font-size: 0.78125rem;
-    white-space: nowrap;
-  }
-
-  /* ---------- The bar: All, then each group ---------- */
-  .tk__bar-wrap {
-    grid-area: bar;
-    display: flex;
-    justify-content: center;
-    min-width: 0;
-  }
-  .tk__bar {
-    position: relative;
-    display: flex;
-    gap: 2px;
-    max-width: 100%;
-    padding: 6px;
-    overflow-x: auto;
-    border-radius: 999px;
-    background: rgb(24 25 30 / 0.6);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    backdrop-filter: blur(14px) saturate(140%);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.1),
-      inset 0 0 0 1px rgb(255 255 255 / 0.07),
-      0 18px 40px -22px rgb(0 0 0 / 0.8);
-    scrollbar-width: none;
-  }
-  .tk__bar::-webkit-scrollbar {
-    display: none;
-  }
-  .tk__hl {
-    position: absolute;
-    top: 6px;
-    bottom: 6px;
-    border-radius: 999px;
-    background: linear-gradient(180deg, var(--select-fill-top), var(--select-fill));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
-    opacity: 0;
-  }
-  .tk__bar:global(.has-on) .tk__hl {
-    opacity: 1;
-  }
-  .pick {
-    position: relative;
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 999px;
-    background: none;
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 0.9375rem;
-    font-weight: 620;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color 0.25s ease;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .pick :global(svg) {
-    width: 18px;
-    height: 18px;
-    flex: none;
-  }
-  .pick[aria-pressed='true'] {
-    color: var(--on-select);
-  }
-  .pick:focus-visible {
-    outline: 1.5px solid var(--select);
-    outline-offset: -2px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .pick:hover {
-      color: var(--ink);
-    }
-    .pick[aria-pressed='true']:hover {
-      color: var(--on-select);
-    }
-  }
-
-  /* ---------- Wide: the words, the hub and the panel side by side, the bar under them ---------- */
+  /* ---------- Wide: the words, the hub and the panel side by side ---------- */
   @media (min-width: 1180px) {
     .tk {
       grid-template-columns: minmax(260px, 0.85fr) minmax(420px, 1.2fr) minmax(370px, 1.05fr);
-      grid-template-areas:
-        'intro hub panel'
-        'bar bar bar';
+      grid-template-areas: 'intro hub panel';
       align-items: center;
       column-gap: clamp(20px, 2.4vw, 40px);
     }
-    .tk__panel {
+    :global(html.js) .tk__panel {
       display: grid;
     }
-    .tk__view,
-    .tk__view:global(.is-on),
-    :global(html:not(.js)) .tk__view[data-tk-view='all'] {
+    :global(html.js) .tk__view {
       display: flex;
       flex-direction: column;
       grid-area: 1 / 1;
-    }
-    .tk__view {
       visibility: hidden;
     }
     /* A group's tools, three across with larger marks, in the middle of the room left. */
-    .tk__view:not([data-tk-view='all']) .tk__tools {
+    .tk__view .tk__tools {
       grid-template-columns: repeat(3, 1fr);
       gap: 26px 8px;
       margin-block: auto;
       padding-top: 26px;
     }
-    .tk__view:not([data-tk-view='all']) .tool__mark {
+    .tk__view .tool__mark {
       width: 52px;
       height: 52px;
     }
-    .tk__view:not([data-tk-view='all']) .tool__mark img {
+    .tk__view .tool__mark img {
       width: 46px;
       height: 46px;
     }
-    .tk__view:not([data-tk-view='all']) .tool__mark--glyph :global(svg) {
+    .tk__view .tool__mark--glyph :global(svg) {
       width: 24px;
       height: 24px;
     }
-    .tk__view:global(.is-on),
-    :global(html:not(.js)) .tk__view[data-tk-view='all'] {
+    :global(html.js) .tk__view:global(.is-on) {
       visibility: visible;
     }
   }
 
   @media (prefers-reduced-transparency: reduce) {
     .node,
-    .tk__panel,
-    .tk__bar {
+    .tk__panel {
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
       background: var(--tile);
     }
   }
 
-  /* Without the script: every tool, nothing to choose. */
-  :global(html:not(.js)) .tk__hub,
-  :global(html:not(.js)) .tk__bar-wrap {
+  /* Without the script: every group's tools, nothing to choose. */
+  :global(html:not(.js)) .tk__hub {
     display: none;
   }
 </style>
