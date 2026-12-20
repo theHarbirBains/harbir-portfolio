@@ -3,6 +3,7 @@
 import type { ImageMetadata } from 'astro';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
 import tutorPhoto from '../assets/harbir-tutor.jpg';
+import swimPhoto from '../assets/harbir-swim.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import inetcomStore from '../assets/inetcom-store.jpg';
 import rahimstudiosMark from '../assets/rahimstudios-mark.jpg';
@@ -1003,7 +1004,7 @@ export const hustles: Story[] = [
   hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 4%' } }),
   hustle('tutor', 'Tutor', 'The tutoring I do.', { icon: 'cap', photo: { src: tutorPhoto, focus: '50% 30%' } }),
   hustle('athlete', 'Athlete', 'Basketball and running.', { icon: 'basketball' }),
-  hustle('swim', 'Swim instructor', 'Teaching people to swim.', { icon: 'waves' }),
+  hustle('swim', 'Swim instructor', 'Teaching people to swim.', { icon: 'waves', photo: { src: swimPhoto, focus: '48% 2%' } }),
   hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.', { icon: 'life-buoy' }),
   hustle('detailing', 'Car detailing', 'The car detailing I do.', { icon: 'car' }),
 ];
