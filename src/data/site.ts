@@ -102,7 +102,23 @@ export const progresso = {
 };
 
 /** A feature's glyph (Icon.astro). */
-export type FeatureIcon = 'dumbbell' | 'trend' | 'utensils' | 'activity';
+export type FeatureIcon =
+  | 'dumbbell'
+  | 'trend'
+  | 'utensils'
+  | 'activity'
+  | 'network'
+  | 'chart'
+  | 'mobile'
+  | 'wrench'
+  | 'trophy'
+  | 'search'
+  | 'database'
+  | 'workflow'
+  | 'users'
+  | 'doc'
+  | 'image'
+  | 'mail';
 
 export type Project = {
   id: string;
@@ -123,8 +139,13 @@ export type Project = {
   dates?: string;
   /** Where it stands (e.g. In TestFlight). */
   status?: string;
+  /** Facts beside its status, as chips (e.g. who used it). */
+  facts?: string[];
   /** What it set out to do. */
   objective?: string;
+  /** The problem it took on, and how it solved it. */
+  problem?: string[];
+  solution?: string[];
   /** Why he built it: the reason he leads with first (shown large), then the rest. */
   motivation?: { title: string; line: string }[];
   /** Its pictures' words (gallery.ts has the pictures): each by its file's name, with a title and a
@@ -134,6 +155,12 @@ export type Project = {
   features?: { name: string; icon: FeatureIcon; points: string[] }[];
   /** More it does, a few words each. */
   more?: string[];
+  /** What's next for it, a few words each. */
+  next?: string[];
+  /** How it came together: each step and its points. */
+  process?: { step: string; points: string[] }[];
+  /** What was hard about building it. */
+  challenges?: string[];
   /** What it's built with, in groups. */
   stack?: { group: string; items: string[] }[];
   /** What he learned building it: each a title and a line. */
@@ -326,8 +353,333 @@ export const projects: Project[] = [
       },
     ],
   },
-  { id: 'sdm', name: 'SDM World Cup', kind: 'Tournament app', art: 'bracket', shape: 'wide', link: 'https://sdmworldcup.ca/dashboard' },
-  { id: 'stockflow', name: 'StockFlow', kind: 'Inventory platform', art: 'stock', shape: 'wide' },
+  // His write-up (2026-12-20); its dates and reach from his resume.
+  {
+    id: 'sdm',
+    name: 'SDM World Cup',
+    kind: 'Tournament app',
+    art: 'bracket',
+    shape: 'wide',
+    link: 'https://sdmworldcup.ca/dashboard',
+    role: 'Founder & full-stack developer',
+    dates: 'Jun – Jul 2026',
+    status: 'Live',
+    facts: ['60+ users across 3 stores'],
+    objective:
+      'Design and develop a centralized FIFA World Cup prediction platform where Shoppers Drug Mart employees across stores build brackets, predict knockout results and compete on one shared leaderboard, with scoring, rankings and administration automated.',
+    problem: [
+      'Run on spreadsheets, a multi-store tournament makes predictions, scoring and standings hard to manage.',
+      'Participants get little view of the standings or anyone else’s picks.',
+      'Administrators would keep the results and work out every score by hand.',
+    ],
+    solution: [
+      'One platform that runs the whole prediction competition.',
+      'Scores and the leaderboard update automatically from the results an admin enters.',
+      'An interactive bracket view and a profile for every participant.',
+      'Admin tools that take the manual work out of running it.',
+    ],
+    motivation: [
+      {
+        title: 'A real product for real people',
+        line: 'I wanted to take a real-world problem from concept through design, development and deployment to something coworkers across three stores actually used.',
+      },
+      {
+        title: 'Bringing coworkers together',
+        line: 'Something interactive that could bring employees from different stores together through a shared competition.',
+      },
+      {
+        title: 'Filling a gap',
+        line: 'Prediction games often lack a central leaderboard, automated scoring and a proper admin experience.',
+      },
+      {
+        title: 'Beyond a portfolio demo',
+        line: 'A chance to build, deploy and maintain a product, and to put my full-stack and UI/UX skills in front of real users.',
+      },
+    ],
+    features: [
+      {
+        name: 'Tournament & bracket management',
+        icon: 'network',
+        points: [
+          'An interactive knockout bracket following the official World Cup structure',
+          'Guided bracket creation through a mobile-first selection wizard',
+          'An ESPN-inspired bracket view with pan and zoom',
+          'Teams advance automatically as results come in',
+        ],
+      },
+      {
+        name: 'Scoring & leaderboards',
+        icon: 'chart',
+        points: [
+          'Every submitted prediction scored automatically, out of a possible 111 points',
+          'A live leaderboard with dense ranking and ties handled',
+          'Scores recalculated automatically when a result changes',
+          'Prize Contention: who can still mathematically finish in the top 3',
+        ],
+      },
+      {
+        name: 'User experience',
+        icon: 'mobile',
+        points: [
+          'A responsive, mobile-first interface',
+          'Personal dashboards and participant profiles',
+          'Everyone else’s brackets, once yours is in',
+          'Correct and incorrect picks marked at a glance',
+        ],
+      },
+      {
+        name: 'Administration',
+        icon: 'wrench',
+        points: [
+          'Separate admin and participant experiences, by role',
+          'Match results managed from an admin dashboard',
+          'Manual and automatic score recalculation',
+          'Tournament settings and participant management',
+        ],
+      },
+      {
+        name: 'Tournament completion',
+        icon: 'trophy',
+        points: [
+          'A podium recognizing the winners',
+          'Feedback from every participant: a 1–5 star rating and optional comments',
+          'Tournament-wide email notifications',
+        ],
+      },
+    ],
+    next: [
+      'A tournament archive and Hall of Champions',
+      'Reusable setup for future competitions',
+      'Engagement and prediction-accuracy analytics',
+      'Deeper feedback reporting',
+      'Custom tournament branding',
+      'Security, performance and accessibility work',
+    ],
+    // Base44 runs the hosting, sign-in and data (his note: say so, claim no custom backend).
+    stack: [
+      { group: 'Platform', items: ['Base44', 'Base44 authentication', 'Base44 data entities', 'Base44 hosting'] },
+      { group: 'Front end', items: ['React', 'JavaScript', 'CSS', 'Responsive design'] },
+      { group: 'Logic', items: ['JavaScript backend functions'] },
+      { group: 'Domain', items: ['SDMworldcup.ca'] },
+    ],
+    process: [
+      {
+        step: 'Research & planning',
+        points: [
+          'Reviewed World Cup bracket formats and tournament structures',
+          'Set the rules, scoring and leaderboard requirements',
+          'Mapped the participant and admin workflows',
+        ],
+      },
+      {
+        step: 'UI/UX design',
+        points: [
+          'Put mobile navigation and usability first',
+          'A guided bracket builder instead of a complex bracket to fill in',
+          'An ESPN-inspired layout for reviewing brackets and progress',
+        ],
+      },
+      {
+        step: 'Core development',
+        points: [
+          'Tournament data structures and match relationships',
+          'Prediction submission and scoring',
+          'Leaderboard ranking, ties and admin match management',
+        ],
+      },
+      {
+        step: 'Testing & iteration',
+        points: [
+          'Tested bracket progression and scoring edge cases',
+          'Refined layouts, navigation and interactions',
+          'Improved it throughout from participants’ feedback',
+        ],
+      },
+    ],
+    // Written from his write-up (2026-12-20), as Progresso's were at his ask.
+    learned: [
+      {
+        title: 'Guide people through complexity',
+        line: 'A step-by-step wizard made a full knockout bracket easy to fill in on a phone, where the bracket itself would have been overwhelming.',
+      },
+      {
+        title: 'The edge cases are the product',
+        line: 'Ties, dense ranking and who can still reach the podium took more care than the happy path, and decide whether people trust the standings.',
+      },
+      {
+        title: 'Real users sharpen the design',
+        line: 'Feedback from coworkers across three stores shaped layouts, navigation and interactions all the way through.',
+      },
+      {
+        title: 'Pick the right foundation',
+        line: 'Building on Base44 let me spend my time on the bracket, scoring and admin experience rather than infrastructure.',
+      },
+    ],
+  },
+  // His write-up (2026-12-20); its dates from his resume. The store's number left out.
+  {
+    id: 'stockflow',
+    name: 'StockFlow',
+    kind: 'Inventory platform',
+    art: 'stock',
+    shape: 'wide',
+    role: 'Founder & full-stack developer',
+    dates: 'Aug – Oct 2026',
+    status: 'Feature-complete',
+    facts: ['Preparing for deployment', '313 automated tests passing'],
+    objective:
+      'Develop a centralized inventory platform that digitizes the Empty Box Program (EBO) and simplifies back-room inventory for retail employees and managers, with product lookup, stock removal workflows, admin controls and an auditable record of every change.',
+    problem: [
+      'Spreadsheet-based inventory makes it hard to keep counts accurate, see what changed and know who removed what.',
+      'Manual processes make it harder for managers to review discrepancies and keep a reliable history.',
+    ],
+    solution: [
+      'Employees find products and record stock removals.',
+      'Managers set up and adjust inventory, review discrepancies and manage the catalog.',
+      'Every change is recorded as a transaction, never a silently overwritten quantity.',
+      'Admin actions and review decisions are kept in an activity and audit history.',
+    ],
+    motivation: [
+      {
+        title: 'Solving a problem I saw at work',
+        line: 'In a retail back room I knew well, I saw how product lookup and inventory tracking could work better, and wanted to build the system that did it.',
+      },
+      {
+        title: 'One system, not scattered spreadsheets',
+        line: 'Replacing fragmented, spreadsheet-dependent workflows with one central, digital place.',
+      },
+      {
+        title: 'Clear accountability',
+        line: 'Making it clear who removed what from back-room inventory, and when.',
+      },
+      {
+        title: 'Software for real operations',
+        line: 'Exploring how full-stack software can solve practical operational problems in an environment I knew.',
+      },
+    ],
+    features: [
+      {
+        name: 'Product catalog & barcode lookup',
+        icon: 'search',
+        points: [
+          '123 products across 13 categories',
+          'Full UPC barcode lookup and a four-digit UPC search',
+          'Search by name, brand and product type',
+          'A detail page for every product, with its inventory',
+        ],
+      },
+      {
+        name: 'Inventory management',
+        icon: 'database',
+        points: [
+          'Real-time quantity tracking',
+          'Initial setup and manual stock adjustments',
+          'CSV inventory imports',
+          'An immutable transaction history, with strict quantity filters',
+        ],
+      },
+      {
+        name: 'Empty Box Program workflow',
+        icon: 'workflow',
+        points: [
+          'Employee-confirmed stock removal',
+          'A separate manager and customer removal workflow',
+          'A stock review opened automatically when a removal isn’t confirmed',
+          'Managers review and resolve pending discrepancies',
+        ],
+      },
+      {
+        name: 'Role-based access control',
+        icon: 'users',
+        points: [
+          'Separate Manager and Employee experiences',
+          'Manager-only administration',
+          'Product, category, inventory and user management',
+          'Authorization enforced on the backend',
+        ],
+      },
+      {
+        name: 'Activity, audit & reporting',
+        icon: 'doc',
+        points: [
+          'One feed of inventory transactions, stock reviews and admin events',
+          'A history of product, category and user changes',
+          'Filtering and pagination',
+          'Reports built from actual database records',
+        ],
+      },
+    ],
+    next: [
+      'Production hosting and a custom domain',
+      'Stronger sign-in protection, with rate limiting',
+      'Physical count reconciliation',
+      'Approved MMS data exchange',
+      'Product image uploads',
+      'Deeper reporting and analytics',
+      'Multi-store inventory',
+    ],
+    stack: [
+      { group: 'Frontend', items: ['React', 'TypeScript', 'Vite', 'Tailwind CSS'] },
+      { group: 'Backend', items: ['Node.js', 'NestJS', 'TypeScript', 'REST API'] },
+      { group: 'Data & auth', items: ['PostgreSQL', 'Supabase', 'Supabase Auth', 'Prisma ORM', 'JWT / JWKS verification'] },
+      { group: 'Tooling', items: ['Git & GitHub', 'VS Code', 'Claude Code', 'Jest', 'Playwright'] },
+    ],
+    process: [
+      {
+        step: 'Architecture & foundation',
+        points: [
+          'Separate frontend and backend apps',
+          'Relational models for products, categories, users, stores, inventory, transactions and stock reviews',
+          'Supabase sign-in and backend authorization',
+        ],
+      },
+      {
+        step: 'Core functionality',
+        points: [
+          'Product catalog APIs and UPC lookup',
+          'Inventory setup, adjustments and CSV imports',
+          'Employee stock removal and manager review',
+        ],
+      },
+      {
+        step: 'Administration & auditability',
+        points: [
+          'Manager-controlled products, categories, inventory and users',
+          'One activity system built on the authoritative database records',
+          'Filtering, pagination and reporting',
+        ],
+      },
+      {
+        step: 'Testing & validation',
+        points: [
+          'Automated tests written throughout',
+          'Sign-in, permissions and inventory changes tested against the real Supabase database',
+          'Regression testing across the whole app',
+        ],
+      },
+    ],
+    // Written from his write-up (2026-12-20), as Progresso's were at his ask.
+    learned: [
+      {
+        title: 'Record changes, don’t overwrite them',
+        line: 'Keeping every inventory change as a transaction made the history trustworthy and turned accountability into something you can look up.',
+      },
+      {
+        title: 'Enforce roles on the server',
+        line: 'Hiding a button isn’t security: manager-only actions are checked by the backend on every request.',
+      },
+      {
+        title: 'Foundation first',
+        line: 'Building the database and backend before the screens meant every workflow sat on rules that were already tested.',
+      },
+      {
+        title: 'Test against the real thing',
+        line: 'Testing sign-in, permissions and inventory changes against the real Supabase database, 313 tests in all, made each new phase safe to build on.',
+      },
+    ],
+  },
+  // His write-up (2026-12-20). Base44 builds and hosts it (its page loads from Base44's servers);
+  // what's his is the direction, design, prompting and refinement.
   {
     id: 'rahimstudios-site',
     name: 'RahimStudios',
@@ -335,6 +687,94 @@ export const projects: Project[] = [
     art: 'site',
     site: { mark: rahimstudiosMark, ground: '#160d01' },
     shape: 'wide',
+    link: 'https://rahimstudios.ca',
+    role: 'Designer & developer',
+    status: 'Live',
+    facts: ['Built with AI-assisted development'],
+    objective:
+      'Establish a professional online presence for Rahim Studios that showcases its services, creative work and brand, and turns visitors into potential clients.',
+    motivation: [
+      {
+        title: 'Turning visitors into clients',
+        line: 'I wanted prospective clients to discover the studio easily and get in touch without friction.',
+      },
+      {
+        title: 'One home for the studio',
+        line: 'A central digital presence instead of a scattered one.',
+      },
+      {
+        title: 'Showing the work better',
+        line: 'Improving how the studio’s services and creative work are presented.',
+      },
+      {
+        title: 'A site that feels like the brand',
+        line: 'A visually engaging experience that reflects the studio’s identity.',
+      },
+    ],
+    features: [
+      {
+        name: 'Services & portfolio',
+        icon: 'image',
+        points: ['A showcase of the studio’s services', 'A visual portfolio and project gallery', 'Images and video throughout'],
+      },
+      {
+        name: 'Interactive, responsive design',
+        icon: 'mobile',
+        points: ['Interactive UI elements', 'Responsive layouts for every screen'],
+      },
+      {
+        name: 'Contact & inquiries',
+        icon: 'mail',
+        points: ['Contact and inquiry functionality, so visitors can reach the studio directly'],
+      },
+    ],
+    next: ['More interactive experiences', 'Better portfolio filtering', 'More dynamic content', 'Performance and SEO improvements'],
+    stack: [
+      { group: 'Platform', items: ['Base44', 'Base44 hosting'] },
+      { group: 'Development', items: ['AI-assisted development', 'Prompt engineering'] },
+      { group: 'Frontend', items: ['Base44-generated components, customized'] },
+    ],
+    // His part (his "My role"), as the steps it came together in.
+    process: [
+      {
+        step: 'Architecture & planning',
+        points: ['Planned the site’s architecture', 'Organized its content and set the visual direction'],
+      },
+      {
+        step: 'UI/UX design',
+        points: ['Designed the interface and the experience', 'Implemented the design across the site'],
+      },
+      {
+        step: 'AI-assisted build',
+        points: ['Prompt engineering and AI-assisted development', 'Customized the frontend beyond what was generated'],
+      },
+      {
+        step: 'Testing & refinement',
+        points: ['Tested across screens and devices', 'Refined layouts and components until they held together'],
+      },
+    ],
+    challenges: [
+      'Translating creative ideas into functional interfaces',
+      'Keeping the visuals consistent',
+      'Balancing aesthetics with usability',
+      'Refining AI-generated layouts and components',
+      'Making it behave well at every screen size',
+    ],
+    // Written from his write-up (2026-12-20), as Progresso's were at his ask.
+    learned: [
+      {
+        title: 'Direct the AI, don’t follow it',
+        line: 'Prompting put layouts on the page fast; the design happened in deciding what to keep, what to change and why.',
+      },
+      {
+        title: 'Consistency is a decision',
+        line: 'Generated components drift apart unless type, spacing and imagery follow rules set up front and checked on every page.',
+      },
+      {
+        title: 'Beautiful has to work too',
+        line: 'An image-rich, brand-led site still has to load well, read clearly and make getting in touch obvious on a phone.',
+      },
+    ],
   },
 ];
 
