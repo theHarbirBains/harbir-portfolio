@@ -122,8 +122,8 @@ export type Project = {
   status?: string;
   /** What it set out to do. */
   objective?: string;
-  /** Why he built it. */
-  motivation?: string;
+  /** Why he built it: the reason he leads with first (shown large), then the rest. */
+  motivation?: { title: string; line: string }[];
   /** What it does: each feature's name and a line on it. */
   features?: { name: string; line: string }[];
   /** What it's built with. */
@@ -138,7 +138,97 @@ export type Project = {
 
 // Every project, in the order the Projects grid shows them: Progresso first.
 export const projects: Project[] = [
-  { id: 'progresso', name: 'Progresso', kind: 'Fitness app', art: 'progresso', shape: 'phone' },
+  {
+    id: 'progresso',
+    name: 'Progresso',
+    kind: 'Fitness app',
+    art: 'progresso',
+    shape: 'phone',
+    role: 'Team lead & developer',
+    dates: progresso.since,
+    status: progresso.status,
+    // His shorter portfolio version (2026-12-20).
+    objective:
+      'Build an intelligent fitness ecosystem that combines workout tracking, nutrition management, and AI-driven analytics to help users train smarter, track progress, and achieve their fitness goals.',
+    // His reasons (2026-12-20), the one he wanted to lead with first.
+    motivation: [
+      {
+        title: 'Solving problems I’ve experienced firsthand',
+        line: 'As someone who regularly trains and tracks progressive overload, I wanted to build the kind of tool I would genuinely want to use.',
+      },
+      {
+        title: 'A better approach to progressive overload',
+        line: 'Tracking strength progression should feel intuitive, accurate and meaningful.',
+      },
+      {
+        title: 'Turning data into actionable insights',
+        line: 'Most fitness apps collect information. I wanted Progresso to help people understand what their data actually means.',
+      },
+      {
+        title: 'Bridging workout and nutrition tracking',
+        line: 'Training performance and nutritional habits, brought together in one platform.',
+      },
+      {
+        title: 'Making fitness measurable',
+        line: 'A clear picture of progress through performance analytics, personal records, muscle group tracking and historical trends.',
+      },
+      {
+        title: 'Creating a more personalized experience',
+        line: 'A platform that adapts to different training styles, experience levels, goals and preferences.',
+      },
+      {
+        title: 'Applying AI to everyday fitness',
+        line: 'Exploring how AI can make tracking smarter through personalized insights, recommendations and analysis.',
+      },
+      {
+        title: 'Building beyond a traditional fitness tracker',
+        line: 'A connected fitness ecosystem that brings analytics, social, wearables and intelligent coaching together.',
+      },
+    ],
+    // Each one shipped in the app (Progresso's CLAUDE.md and README).
+    features: [
+      {
+        name: 'Live workout tracking',
+        line: 'Sets save as they’re typed, with last session’s numbers beside each new set, and a planned day runs one exercise at a time.',
+      },
+      {
+        name: 'Progressive overload, built in',
+        line: 'It tells you to go up in weight only once your top set passes your rep range, and marks every PR and true 1 rep max.',
+      },
+      {
+        name: 'Splits and programs',
+        line: 'Build your own split or use a hand-written program, and Find My Split suggests one from your goals, days and priorities.',
+      },
+      {
+        name: 'Nutrition',
+        line: 'Search or scan foods from USDA and Open Food Facts, with labelled AI estimates for the rest, daily targets and a weekly calorie budget.',
+      },
+      {
+        name: 'Progress analytics',
+        line: 'A muscle heat map built from the sets you log, your top sets and PRs for every exercise, cardio and weekly summaries.',
+      },
+      {
+        name: 'Exercise library',
+        line: '1,500+ exercises, each with a demonstration, and a search that understands how lifters type: “db”, “rdl”, “ohp”.',
+      },
+      {
+        name: 'Training with friends',
+        line: 'Follow friends, like and comment on their workouts, train together in live group workouts and compare on a leaderboard.',
+      },
+      {
+        name: 'Trainer mode',
+        line: 'Coaches manage their clients, set their splits and run live workouts for them, every change recorded.',
+      },
+    ],
+    stack: progresso.stack,
+    built: [
+      'Led the product and built it end to end: the iPhone and Android app in React Native and Expo, a NestJS API, and PostgreSQL on Supabase.',
+      'Protected each person’s data in the database itself, with row-level security and version-controlled migrations.',
+      'Kept records right with database triggers that work out PRs and 1 rep maxes again whenever a set is added, changed or deleted.',
+      'Built food search and barcode lookup across USDA FoodData Central and Open Food Facts, cached and rate-limited on the API.',
+      'Shipped builds through EAS to TestFlight, with a forced update so every phone runs a supported version.',
+    ],
+  },
   { id: 'sdm', name: 'SDM World Cup', kind: 'Tournament app', art: 'bracket', shape: 'wide' },
   { id: 'stockflow', name: 'StockFlow', kind: 'Inventory platform', art: 'stock', shape: 'wide' },
   {

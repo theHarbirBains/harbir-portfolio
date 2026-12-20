@@ -2,8 +2,8 @@
 // A project's sheet: what its tile opens, filling the screen (a Sheet, growing out of the tile and
 // back into it: ProjectGrid.astro). Its picture across the top, its name, what he did, when and
 // where it stands; then four tabs under a pill bar whose Selection Blue highlight slides like the
-// top nav's: Overview first (its objective and why he built it, side by side, the first thing seen
-// as it opens), then Gallery (its pictures, ProjectGallery.astro), Features (what it does) and
+// top nav's: Overview first (its objective, then why he built it: the reason he leads with, set
+// large, and the rest under it; the first thing seen as it opens), then Gallery (its pictures, ProjectGallery.astro), Features (what it does) and
 // Build (what he built, what with, what he learned). It opens on Overview every time. Without
 // script the tabs are all shown, one after another, each under its name. A part Harbir hasn't
 // sent yet is a marked "to fill in" spot, never made-up text.
@@ -31,6 +31,7 @@ const tabs = [
   { id: 'build', label: 'Build' },
 ];
 const ghostFeatures = [1, 2, 3, 4];
+const [lead, ...reasons] = p.motivation ?? [];
 ---
 
 <Sheet data-psheet={index} aria-labelledby={titleId} inline>
@@ -89,14 +90,38 @@ const ghostFeatures = [1, 2, 3, 4];
         <h4 class="ptabs__title">Overview</h4>
         <div class="pov">
           <article class="pov__card">
-            <span class="pov__icon"><Icon name="target" /></span>
-            <h5 class="pov__h">Objective</h5>
-            {p.objective ? <p class="pov__text">{p.objective}</p> : <ToFill label={`What ${p.name} set out to do`} />}
+            <div class="pov__top">
+              <span class="pov__icon"><Icon name="target" /></span>
+              <h5 class="pov__h">Objective</h5>
+            </div>
+            {p.objective ? <p class="pov__statement">{p.objective}</p> : <ToFill label={`What ${p.name} set out to do`} />}
           </article>
           <article class="pov__card">
-            <span class="pov__icon"><Icon name="heart" /></span>
-            <h5 class="pov__h">Why I built it</h5>
-            {p.motivation ? <p class="pov__text">{p.motivation}</p> : <ToFill label={`What made you want to build ${p.name}`} />}
+            <div class="pov__top">
+              <span class="pov__icon"><Icon name="heart" /></span>
+              <h5 class="pov__h">Why I built it</h5>
+            </div>
+            {
+              lead ? (
+                <>
+                  <p class="pov__statement">
+                    <b>{lead.title}.</b> {lead.line}
+                  </p>
+                  {reasons.length > 0 && (
+                    <ul class="pov__reasons">
+                      {reasons.map((r) => (
+                        <li>
+                          <b>{r.title}</b>
+                          <span>{r.line}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </>
+              ) : (
+                <ToFill label={`What made you want to build ${p.name}`} />
+              )
+            }
           </article>
         </div>
       </section>
@@ -365,22 +390,19 @@ const ghostFeatures = [1, 2, 3, 4];
     margin-top: clamp(40px, 5vw, 64px);
   }
 
-  /* Overview: its objective and why he built it, side by side, each in a panel lit faintly from
-     its top corner (the transferable skills' kind), its glyph in a rounded tile. */
+  /* Overview: its objective, then why he built it, each in a panel lit faintly from its top
+     corner (the transferable skills' kind), its glyph in a rounded tile beside its name; each
+     opens on a statement set large, and why he built it lists the rest of his reasons under it,
+     two across. */
   .pov {
     display: grid;
     gap: clamp(12px, 1.6vw, 18px);
   }
-  @media (min-width: 760px) {
-    .pov {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
   .pov__card {
     display: grid;
     align-content: start;
-    gap: 14px;
-    padding: clamp(20px, 2.6vw, 32px);
+    gap: clamp(14px, 1.8vw, 20px);
+    padding: clamp(20px, 2.8vw, 36px);
     border-radius: 22px;
     background:
       radial-gradient(90% 120% at 0% 0%, rgb(var(--moon-rgb) / 0.1), transparent 62%),
@@ -389,8 +411,14 @@ const ghostFeatures = [1, 2, 3, 4];
       inset 0 0 0 1px rgb(243 242 238 / 0.08),
       inset 0 1px 0 rgb(243 242 238 / 0.1);
   }
+  .pov__top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
   .pov__icon {
     display: grid;
+    flex: none;
     place-items: center;
     width: 44px;
     height: 44px;
@@ -409,14 +437,53 @@ const ghostFeatures = [1, 2, 3, 4];
     letter-spacing: -0.025em;
     line-height: 1.1;
   }
-  .pov__text {
-    max-width: 52ch;
+  .pov__statement {
+    max-width: 62ch;
     color: var(--ink-2);
-    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
-    line-height: 1.6;
+    font-size: clamp(1.1875rem, 1.7vw, 1.5rem);
+    letter-spacing: -0.01em;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .pov__statement b {
+    color: var(--ink);
+    font-weight: 720;
+  }
+  .pov__reasons {
+    display: grid;
+    gap: 0 clamp(32px, 4vw, 56px);
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pov__reasons li {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 16px 0;
+    border-top: 1px solid rgb(243 242 238 / 0.1);
+  }
+  .pov__reasons b {
+    font-size: 1.0625rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .pov__reasons span {
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  @media (min-width: 760px) {
+    .pov__reasons {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* An odd one out at the end runs across both. */
+    .pov__reasons li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
   }
   .pov__card :global(.tofill) {
-    margin-top: 2px;
+    margin-top: 0;
   }
 
   /* Features: a card for each, two across. */
