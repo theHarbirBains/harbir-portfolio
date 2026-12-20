@@ -2,6 +2,7 @@
 // Every fact comes from Harbir's resume or Progresso's own documentation (see PRODUCT.md).
 import type { ImageMetadata } from 'astro';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
+import tutorPhoto from '../assets/harbir-tutor.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import inetcomStore from '../assets/inetcom-store.jpg';
 import rahimstudiosMark from '../assets/rahimstudios-mark.jpg';
@@ -995,12 +996,12 @@ const hustle = (id: string, title: string, summary: string, extra: Partial<Story
   ...extra,
 });
 
-// Each with its glyph; the two he has photos for (his own) show them on their cards. In his order:
+// Each with its glyph; the ones he has photos for (his own) show them on their cards. In his order:
 // personal training, guitar, tutoring and sport first.
 export const hustles: Story[] = [
   hustle('training', 'Personal training', 'The personal training I do.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 50%' } }),
   hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 4%' } }),
-  hustle('tutor', 'Tutor', 'The tutoring I do.', { icon: 'cap' }),
+  hustle('tutor', 'Tutor', 'The tutoring I do.', { icon: 'cap', photo: { src: tutorPhoto, focus: '50% 30%' } }),
   hustle('athlete', 'Athlete', 'Basketball and running.', { icon: 'basketball' }),
   hustle('swim', 'Swim instructor', 'Teaching people to swim.', { icon: 'waves' }),
   hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.', { icon: 'life-buoy' }),
