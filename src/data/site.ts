@@ -105,79 +105,58 @@ export type Project = {
   id: string;
   name: string;
   kind: string;
-  dates?: string;
-  role?: string;
-  /** Where it stands (Progresso: in TestFlight). */
-  status?: string;
-  lines: string[];
-  /** Its picture (ProjectArt.astro): Progresso's mark on its own ground, SDM's bracket, StockFlow's
-   *  stock, or a website's browser window round its owner's mark (`site`). */
+  /** Its drawing (ProjectArt.astro), until its folder has a cover: Progresso's mark on its own
+   *  ground, SDM's bracket, StockFlow's stock, or a website's browser window round its owner's
+   *  mark (`site`). */
   art: 'progresso' | 'bracket' | 'stock' | 'site';
-  // The screen's place: a picture in public/ (e.g. /sdm.png) replaces the sketch.
-  screen?: string;
   // A website's owner's mark, on the mark's own ground.
   site?: { mark: ImageMetadata; ground: string };
-  // A live link or public repo, if there is one.
+  /** The shape its pictures come in, for its Gallery: phone screens (tall) or wide ones (a
+   *  browser's). The pictures themselves are its folder's (gallery.ts). */
+  shape: 'phone' | 'wide';
+  // What its sheet shows, all Harbir's to send (his call, 2026-12-20: the old material taken out
+  // so the sheet's design comes first). Until each comes, it's a "to fill in" spot.
+  role?: string;
+  dates?: string;
+  /** Where it stands (e.g. In TestFlight). */
+  status?: string;
+  /** What it set out to do. */
+  objective?: string;
+  /** Why he built it. */
+  motivation?: string;
+  /** What it does: each feature's name and a line on it. */
+  features?: { name: string; line: string }[];
+  /** What it's built with. */
+  stack?: string[];
+  /** What he built, and how. */
+  built?: string[];
+  /** What he learned building it. */
+  learned?: string[];
+  /** A live link or public repo, if there is one. */
   link?: string;
-  // Details Harbir hasn't sent yet: each missing part shows as a "to fill in" spot.
-  draft?: boolean;
 };
 
 // Every project, in the order the Projects grid shows them: Progresso first.
 export const projects: Project[] = [
-  {
-    id: 'progresso',
-    name: 'Progresso',
-    kind: 'Fitness app',
-    dates: progresso.since,
-    role: 'Team lead & developer',
-    status: progresso.status,
-    lines: [],
-    art: 'progresso',
-  },
-  {
-    id: 'sdm',
-    name: 'SDM World Cup',
-    kind: 'Tournament app',
-    dates: 'Jun – Jul 2026',
-    role: 'Full-stack developer',
-    art: 'bracket',
-    lines: [
-      'Used by 60+ people across three Shoppers Drug Mart stores.',
-      'Automates sign-ups, brackets and scoring.',
-      'Its features came from what the people using it asked for.',
-    ],
-  },
-  {
-    id: 'stockflow',
-    name: 'StockFlow',
-    kind: 'Inventory platform',
-    dates: 'Aug – Oct 2026',
-    role: 'Full-stack developer',
-    art: 'stock',
-    lines: [
-      'Frontend, backend, database and sign-in, built end to end.',
-      'PostgreSQL for stock, users, roles and day-to-day records.',
-      'Backend APIs behind its real-time inventory workflows.',
-    ],
-  },
+  { id: 'progresso', name: 'Progresso', kind: 'Fitness app', art: 'progresso', shape: 'phone' },
+  { id: 'sdm', name: 'SDM World Cup', kind: 'Tournament app', art: 'bracket', shape: 'wide' },
+  { id: 'stockflow', name: 'StockFlow', kind: 'Inventory platform', art: 'stock', shape: 'wide' },
   {
     id: 'rahimstudios-site',
     name: 'RahimStudios',
     kind: 'Website',
-    lines: [],
     art: 'site',
     site: { mark: rahimstudiosMark, ground: '#160d01' },
-    draft: true,
+    shape: 'wide',
   },
 ];
+
+/** A transferable skill's glyph (Icon.astro). */
+export type CarryIcon = 'search' | 'scale' | 'window' | 'target' | 'wrench' | 'flask' | 'network' | 'doc' | 'headset' | 'timer' | 'message' | 'users';
 
 // One job or side hustle, told as its own section: what it is, what I did, what I learned.
 // `draft: true` marks a section whose details Harbir hasn't sent yet: the page shows each
 // missing part as a marked "to fill in" spot, never made-up text.
-/** A transferable skill's glyph (Icon.astro). */
-export type CarryIcon = 'search' | 'scale' | 'window' | 'target' | 'wrench' | 'flask' | 'network' | 'doc' | 'headset' | 'timer' | 'message' | 'users';
-
 export type Story = {
   id: string;
   title: string;

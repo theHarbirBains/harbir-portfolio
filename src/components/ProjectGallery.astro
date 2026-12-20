@@ -1,0 +1,430 @@
+---
+// A project's Gallery tab: every picture in its folder (gallery.ts), as a grid of tiles in the
+// shape they come in (phone screens tall, a browser's wide), so twenty sit at a glance. A tile
+// opens the viewer over the sheet: the picture whole, its caption and where it is in the set
+// (3 / 20), the arrows, the arrow keys or a swipe to step through, and Escape, the close button or
+// a click round the picture to go back to the grid (the sheet stays open). Without script each
+// tile is a link to its picture. With no pictures yet, the grid's shape is drawn in empty frames
+// under a "to fill in" spot.
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import ToFill from './ToFill.astro';
+import { shotsFor } from '../data/gallery';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const phone = p.shape === 'phone';
+const shots = await Promise.all(
+  shotsFor(p.id).map(async (s, i) => ({
+    ...s,
+    alt: s.caption ? `${p.name}: ${s.caption}` : `${p.name}, picture ${i + 1}`,
+    full: (await getImage({ src: s.src, width: Math.min(s.src.width, 2000), format: 'webp' })).src,
+  })),
+);
+const ghosts = Array.from({ length: phone ? 10 : 6 }, (_, i) => i + 1);
+---
+
+<div class:list={['gal', `gal--${p.shape}`]} data-gallery>
+  {
+    shots.length ? (
+      <>
+        <p class="gal__count">
+          <span class="tnum">{shots.length}</span> {shots.length === 1 ? 'picture' : 'pictures'}
+        </p>
+        <ul class="gal__grid">
+          {shots.map((s, i) => (
+            <li>
+              <a
+                class="gal__tile"
+                href={s.full}
+                data-gal-open={i}
+                data-full={s.full}
+                data-caption={s.caption}
+                data-alt={s.alt}
+                aria-label={`Open picture ${i + 1} of ${shots.length}${s.caption ? `: ${s.caption}` : ''}`}
+              >
+                <Image
+                  src={s.src}
+                  alt=""
+                  widths={phone ? [200, 400] : [360, 720]}
+                  sizes={phone ? '(min-width: 900px) 160px, 33vw' : '(min-width: 900px) 360px, 50vw'}
+                  loading="lazy"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+
+        <div class="viewer" data-viewer hidden role="dialog" aria-modal="true" aria-label={`${p.name}’s pictures`}>
+          <figure class="viewer__fig">
+            <img class="viewer__img" data-viewer-img alt="" />
+            <figcaption class="viewer__cap">
+              <span class="viewer__count tnum" data-viewer-count />
+              <span data-viewer-caption />
+            </figcaption>
+          </figure>
+          <button class="viewer__btn viewer__btn--prev" type="button" data-viewer-step="-1" aria-label="Previous picture">
+            <Icon name="arrow-left" />
+          </button>
+          <button class="viewer__btn viewer__btn--next" type="button" data-viewer-step="1" aria-label="Next picture">
+            <Icon name="arrow-right" />
+          </button>
+          <button class="viewer__btn viewer__close" type="button" data-viewer-close aria-label="Back to the pictures">
+            <Icon name="close" />
+          </button>
+        </div>
+      </>
+    ) : (
+      <>
+        <ToFill label={`Your ${p.name} pictures (twenty or so is plenty), in the order you want them shown, and a line on any that needs one`} />
+        <ul class="gal__grid gal__grid--ghost" aria-hidden="true">
+          {ghosts.map((n) => (
+            <li class="gal__ghost">
+              <Icon name="image" />
+              <span>Picture {n}</span>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .gal__count {
+    color: var(--ink-3);
+  }
+  .gal__grid {
+    display: grid;
+    gap: clamp(10px, 1.4vw, 16px);
+    margin: 16px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  /* Phone screens: tall, seven across on a wide screen (twenty in three rows), three on a phone. */
+  .gal--phone .gal__grid {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(92px, 10vw, 128px), 1fr));
+  }
+  /* Wide pictures: two or three across, one on a phone. */
+  .gal--wide .gal__grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  }
+
+  /* A picture: in a rounded window, lifting a little when pointed at, the picture easing in. */
+  .gal__tile {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--tile-2);
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.08),
+      0 18px 36px -24px rgb(0 0 0 / 0.9);
+    cursor: zoom-in;
+    transition: translate 0.35s var(--ease-spring);
+  }
+  .gal--phone .gal__tile,
+  .gal--phone .gal__ghost {
+    aspect-ratio: 9 / 19.5;
+    border-radius: 18px;
+  }
+  .gal--wide .gal__tile,
+  .gal--wide .gal__ghost {
+    aspect-ratio: 16 / 10;
+  }
+  .gal__tile :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: scale 0.5s var(--ease-out, ease-out);
+  }
+  /* Its ring over the picture, so it reads on light screenshots too. */
+  .gal__tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.1);
+    pointer-events: none;
+  }
+  @media (hover: hover) {
+    .gal__tile:hover {
+      translate: 0 -3px;
+    }
+    .gal__tile:hover :global(img) {
+      scale: 1.03;
+    }
+  }
+  .gal__tile:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 3px;
+  }
+
+  /* Before the pictures come: the grid's shape in empty, dashed frames. */
+  .gal__ghost {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+    border: 1px dashed rgb(243 242 238 / 0.16);
+    border-radius: 14px;
+    color: var(--ink-ghost);
+    font-size: 0.8125rem;
+    text-align: center;
+  }
+  .gal__ghost :global(svg) {
+    width: 22px;
+    height: 22px;
+    opacity: 0.7;
+  }
+
+  /* The viewer: over the whole screen, the sheet dimmed behind it. */
+  .viewer {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    display: grid;
+    place-items: center;
+    padding: clamp(64px, 8vh, 96px) clamp(16px, 7vw, 112px) clamp(84px, 11vh, 112px);
+    background: rgb(9 10 14 / 0.9);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    touch-action: pan-y;
+  }
+  .viewer[hidden] {
+    display: none;
+  }
+  .viewer__fig {
+    display: grid;
+    justify-items: center;
+    gap: 16px;
+    margin: 0;
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .viewer__img {
+    display: block;
+    max-width: min(100%, 1400px);
+    max-height: calc(100svh - clamp(64px, 8vh, 96px) - clamp(84px, 11vh, 112px) - 40px);
+    width: auto;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.95);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+  .gal--phone .viewer__img {
+    border-radius: 24px;
+  }
+  .viewer__cap {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 14px;
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .viewer__count {
+    color: var(--ink-3);
+  }
+  .viewer__btn {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.12),
+      inset 0 0 0 1px rgb(255 255 255 / 0.08);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform var(--d-press) ease-out;
+  }
+  .viewer__btn :global(svg) {
+    width: 20px;
+    height: 20px;
+  }
+  .viewer__btn:hover {
+    background: var(--glass-hover);
+  }
+  .viewer__btn:active {
+    transform: scale(0.94);
+  }
+  .viewer__btn:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 3px;
+  }
+  .viewer__btn--prev,
+  .viewer__btn--next {
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .viewer__btn--prev {
+    left: clamp(12px, 2.4vw, 32px);
+  }
+  .viewer__btn--next {
+    right: clamp(12px, 2.4vw, 32px);
+  }
+  .viewer__close {
+    top: clamp(12px, 2vw, 24px);
+    right: clamp(12px, 2vw, 24px);
+    width: 44px;
+    height: 44px;
+  }
+  /* Phones: the arrows under the picture, beside its caption, in reach of a thumb. */
+  @media (max-width: 699px) {
+    .viewer__btn--prev,
+    .viewer__btn--next {
+      top: auto;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      translate: none;
+    }
+  }
+</style>
+
+<script>
+  // Each gallery's viewer: open on a tile, step with the arrows, the arrow keys or a swipe, and
+  // back to the grid with Escape, the close button or a click round the picture (the sheet stays
+  // open; focus goes back to the tile it opened from). Its picture shows the tile's at once and
+  // swaps in the full one as it arrives; the ones either side load ahead.
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gal) => {
+    const viewer = gal.querySelector<HTMLElement>('[data-viewer]');
+    const tiles = Array.from(gal.querySelectorAll<HTMLAnchorElement>('[data-gal-open]'));
+    const img = viewer?.querySelector<HTMLImageElement>('[data-viewer-img]');
+    const count = viewer?.querySelector<HTMLElement>('[data-viewer-count]');
+    const caption = viewer?.querySelector<HTMLElement>('[data-viewer-caption]');
+    if (!viewer || !img || !count || !caption || !tiles.length) return;
+    const sheet = gal.closest('dialog');
+    const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const loaded = new Set<string>();
+    let at = -1;
+
+    const load = (i: number) => {
+      const url = tiles[(i + tiles.length) % tiles.length].dataset.full;
+      if (!url || loaded.has(url)) return;
+      loaded.add(url);
+      new Image().src = url;
+    };
+
+    const show = (i: number, dir = 0) => {
+      at = (i + tiles.length) % tiles.length;
+      const tile = tiles[at];
+      const full = tile.dataset.full ?? '';
+      const want = at;
+      // The tile's own picture at once (already loaded), then the full one once it's here.
+      const small = tile.querySelector('img')?.currentSrc;
+      img.src = small || full;
+      img.alt = tile.dataset.alt ?? '';
+      const hi = new Image();
+      hi.src = full;
+      hi.decode()
+        .catch(() => undefined)
+        .then(() => {
+          if (at === want) img.src = full;
+        });
+      count.textContent = `${at + 1} / ${tiles.length}`;
+      caption.textContent = tile.dataset.caption ?? '';
+      load(at + 1);
+      load(at - 1);
+      if (dir && !reduce()) {
+        img.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], {
+          duration: 340,
+          easing: EASE,
+        });
+      }
+    };
+
+    const open = (i: number) => {
+      viewer.hidden = false;
+      show(i);
+      viewer.querySelector<HTMLElement>('[data-viewer-close]')?.focus({ preventScroll: true });
+      if (reduce()) return;
+      viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
+      img.animate([{ opacity: 0, transform: 'scale(0.96)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: EASE });
+    };
+
+    const close = () => {
+      if (at === -1) return;
+      const back = tiles[at];
+      at = -1;
+      viewer.hidden = true;
+      back.focus({ preventScroll: true });
+    };
+
+    tiles.forEach((tile, i) =>
+      tile.addEventListener('click', (e) => {
+        e.preventDefault();
+        open(i);
+      }),
+    );
+    viewer.querySelectorAll<HTMLElement>('[data-viewer-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        const dir = Number(b.dataset.viewerStep);
+        show(at + dir, dir);
+      }),
+    );
+    viewer.querySelector('[data-viewer-close]')?.addEventListener('click', close);
+    // A click round the picture (not on it, its caption or a button) goes back to the grid.
+    let swiped = false;
+    viewer.addEventListener('click', (e) => {
+      if (swiped) return void (swiped = false);
+      const t = e.target as HTMLElement;
+      if (t === viewer || t.classList.contains('viewer__fig')) close();
+    });
+    viewer.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        const dir = e.key === 'ArrowRight' ? 1 : -1;
+        show(at + dir, dir);
+      } else if (e.key === 'Tab') {
+        // Focus stays in the viewer while it's up.
+        const stops = Array.from(viewer.querySelectorAll<HTMLElement>('button'));
+        const k = stops.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (k <= 0 ? stops.length - 1 : k - 1) : (k + 1) % stops.length;
+        e.preventDefault();
+        stops[next].focus();
+      }
+    });
+    // A swipe across the picture steps through.
+    let x0: number | null = null;
+    viewer.addEventListener('pointerdown', (e) => (x0 = e.isPrimary ? e.clientX : null));
+    viewer.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) <= 48) return;
+      swiped = true;
+      setTimeout(() => (swiped = false), 0);
+      show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    });
+    // Escape while it's up goes back to the grid, never closing the sheet.
+    sheet?.addEventListener(
+      'cancel',
+      (e) => {
+        if (at === -1) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        close();
+      },
+      { capture: true },
+    );
+    sheet?.addEventListener('close', () => {
+      at = -1;
+      viewer.hidden = true;
+    });
+  });
+</script>

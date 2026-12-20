@@ -1,24 +1,36 @@
 ---
 // A project's sheet: what its tile opens, filling the screen (a Sheet, growing out of the tile and
-// back into it: ProjectGrid.astro). Its picture across the top, its name, what he did
-// and when, then its story: for Progresso, the decisions it's built on (eight, three of them
-// sketched), its stack and the way to its case study; for the rest, their lines and their link.
-// A part Harbir hasn't sent yet is a marked "to fill in" spot, never made-up text.
-import DecisionBoard from './DecisionBoard.astro';
+// back into it: ProjectGrid.astro). Its picture across the top, its name, what he did, when and
+// where it stands; then four tabs under a pill bar whose Selection Blue highlight slides like the
+// top nav's: Overview first (its objective and why he built it, side by side, the first thing seen
+// as it opens), then Gallery (its pictures, ProjectGallery.astro), Features (what it does) and
+// Build (what he built, what with, what he learned). It opens on Overview every time. Without
+// script the tabs are all shown, one after another, each under its name. A part Harbir hasn't
+// sent yet is a marked "to fill in" spot, never made-up text.
 import Icon from './Icon.astro';
 import JobMeta from './JobMeta.astro';
 import ProjectArt from './ProjectArt.astro';
+import ProjectGallery from './ProjectGallery.astro';
 import Sheet from './Sheet.astro';
 import ToFill from './ToFill.astro';
-import { decisions, person, progresso, type Project } from '../data/site';
+import { shotsFor } from '../data/gallery';
+import type { Project } from '../data/site';
 
 interface Props {
   project: Project;
   index: number;
 }
 const { project: p, index } = Astro.props;
-const titleId = `psheet-${p.id}-title`;
-const isProgresso = p.id === 'progresso';
+const base = `psheet-${p.id}`;
+const titleId = `${base}-title`;
+const pictures = shotsFor(p.id).length;
+const tabs = [
+  { id: 'overview', label: 'Overview' },
+  { id: 'gallery', label: 'Gallery', count: pictures || undefined },
+  { id: 'features', label: 'Features' },
+  { id: 'build', label: 'Build' },
+];
+const ghostFeatures = [1, 2, 3, 4];
 ---
 
 <Sheet data-psheet={index} aria-labelledby={titleId} inline>
@@ -29,84 +41,152 @@ const isProgresso = p.id === 'progresso';
   <div class="psheet__content" data-sheet-content>
     <header class="psheet__head">
       <h3 class="psheet__name" id={titleId}>{p.name}</h3>
-      <p class="psheet__role">
-        {p.role ? `${p.role} · ${p.kind}` : p.kind}
-      </p>
-      {p.draft && !p.role && <ToFill inline label={`Your role on the ${p.name} ${p.kind.toLowerCase()}, and when you built it`} />}
-      <JobMeta dates={p.dates} />
+      <p class="psheet__role">{p.role ? `${p.role} · ${p.kind}` : p.kind}</p>
       {
-        isProgresso && (
-          <ul class="psheet__chips">
-            <li class="chip">iPhone &amp; Android</li>
-            <li class="chip">{progresso.status}</li>
-          </ul>
+        p.dates || p.status ? (
+          <div class="psheet__meta">
+            <JobMeta dates={p.dates} />
+            {p.status && <span class="chip">{p.status}</span>}
+          </div>
+        ) : (
+          !p.role && <ToFill inline label={`Your role on ${p.name}, when you built it and where it stands`} />
+        )
+      }
+      {
+        p.link && (
+          <a class="pill pill--sm pill--ghost psheet__link" href={p.link} rel="noopener" target="_blank">
+            See {p.name}
+            <Icon name="arrow-up-right" />
+          </a>
         )
       }
     </header>
 
-    {
-      isProgresso ? (
-        <div class="psheet__body">
-          <p class="lede psheet__lede">{progresso.summary}</p>
-          <p class="psheet__how">
-            Every behaviour in it is a decision about the person using it, and each one is written down with its
-            reason. Here are eight.
-          </p>
-          <div class="psheet__cols">
-            <div class="psheet__board">
-              <DecisionBoard />
-              <p class="label psheet__note">
-                Screens of the app in use are on their way. Until then, I’m happy to{' '}
-                <a class="blue" href={`mailto:${person.email}?subject=Progresso%20walkthrough`}>
-                  walk you through it
-                </a>
-                .
-              </p>
-            </div>
-            <ol class="decisions">
-              {decisions.map((d) => (
-                <li class="decision">
-                  <h4 class="decision__title">{d.title}</h4>
-                  <p class="decision__why">{d.why}</p>
+    <div class="ptabs" data-ptabs>
+      <div class="ptabs__bar" role="tablist" aria-label={`${p.name}: what to see`}>
+        <span class="ptabs__hl liquid" aria-hidden="true"></span>
+        {
+          tabs.map((t, i) => (
+            <button
+              class:list={['ptabs__tab', { 'is-on': i === 0 }]}
+              type="button"
+              role="tab"
+              id={`${base}-tab-${t.id}`}
+              aria-controls={`${base}-panel-${t.id}`}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              tabindex={i === 0 ? 0 : -1}
+              data-ptab
+            >
+              {t.label}
+              {t.count && <span class="ptabs__count tnum">{t.count}</span>}
+            </button>
+          ))
+        }
+      </div>
+
+      <!-- Overview: why the project exists, first. -->
+      <section class="ptabs__panel" role="tabpanel" id={`${base}-panel-overview`} aria-labelledby={`${base}-tab-overview`} data-ppanel>
+        <h4 class="ptabs__title">Overview</h4>
+        <div class="pov">
+          <article class="pov__card">
+            <span class="pov__icon"><Icon name="target" /></span>
+            <h5 class="pov__h">Objective</h5>
+            {p.objective ? <p class="pov__text">{p.objective}</p> : <ToFill label={`What ${p.name} set out to do`} />}
+          </article>
+          <article class="pov__card">
+            <span class="pov__icon"><Icon name="heart" /></span>
+            <h5 class="pov__h">Why I built it</h5>
+            {p.motivation ? <p class="pov__text">{p.motivation}</p> : <ToFill label={`What made you want to build ${p.name}`} />}
+          </article>
+        </div>
+      </section>
+
+      <!-- Gallery: its pictures. -->
+      <section class="ptabs__panel" role="tabpanel" id={`${base}-panel-gallery`} aria-labelledby={`${base}-tab-gallery`} data-ppanel>
+        <h4 class="ptabs__title">Gallery</h4>
+        <ProjectGallery project={p} />
+      </section>
+
+      <!-- Features: what it does. -->
+      <section class="ptabs__panel" role="tabpanel" id={`${base}-panel-features`} aria-labelledby={`${base}-tab-features`} data-ppanel>
+        <h4 class="ptabs__title">Features</h4>
+        {
+          p.features && p.features.length ? (
+            <ul class="pfeat">
+              {p.features.map((f) => (
+                <li class="pfeat__card">
+                  <h5 class="pfeat__name">{f.name}</h5>
+                  <p class="pfeat__line">{f.line}</p>
                 </li>
               ))}
-            </ol>
-          </div>
-          <div class="psheet__foot">
-            <ul class="psheet__chips" aria-label="Built with">
-              {progresso.stack.map((s) => (
-                <li class="chip">{s}</li>
-              ))}
-            </ul>
-            <a class="arrow-link" href="/progresso">
-              How it’s built, and why
-              <Icon name="arrow-right" />
-            </a>
-          </div>
-        </div>
-      ) : (
-        <div class="psheet__body">
-          {p.lines.length ? (
-            <ul class="dash-list psheet__lines">
-              {p.lines.map((l) => (
-                <li>{l}</li>
-              ))}
             </ul>
           ) : (
-            p.draft && <ToFill label={`What the ${p.name} ${p.kind.toLowerCase()} does, and what you built for it`} />
-          )}
-          {p.link ? (
-            <a class="arrow-link psheet__link" href={p.link} rel="noopener" target="_blank">
-              See {p.name}
-              <Icon name="arrow-up-right" />
-            </a>
-          ) : (
-            p.draft && <ToFill label={`The ${p.kind.toLowerCase()}’s address, to link to it`} />
-          )}
-          {!p.screen && <p class="label psheet__note">The picture is a sketch with sample data. Real screens are on their way.</p>}
+            <>
+              <ToFill label={`The features of ${p.name} to show: each one's name and a line on what it does for the person using it`} />
+              <ul class="pfeat" aria-hidden="true">
+                {ghostFeatures.map((n) => (
+                  <li class="pfeat__card pfeat__card--ghost">
+                    <span class="pfeat__name">Feature {n}</span>
+                    <span class="pfeat__line">A line on what it does.</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </section>
+
+      <!-- Build: what he built, what with, what he learned. -->
+      <section class="ptabs__panel" role="tabpanel" id={`${base}-panel-build`} aria-labelledby={`${base}-tab-build`} data-ppanel>
+        <h4 class="ptabs__title">Build</h4>
+        <div class="pbuild">
+          <div class="pbuild__main">
+            <section>
+              <h5 class="pbuild__h">What I built</h5>
+              {
+                p.built && p.built.length ? (
+                  <ul class="dash-list pbuild__list">
+                    {p.built.map((b) => (
+                      <li>{b}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ToFill label={`What you built for ${p.name}, and how`} />
+                )
+              }
+            </section>
+            <section>
+              <h5 class="pbuild__h">What I learned</h5>
+              {
+                p.learned && p.learned.length ? (
+                  <ul class="dash-list pbuild__list">
+                    {p.learned.map((l) => (
+                      <li>{l}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ToFill label={`What building ${p.name} taught you`} />
+                )
+              }
+            </section>
+          </div>
+          <section class="pbuild__side">
+            <h5 class="pbuild__h">Built with</h5>
+            {
+              p.stack && p.stack.length ? (
+                <ul class="pbuild__chips">
+                  {p.stack.map((s) => (
+                    <li class="chip">{s}</li>
+                  ))}
+                </ul>
+              ) : (
+                <ToFill label={`The languages, frameworks and services ${p.name} is built with`} />
+              )
+            }
+          </section>
         </div>
-      )
-    }
+      </section>
+    </div>
   </div>
 </Sheet>
 
@@ -141,102 +221,336 @@ const isProgresso = p.id === 'progresso';
     font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
     font-weight: 560;
   }
-  .psheet__chips {
+  .psheet__meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+  }
+  .psheet__meta :global(.meta),
+  .psheet__meta .chip {
+    margin-top: 16px;
+  }
+  .psheet__link {
+    margin-top: 18px;
+    gap: 0.45em;
+  }
+  .psheet__link :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* The tabs: a glass pill, the one shown under a sliding Selection Blue highlight (the top
+     nav's, scripts/pill.ts), its words in white. Without script there's no bar: every tab shows,
+     each under its name. */
+  .ptabs {
+    margin-top: clamp(28px, 3.4vw, 40px);
+  }
+  .ptabs__bar {
+    position: relative;
+    display: none;
+    width: max-content;
+    max-width: 100%;
+    gap: 2px;
+    padding: 5px;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: rgb(243 242 238 / 0.05);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      inset 0 0 0 1px rgb(243 242 238 / 0.08);
+    scrollbar-width: none;
+  }
+  :global(html.js) .ptabs__bar {
+    display: flex;
+  }
+  .ptabs__hl {
+    position: absolute;
+    top: 5px;
+    height: 40px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--select-fill-top), var(--select-fill));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  .ptabs__tab {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
     gap: 8px;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 620;
+    cursor: pointer;
+    transition: color 0.25s ease;
+  }
+  .ptabs__tab:hover {
+    color: var(--ink);
+  }
+  .ptabs__tab.is-on {
+    color: var(--on-select);
+  }
+  .ptabs__tab:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 2px;
+  }
+  .ptabs__count {
+    min-width: 22px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgb(243 242 238 / 0.1);
+    font-size: 0.75rem;
+    font-weight: 640;
+    text-align: center;
+  }
+  .ptabs__tab.is-on .ptabs__count {
+    background: rgb(255 255 255 / 0.2);
+  }
+  /* Phones: the bar across the sheet, its tabs sharing it, the count left to the Gallery itself. */
+  @media (max-width: 479px) {
+    :global(html.js) .ptabs__bar {
+      width: 100%;
+    }
+    .ptabs__tab {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 0 8px;
+      font-size: 0.84375rem;
+    }
+    .ptabs__count {
+      display: none;
+    }
+  }
+  @media (max-width: 359px) {
+    :global(html.js) .ptabs__bar {
+      padding: 4px;
+      gap: 0;
+    }
+    .ptabs__hl {
+      top: 4px;
+    }
+    .ptabs__tab {
+      padding: 0 6px;
+      font-size: 0.78125rem;
+    }
+  }
+
+  .ptabs__panel {
+    margin-top: clamp(22px, 2.6vw, 32px);
+  }
+  /* A tab's name: seen only without script (the bar says it otherwise), always to screen readers. */
+  .ptabs__title {
+    margin-bottom: 18px;
+    line-height: 1.1;
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 780;
+    letter-spacing: -0.025em;
+  }
+  :global(html.js) .ptabs__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :global(html:not(.js)) .ptabs__panel + .ptabs__panel {
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+
+  /* Overview: its objective and why he built it, side by side, each in a panel lit faintly from
+     its top corner (the transferable skills' kind), its glyph in a rounded tile. */
+  .pov {
+    display: grid;
+    gap: clamp(12px, 1.6vw, 18px);
+  }
+  @media (min-width: 760px) {
+    .pov {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .pov__card {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding: clamp(20px, 2.6vw, 32px);
+    border-radius: 22px;
+    background:
+      radial-gradient(90% 120% at 0% 0%, rgb(var(--moon-rgb) / 0.1), transparent 62%),
+      rgb(243 242 238 / 0.035);
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.08),
+      inset 0 1px 0 rgb(243 242 238 / 0.1);
+  }
+  .pov__icon {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgb(243 242 238 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.08);
+    color: var(--ink);
+  }
+  .pov__icon :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .pov__h {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 780;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .pov__text {
+    max-width: 52ch;
+    color: var(--ink-2);
+    font-size: clamp(1.0625rem, 1.3vw, 1.1875rem);
+    line-height: 1.6;
+  }
+  .pov__card :global(.tofill) {
+    margin-top: 2px;
+  }
+
+  /* Features: a card for each, two across. */
+  .pfeat {
+    display: grid;
+    gap: 12px;
     margin: 18px 0 0;
     padding: 0;
     list-style: none;
   }
-  .psheet__body {
-    margin-top: clamp(28px, 3.4vw, 44px);
-    padding-top: clamp(26px, 3vw, 40px);
-    border-top: 1px solid rgb(243 242 238 / 0.08);
+  @media (min-width: 640px) {
+    .pfeat {
+      grid-template-columns: 1fr 1fr;
+    }
   }
-  .psheet__lede {
-    max-width: 34ch;
-  }
-  .psheet__how {
-    max-width: 52ch;
-    margin-top: 16px;
-    color: var(--ink-2);
-    font-size: 1.125rem;
-  }
-  .psheet__cols {
+  .pfeat__card {
     display: grid;
-    gap: 40px;
-    margin-top: clamp(28px, 3.4vw, 44px);
-  }
-  .psheet__board {
-    display: grid;
-    gap: 18px;
     align-content: start;
+    gap: 6px;
+    padding: clamp(16px, 2vw, 22px);
+    border-radius: 18px;
+    background: rgb(14 14 18 / 0.42);
+    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.06);
   }
-  .psheet__note {
-    max-width: 44ch;
-    margin-top: 18px;
-    font-size: 0.875rem;
+  .pfeat__name {
+    font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
+    font-weight: 740;
+    letter-spacing: -0.015em;
+    line-height: 1.25;
   }
-  .psheet__board .psheet__note {
-    margin-top: 0;
+  .pfeat__line {
+    color: var(--ink-2);
+    line-height: 1.55;
   }
-  .psheet__note a {
-    font-weight: 600;
+  .pfeat__card--ghost {
+    background: none;
+    box-shadow: none;
+    border: 1px dashed rgb(243 242 238 / 0.16);
   }
-  .decisions {
+  .pfeat__card--ghost .pfeat__name,
+  .pfeat__card--ghost .pfeat__line {
+    color: var(--ink-ghost);
+  }
+
+  /* Build: what he built and learned on one side, what it's built with on the other. */
+  .pbuild {
     display: grid;
-    margin: 0;
+    gap: 32px clamp(40px, 5vw, 80px);
+  }
+  @media (min-width: 900px) {
+    .pbuild {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+  .pbuild__main {
+    display: grid;
+    gap: 32px;
+  }
+  .pbuild__h {
+    font-size: clamp(1.1875rem, 1.6vw, 1.375rem);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .pbuild__list {
+    margin-top: 14px;
+    font-size: 1.0625rem;
+  }
+  .pbuild__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
     padding: 0;
     list-style: none;
   }
-  .decision {
-    display: grid;
-    gap: 8px;
-    padding: 22px 0;
-    border-top: 1px solid rgb(243 242 238 / 0.08);
-  }
-  .decision:first-child {
-    padding-top: 0;
-    border-top: 0;
-  }
-  .decision__title {
-    font-size: clamp(1.25rem, 1.9vw, 1.625rem);
-    font-weight: 760;
-    letter-spacing: -0.025em;
-    line-height: 1.1;
-  }
-  .decision__why {
-    max-width: 52ch;
-    color: var(--ink-2);
-  }
-  .psheet__foot {
-    display: grid;
-    gap: 22px;
-    margin-top: clamp(28px, 3.4vw, 44px);
-    padding-top: clamp(24px, 3vw, 36px);
-    border-top: 1px solid rgb(243 242 238 / 0.08);
-  }
-  .psheet__foot .psheet__chips {
-    margin-top: 0;
-  }
-  .psheet__lines {
-    gap: 10px;
-    color: var(--ink-2);
-    font-size: 1.0625rem;
-  }
-  .psheet__link {
-    margin-top: 22px;
-  }
-  @media (min-width: 980px) {
-    .psheet__cols {
-      grid-template-columns: minmax(300px, 5fr) minmax(0, 7fr);
-      gap: clamp(40px, 5vw, 80px);
-    }
-    .psheet__board {
-      position: sticky;
-      top: 24px;
-      align-self: start;
-    }
-  }
 </style>
+
+<script>
+  // Each sheet's tabs: a click, or the arrow keys, Home and End on the bar, shows that tab, the
+  // highlight sliding to it (at once under Reduce Motion) and the tab's words easing in. The
+  // highlight is placed as soon as the bar has a size (the sheet's hidden until it opens), and the
+  // sheet opens on Overview every time.
+  import { slidePill } from '../scripts/pill';
+
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-ptabs]').forEach((root) => {
+    const bar = root.querySelector<HTMLElement>('[role="tablist"]');
+    const hl = root.querySelector<HTMLElement>('.ptabs__hl');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ptab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-ppanel]'));
+    if (!bar || !hl || !tabs.length) return;
+    let current = 0;
+
+    const place = (instant: boolean) => slidePill(hl, tabs[current].offsetLeft, tabs[current].offsetWidth, instant || reduce());
+
+    const select = (i: number, { focus = false, instant = false } = {}) => {
+      const changed = i !== current;
+      current = i;
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+        t.classList.toggle('is-on', k === i);
+      });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+      place(instant);
+      if (focus) tabs[i].focus();
+      if (changed && !instant && !reduce()) {
+        panels[i].animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], {
+          duration: 360,
+          easing: EASE,
+        });
+      }
+    };
+
+    panels.forEach((p, k) => (p.hidden = k !== 0));
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const last = tabs.length - 1;
+        const to =
+          e.key === 'ArrowRight' ? (i === last ? 0 : i + 1)
+          : e.key === 'ArrowLeft' ? (i === 0 ? last : i - 1)
+          : e.key === 'Home' ? 0
+          : e.key === 'End' ? last
+          : -1;
+        if (to === -1) return;
+        e.preventDefault();
+        select(to, { focus: true });
+      });
+    });
+    new ResizeObserver(() => bar.offsetWidth && place(true)).observe(bar);
+    root.closest('dialog')?.addEventListener('close', () => select(0, { instant: true }));
+  });
+</script>
