@@ -175,6 +175,9 @@ export const projects: Project[] = [
 // One job or side hustle, told as its own section: what it is, what I did, what I learned.
 // `draft: true` marks a section whose details Harbir hasn't sent yet: the page shows each
 // missing part as a marked "to fill in" spot, never made-up text.
+/** A transferable skill's glyph (Icon.astro). */
+export type CarryIcon = 'search' | 'scale' | 'window' | 'target' | 'wrench' | 'flask' | 'network' | 'doc' | 'headset' | 'timer' | 'message' | 'users';
+
 export type Story = {
   id: string;
   title: string;
@@ -186,9 +189,9 @@ export type Story = {
   learned: string[];
   /** A job's own skills: the ones he used on that job, shown as chips in its sheet. */
   skills?: string[];
-  /** What carries over from a job: each skill, and how it helps him bring someone's vision to life
-   *  through tech. Until a job has them its sheet shows a "to fill in" spot. */
-  transferable?: { skill: string; how: string }[];
+  /** What carries over from a job: each skill, its glyph, and how it helps him bring someone's
+   *  vision to life through tech. Until a job has them its sheet shows a "to fill in" spot. */
+  transferable?: { skill: string; icon: CarryIcon; how: string }[];
   /** A picture of the job (Harbir's), shown in its card and sheet in place of the drawing: whole,
    *  over a blurred copy of itself (or `ground`, a mark's plain colour, running on round it), scaled
    *  by `zoom` about `focus` (x% y%) to its best part. */
@@ -237,18 +240,22 @@ export const jobs: Story[] = [
     transferable: [
       {
         skill: 'Debugging to the root cause',
+        icon: 'wrench',
         how: 'I don’t stop at the symptom. Tracing a fault back to the setting behind it is the same habit that finds the real cause of a bug in an app.',
       },
       {
         skill: 'Testing before it ships',
+        icon: 'flask',
         how: 'Checking every interface before a system went live taught me to test what I build against how people will really use it.',
       },
       {
         skill: 'Seeing the whole system',
+        icon: 'network',
         how: 'Making separate systems work together end to end shapes how I design apps, services and databases that have to fit together.',
       },
       {
         skill: 'Writing it down',
+        icon: 'doc',
         how: 'Documenting each defect and fix made deployments repeatable. I keep notes and docs so the next person, or the next release, picks up where I left off.',
       },
     ],
@@ -287,18 +294,22 @@ export const jobs: Story[] = [
     transferable: [
       {
         skill: 'Finding the real need',
+        icon: 'search',
         how: 'Consultations taught me to ask before I recommend. It’s the same work as gathering requirements before building a feature.',
       },
       {
         skill: 'Negotiating trade-offs',
+        icon: 'scale',
         how: 'Balancing what a client wanted with what the studio could deliver is the same balance as scoping a feature and agreeing on what comes first.',
       },
       {
         skill: 'Building for the buyer',
+        icon: 'window',
         how: 'Selling the studio’s work and building its website side by side showed me how a site should answer the questions people ask before they book.',
       },
       {
         skill: 'Owning the result',
+        icon: 'target',
         how: 'Closing $80K+ taught me to measure work by what it does for the business, not just whether it shipped.',
       },
     ],
@@ -336,18 +347,22 @@ export const jobs: Story[] = [
     transferable: [
       {
         skill: 'Understanding what people need',
+        icon: 'headset',
         how: 'Years of asking customers what they’re after taught me to start with the person. I design features around who’ll use them, not what’s easiest to build.',
       },
       {
         skill: 'Prioritizing under pressure',
+        icon: 'timer',
         how: 'Deciding what matters most on a busy shift is the same call as choosing what to fix or build first when time is short.',
       },
       {
         skill: 'Explaining things clearly',
+        icon: 'message',
         how: 'Giving a customer a clear answer is how I write interface copy, docs and updates: plain words people can act on.',
       },
       {
         skill: 'Leading and supporting a team',
+        icon: 'users',
         how: 'Running a shift and backing up teammates carries into any team I build with: sharing the load, unblocking others and owning the result.',
       },
     ],
