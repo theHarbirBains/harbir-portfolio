@@ -4,6 +4,7 @@ import type { ImageMetadata } from 'astro';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
 import tutorPhoto from '../assets/harbir-tutor.jpg';
 import swimPhoto from '../assets/harbir-swim.jpg';
+import lifeguardPhoto from '../assets/harbir-lifeguard.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import inetcomStore from '../assets/inetcom-store.jpg';
 import rahimstudiosMark from '../assets/rahimstudios-mark.jpg';
@@ -803,7 +804,11 @@ export type Story = {
   /** A picture of the job (Harbir's), shown in its card and sheet in place of the drawing: whole,
    *  over a blurred copy of itself (or `ground`, a mark's plain colour, running on round it), scaled
    *  by `zoom` about `focus` (x% y%) to its best part. */
-  photo?: { src: ImageMetadata; zoom?: number; focus?: string; ground?: string };
+  photo?: { src: ImageMetadata; zoom?: number; focus?: string; ground?: string; sheetFocus?: string };
+  /** A side hustle's video (his own, in public/media/): a short muted loop on its card and across
+   *  the top of its sheet in place of a photo, with `poster` its first frame. `focus` frames it on
+   *  the card, `sheetFocus` in the wider band across the top of its sheet. */
+  video?: { src: string; poster: string; focus?: string; sheetFocus?: string };
   links?: { label: string; href: string }[];
   /** A side hustle's glyph, on its card and in the chapter's index. */
   icon?: 'waves' | 'life-buoy' | 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball';
@@ -997,16 +1002,19 @@ const hustle = (id: string, title: string, summary: string, extra: Partial<Story
   ...extra,
 });
 
-// Each with its glyph; the ones he has photos for (his own) show them on their cards. In his order:
+// Each with its glyph; the ones he has photos or a video for (his own) show them on their cards. In his order:
 // personal training, guitar, tutoring and sport first.
 export const hustles: Story[] = [
   hustle('training', 'Personal training', 'The personal training I do.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 50%' } }),
-  hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 4%' } }),
+  hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 16%', sheetFocus: '50% 3%' } }),
   hustle('tutor', 'Tutor', 'The tutoring I do.', { icon: 'cap', photo: { src: tutorPhoto, focus: '50% 30%' } }),
-  hustle('athlete', 'Athlete', 'Basketball and running.', { icon: 'basketball' }),
+  // His lift (2026-12-20): 3s to 15s of his video, TikTok's mark taken out, no sound.
+  hustle('athlete', 'Athlete', 'Basketball and running.', {
+    icon: 'basketball',
+    video: { src: '/media/athlete.mp4', poster: '/media/athlete-poster.jpg', focus: '50% 52%', sheetFocus: '50% 40%' },
+  }),
   hustle('swim', 'Swim instructor', 'Teaching people to swim.', { icon: 'waves', photo: { src: swimPhoto, focus: '48% 2%' } }),
-  hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.', { icon: 'life-buoy' }),
-  hustle('detailing', 'Car detailing', 'The car detailing I do.', { icon: 'car' }),
+  hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.', { icon: 'life-buoy', photo: { src: lifeguardPhoto, focus: '48% 2%' } }),
 ];
 
 // Social accounts beyond LinkedIn and GitHub (guitar and the rest), as Harbir sends them.

@@ -1,7 +1,9 @@
 ---
 // A side hustle's picture, filling whatever holds it (its card, or the top of its sheet): his own
-// photo where he's sent one, framed on him and a little muted; otherwise its glyph drawn large in
-// faint Blueprint Ink over a soft glow and grain.
+// video where he's sent one (a short muted loop, playing only while it's on screen and never under
+// Reduce Motion, its first frame until then), else his own photo, framed on him and a little
+// muted; otherwise its glyph drawn large in faint Blueprint Ink over a soft glow and grain. The
+// top of a sheet (`band`) can frame it differently from the card (`sheetFocus`), being wider.
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import type { Story } from '../data/site';
@@ -10,21 +12,31 @@ interface Props {
   story: Story;
   /** How wide it shows, for the photo's sizes. */
   sizes: string;
+  /** It's the wide band across the top of a sheet. */
+  band?: boolean;
 }
-const { story: s, sizes } = Astro.props;
+const { story: s, sizes, band = false } = Astro.props;
+const media = s.video ?? s.photo;
+const focus = (band && media?.sheetFocus) || media?.focus || '50% 40%';
 ---
 
-<span class:list={['part', { 'part--photo': s.photo }]} aria-hidden="true">
+<span class:list={['part', { 'part--photo': media }]} aria-hidden="true">
   {
-    s.photo ? (
-      <Image
-        src={s.photo.src}
-        alt=""
-        widths={[400, 600]}
-        sizes={sizes}
+    s.video ? (
+      <video
         class="part__photo"
-        style={`object-position: ${s.photo.focus ?? '50% 40%'}`}
+        src={s.video.src}
+        poster={s.video.poster}
+        muted
+        loop
+        playsinline
+        preload="none"
+        disablepictureinpicture
+        data-part-video
+        style={`object-position: ${focus}`}
       />
+    ) : s.photo ? (
+      <Image src={s.photo.src} alt="" widths={[400, 600]} sizes={sizes} class="part__photo" style={`object-position: ${focus}`} />
     ) : (
       s.icon && <Icon name={s.icon} class="part__glyph" />
     )
@@ -62,6 +74,7 @@ const { story: s, sizes } = Astro.props;
     transition: transform 0.8s var(--ease-out);
   }
   .part :global(.part__photo) {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -75,3 +88,22 @@ const { story: s, sizes } = Astro.props;
     }
   }
 </style>
+
+<script>
+  // A video plays only while it's on screen (its card in view, or its sheet open), from where it
+  // left off; never under Reduce Motion, where its first frame stays.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const seen = new IntersectionObserver(
+    (entries) =>
+      entries.forEach(({ target, isIntersecting }) => {
+        const v = target as HTMLVideoElement;
+        if (isIntersecting && !reduce.matches) v.play().catch(() => undefined);
+        else v.pause();
+      }),
+    { threshold: 0.2 },
+  );
+  document.querySelectorAll<HTMLVideoElement>('[data-part-video]').forEach((v) => seen.observe(v));
+  reduce.addEventListener('change', () => {
+    if (reduce.matches) document.querySelectorAll<HTMLVideoElement>('[data-part-video]').forEach((v) => v.pause());
+  });
+</script>
