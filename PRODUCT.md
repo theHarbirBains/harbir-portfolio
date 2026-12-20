@@ -81,7 +81,7 @@ The one thing a visitor should remember: **he designs for the person using it.**
 **Added 2026-12-13 (Harbir):**
 - A photo of himself (supplied for the main page). The site uses a cut-out of it, `src/assets/harbir-cutout.png`, with its background removed. The original photo isn't shipped.
 - New things to tell, with details still to come from him:
-  - his time at RahimStudios, doing calls to boost sales and inquiries (a job)
+  - his time at RahimStudios, doing calls to boost sales and inquiries (a job); 2026-12-20: his role there is Business Development and Sales Representative, with his three lines on it ($80K+ closed, wedding and event clients won, the company's website designed and built) and three drawn from them at his ask; every job's sheet now lists the skills used on that job and his transferable skills (his ask)
   - personal training
   - his guitar page and its social accounts
   - other websites he has built

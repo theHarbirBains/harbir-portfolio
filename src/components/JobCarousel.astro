@@ -47,8 +47,8 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
           <div class="job__body">
             <JobMark kind={kind(j)} class="job__mark" />
             <h3 class="job__name">{name(j)}</h3>
-            {j.draft ? <ToFill inline label={`Your role and the dates you were at ${name(j)}`} /> : <p class="job__role">{j.title}</p>}
-            <JobMeta dates={j.dates} place={j.place} size="card" />
+            <p class="job__role">{j.title}</p>
+            {j.dates ? <JobMeta dates={j.dates} place={j.place} size="card" /> : <ToFill inline label={`When you were at ${name(j)}, and where`} />}
             <p class="job__summary">{j.summary}</p>
             <button class="job__open" type="button" data-open={i} aria-label={`Open ${name(j)}: responsibilities and skills`} />
           </div>

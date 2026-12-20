@@ -184,9 +184,11 @@ export type Story = {
   summary: string;
   did: string[];
   learned: string[];
-  /** A job's skills: each one he used or gained there, and how it helped bring someone's vision to
-   *  life through tech. Harbir's to write; until then the job's sheet shows a "to fill in" spot. */
-  skills?: { skill: string; how: string }[];
+  /** A job's own skills: the ones he used on that job, shown as chips in its sheet. */
+  skills?: string[];
+  /** What carries over from a job: each skill, and how it helps him bring someone's vision to life
+   *  through tech. Until a job has them its sheet shows a "to fill in" spot. */
+  transferable?: { skill: string; how: string }[];
   /** A picture of the job (Harbir's), shown in its card and sheet in place of the drawing: whole,
    *  over a blurred copy of itself (or `ground`, a mark's plain colour, running on round it), scaled
    *  by `zoom` about `focus` (x% y%) to its best part. */
@@ -218,17 +220,88 @@ export const jobs: Story[] = [
       'Streamlined troubleshooting and documentation so deployments went the same way every time.',
     ],
     learned: [],
+    skills: [
+      'Systems integration',
+      'System configuration',
+      'Networking',
+      'TCP/IP',
+      'Requirements analysis',
+      'Functional testing',
+      'Integration testing',
+      'Structured debugging',
+      'Root-cause analysis',
+      'Technical documentation',
+      'Workflow optimization',
+      'System maintenance',
+    ],
+    transferable: [
+      {
+        skill: 'Debugging to the root cause',
+        how: 'I don’t stop at the symptom. Tracing a fault back to the setting behind it is the same habit that finds the real cause of a bug in an app.',
+      },
+      {
+        skill: 'Testing before it ships',
+        how: 'Checking every interface before a system went live taught me to test what I build against how people will really use it.',
+      },
+      {
+        skill: 'Seeing the whole system',
+        how: 'Making separate systems work together end to end shapes how I design apps, services and databases that have to fit together.',
+      },
+      {
+        skill: 'Writing it down',
+        how: 'Documenting each defect and fix made deployments repeatable. I keep notes and docs so the next person, or the next release, picks up where I left off.',
+      },
+    ],
   },
   {
     id: 'rahimstudios',
-    title: 'Sales calls',
+    title: 'Business Development and Sales Representative',
     org: 'RahimStudios',
-    summary: 'Calls to boost sales and inquiries.',
+    summary: 'Brought in wedding and event photography clients, and built the studio’s website.',
     // The studio's mark, filling the frame (its dark ground runs on round it).
     photo: { src: rahimstudiosMark, zoom: 2.3, focus: '50% 49%', ground: '#160d01' },
-    did: [],
+    // His three lines (2026-12-20), then three drawn from them at his ask ("add more where you see fit").
+    did: [
+      'Generated and closed $80K+ in client revenue through lead qualification, client consultations, follow-ups, negotiation and relationship management.',
+      'Acquired and converted wedding and event photography clients by finding out what each one needed and recommending a service package to fit.',
+      'Designed and developed the company’s website, combining sales, customer acquisition, UI/UX and technical development to strengthen its online presence.',
+      'Made outreach and follow-up calls to boost sales and inquiries.',
+      'Put together package options and negotiated terms, balancing what each client wanted with what the studio could deliver.',
+      'Managed each client relationship from first inquiry to booking, keeping communication clear and timely.',
+    ],
     learned: [],
-    draft: true,
+    skills: [
+      'Consultative selling',
+      'Lead qualification',
+      'Client consultations',
+      'Needs assessment',
+      'Package recommendations',
+      'Negotiation',
+      'Closing',
+      'Follow-ups',
+      'Relationship management',
+      'Customer acquisition',
+      'UI/UX design',
+      'Web development',
+    ],
+    transferable: [
+      {
+        skill: 'Finding the real need',
+        how: 'Consultations taught me to ask before I recommend. It’s the same work as gathering requirements before building a feature.',
+      },
+      {
+        skill: 'Negotiating trade-offs',
+        how: 'Balancing what a client wanted with what the studio could deliver is the same balance as scoping a feature and agreeing on what comes first.',
+      },
+      {
+        skill: 'Building for the buyer',
+        how: 'Selling the studio’s work and building its website side by side showed me how a site should answer the questions people ask before they book.',
+      },
+      {
+        skill: 'Owning the result',
+        how: 'Closing $80K+ taught me to measure work by what it does for the business, not just whether it shipped.',
+      },
+    ],
   },
   {
     id: 'shoppers',
@@ -246,6 +319,38 @@ export const jobs: Story[] = [
       'Find out what each customer needs, and explain the answer clearly.',
     ],
     learned: [],
+    skills: [
+      'Team leadership',
+      'Daily operations',
+      'Prioritization',
+      'Customer service',
+      'Fragrance sales',
+      'Merchandising',
+      'Problem solving',
+      'Troubleshooting',
+      'Clear communication',
+      'Adaptability',
+      'Record keeping',
+      'Teamwork',
+    ],
+    transferable: [
+      {
+        skill: 'Understanding what people need',
+        how: 'Years of asking customers what they’re after taught me to start with the person. I design features around who’ll use them, not what’s easiest to build.',
+      },
+      {
+        skill: 'Prioritizing under pressure',
+        how: 'Deciding what matters most on a busy shift is the same call as choosing what to fix or build first when time is short.',
+      },
+      {
+        skill: 'Explaining things clearly',
+        how: 'Giving a customer a clear answer is how I write interface copy, docs and updates: plain words people can act on.',
+      },
+      {
+        skill: 'Leading and supporting a team',
+        how: 'Running a shift and backing up teammates carries into any team I build with: sharing the load, unblocking others and owning the result.',
+      },
+    ],
   },
 ];
 
