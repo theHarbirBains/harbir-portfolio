@@ -101,6 +101,9 @@ export const progresso = {
   ],
 };
 
+/** A feature's glyph (Icon.astro). */
+export type FeatureIcon = 'dumbbell' | 'trend' | 'utensils' | 'activity';
+
 export type Project = {
   id: string;
   name: string;
@@ -124,14 +127,17 @@ export type Project = {
   objective?: string;
   /** Why he built it: the reason he leads with first (shown large), then the rest. */
   motivation?: { title: string; line: string }[];
-  /** What it does: each feature's name and a line on it. */
-  features?: { name: string; line: string }[];
-  /** What it's built with. */
-  stack?: string[];
-  /** What he built, and how. */
-  built?: string[];
-  /** What he learned building it. */
-  learned?: string[];
+  /** Its pictures' words (gallery.ts has the pictures): each by its file's name, with a title and a
+   *  line on what it shows, in the order shown; `featured` ones lead the Gallery, fanned out large. */
+  pictures?: { file: string; title: string; line: string; featured?: boolean }[];
+  /** What it does: its key features, each with its glyph and points. */
+  features?: { name: string; icon: FeatureIcon; points: string[] }[];
+  /** More it does, a few words each. */
+  more?: string[];
+  /** What it's built with, in groups. */
+  stack?: { group: string; items: string[] }[];
+  /** What he learned building it: each a title and a line. */
+  learned?: { title: string; line: string }[];
   /** A live link or public repo, if there is one. */
   link?: string;
 };
@@ -144,7 +150,8 @@ export const projects: Project[] = [
     kind: 'Fitness app',
     art: 'progresso',
     shape: 'phone',
-    role: 'Team lead & developer',
+    // He founded it (2026-12-20: "center the role around that").
+    role: 'Founder & developer',
     dates: progresso.since,
     status: progresso.status,
     // His shorter portfolio version (2026-12-20).
@@ -185,51 +192,141 @@ export const projects: Project[] = [
         line: 'A connected fitness ecosystem that brings analytics, social, wearables and intelligent coaching together.',
       },
     ],
-    // Each one shipped in the app (Progresso's CLAUDE.md and README).
+    // His screenshots (2026-12-20), friends' photos blurred: his four best fanned out first.
+    pictures: [
+      {
+        file: 'feed',
+        title: 'Feed',
+        line: 'Your next split day waits at the top, one tap from starting, with today’s steps beside the greeting. Friends’ workouts follow, each with its top sets.',
+        featured: true,
+      },
+      {
+        file: 'exercise-guide',
+        title: 'Exercise guide',
+        line: 'Every exercise opens on its demonstration, with the muscles it works and the steps to do it. Your PRs and logs for it are a tap away.',
+        featured: true,
+      },
+      {
+        file: 'nutrition',
+        title: 'Nutrition',
+        line: 'The day against your targets: calories, protein, carbs and fat, the week’s logging at a glance, and vitamins and minerals one tap down.',
+        featured: true,
+      },
+      {
+        file: 'share-card',
+        title: 'Share card',
+        line: 'A finished workout becomes a story card of its top sets, PRs marked, over a background or a photo of your own.',
+        featured: true,
+      },
+      { file: 'splits', title: 'Workout splits', line: 'Your active split with its next day marked, and Find My Split to suggest a new one from your goals.' },
+      { file: 'calendar', title: 'Workout history', line: 'Every workout and rest day on the calendar, the month’s totals under it, then your recent workouts.' },
+      { file: 'exercise-library', title: 'Exercise library', line: '1,516 exercises and 91 machines, filtered by muscle and equipment, built-in and your own side by side.' },
+      { file: 'log-food', title: 'Log food', line: 'Four ways to log from one button: scan a barcode, search, describe a food for an AI estimate, or enter it quickly.' },
+      { file: 'day-foods', title: 'A day’s foods', line: 'Everything logged that day, with its photo, amount and macros, under the day’s totals.' },
+      { file: 'achievements', title: 'Achievements', line: 'Earned from what you log, each with its level and the points it paid toward your rank.' },
+      { file: 'leaderboard', title: 'Leaderboard', line: 'You and the people you follow, ranked by rank points, weight lifted, sets or workouts.' },
+      { file: 'menu', title: 'Menu', line: 'Everything beyond the tabs in one place: past workouts, achievements, the leaderboard, splits and the exercise library.' },
+    ],
+    // His key features (2026-12-20), each point as the app does it: no rest timers and no estimated
+    // 1 rep max (Progresso keeps only true ones), so those two are told as it is.
     features: [
       {
         name: 'Live workout tracking',
-        line: 'Sets save as they’re typed, with last session’s numbers beside each new set, and a planned day runs one exercise at a time.',
+        icon: 'dumbbell',
+        points: [
+          'Real-time logging, saved as you type',
+          'Weight, sets and reps, with last session beside each set',
+          'Drop sets, supersets and warm-ups',
+          'Custom exercises and workout splits',
+        ],
       },
       {
-        name: 'Progressive overload, built in',
-        line: 'It tells you to go up in weight only once your top set passes your rep range, and marks every PR and true 1 rep max.',
+        name: 'Progressive overload analytics',
+        icon: 'trend',
+        points: [
+          'Strength progression tracked over time',
+          'Personal records (PRs), marked as they happen',
+          'True 1 rep maxes, never estimated',
+          'Every past session to compare against',
+        ],
       },
       {
-        name: 'Splits and programs',
-        line: 'Build your own split or use a hand-written program, and Find My Split suggests one from your goals, days and priorities.',
+        name: 'Nutrition & macro tracking',
+        icon: 'utensils',
+        points: [
+          'Daily calorie tracking, with a weekly budget',
+          'Protein, carbohydrate and fat tracking',
+          'USDA and Open Food Facts databases, and barcode scanning',
+          'Daily nutrition goals',
+        ],
       },
       {
-        name: 'Nutrition',
-        line: 'Search or scan foods from USDA and Open Food Facts, with labelled AI estimates for the rest, daily targets and a weekly calorie budget.',
-      },
-      {
-        name: 'Progress analytics',
-        line: 'A muscle heat map built from the sets you log, your top sets and PRs for every exercise, cardio and weekly summaries.',
-      },
-      {
-        name: 'Exercise library',
-        line: '1,500+ exercises, each with a demonstration, and a search that understands how lifters type: “db”, “rdl”, “ohp”.',
-      },
-      {
-        name: 'Training with friends',
-        line: 'Follow friends, like and comment on their workouts, train together in live group workouts and compare on a leaderboard.',
-      },
-      {
-        name: 'Trainer mode',
-        line: 'Coaches manage their clients, set their splits and run live workouts for them, every change recorded.',
+        name: 'Muscle group analytics',
+        icon: 'activity',
+        points: [
+          'An interactive muscle heat map, turned by hand',
+          'Training frequency and volume for every muscle',
+          'The muscles you haven’t trained lately, at a glance',
+          'Each muscle’s own page, with the exercises behind it',
+        ],
       },
     ],
-    stack: progresso.stack,
-    built: [
-      'Led the product and built it end to end: the iPhone and Android app in React Native and Expo, a NestJS API, and PostgreSQL on Supabase.',
-      'Protected each person’s data in the database itself, with row-level security and version-controlled migrations.',
-      'Kept records right with database triggers that work out PRs and 1 rep maxes again whenever a set is added, changed or deleted.',
-      'Built food search and barcode lookup across USDA FoodData Central and Open Food Facts, cached and rate-limited on the API.',
-      'Shipped builds through EAS to TestFlight, with a forced update so every phone runs a supported version.',
+    more: [
+      'Social feed and workout sharing',
+      'Achievements, ranks and leaderboards',
+      'Workout history and trends',
+      'Split recommendations',
+      'Apple Watch data through Apple Health',
+      'Exercise demonstrations',
+      'AI food estimates',
+      'Trainer mode',
+    ],
+    // Every one in its package files (apps/mobile, apps/api, the root) or its docs.
+    stack: [
+      {
+        group: 'App',
+        items: ['React Native', 'Expo', 'TypeScript', 'React Navigation', 'Reanimated', 'Gesture Handler', 'Expo Notifications', 'Expo Widgets'],
+      },
+      { group: 'Server', items: ['Node.js', 'NestJS', 'Fastify', 'Render'] },
+      { group: 'Data', items: ['PostgreSQL', 'Supabase Auth & Storage', 'Row-level security', 'pg_cron'] },
+      {
+        group: 'Integrations',
+        items: ['Apple HealthKit', 'Health Connect', 'USDA FoodData Central', 'Open Food Facts', 'Sentry'],
+      },
+      {
+        group: 'Tooling',
+        items: ['EAS Build', 'TestFlight', 'Jest', 'ESLint & Prettier', 'Git & GitHub', 'Claude Code', 'Python'],
+      },
+    ],
+    // Written at his ask (2026-12-20), each from something that happened building it.
+    learned: [
+      {
+        title: 'Put the rules where the data lives',
+        line: 'Row-level security and database triggers keep records right whichever screen or service writes them, so correctness never depends on remembering to check.',
+      },
+      {
+        title: 'Missing isn’t zero',
+        line: 'Whether an empty day counts as nothing eaten decides if the analytics tell the truth. Small modelling choices carry big consequences.',
+      },
+      {
+        title: 'Test what actually ships',
+        line: 'Builds that passed every test still crashed on a real phone. Now I check the built app on a device, not just the code.',
+      },
+      {
+        title: 'Less friction beats more features',
+        line: 'Saving sets as they’re typed and trading confirm dialogs for Undo did more for logging than any new screen could.',
+      },
+      {
+        title: 'Plan for the data that already exists',
+        line: 'Every change ships as a migration that keeps old workouts, records and earned achievements whole, not just the feature being added.',
+      },
+      {
+        title: 'Build with AI, but own every change',
+        line: 'AI tools sped up development; precise specs and reviewing every change are what kept the product right.',
+      },
     ],
   },
-  { id: 'sdm', name: 'SDM World Cup', kind: 'Tournament app', art: 'bracket', shape: 'wide' },
+  { id: 'sdm', name: 'SDM World Cup', kind: 'Tournament app', art: 'bracket', shape: 'wide', link: 'https://sdmworldcup.ca/dashboard' },
   { id: 'stockflow', name: 'StockFlow', kind: 'Inventory platform', art: 'stock', shape: 'wide' },
   {
     id: 'rahimstudios-site',

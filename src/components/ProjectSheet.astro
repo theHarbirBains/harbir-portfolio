@@ -3,8 +3,9 @@
 // back into it: ProjectGrid.astro). Its picture across the top, its name, what he did, when and
 // where it stands; then four tabs under a pill bar whose Selection Blue highlight slides like the
 // top nav's: Overview first (its objective, then why he built it: the reason he leads with, set
-// large, and the rest under it; the first thing seen as it opens), then Gallery (its pictures, ProjectGallery.astro), Features (what it does) and
-// Build (what he built, what with, what he learned). It opens on Overview every time. Without
+// large, and the rest under it; the first thing seen as it opens), then Gallery (its pictures,
+// ProjectGallery.astro), Features (its key features as cards, then more it does) and Build (what
+// it's built with, in groups, and what he learned). It opens on Overview every time. Without
 // script the tabs are all shown, one after another, each under its name. A part Harbir hasn't
 // sent yet is a marked "to fill in" spot, never made-up text.
 import Icon from './Icon.astro';
@@ -132,84 +133,104 @@ const [lead, ...reasons] = p.motivation ?? [];
         <ProjectGallery project={p} />
       </section>
 
-      <!-- Features: what it does. -->
+      <!-- Features: its key features, then more it does. -->
       <section class="ptabs__panel" role="tabpanel" id={`${base}-panel-features`} aria-labelledby={`${base}-tab-features`} data-ppanel>
         <h4 class="ptabs__title">Features</h4>
         {
           p.features && p.features.length ? (
-            <ul class="pfeat">
+            <ul class="pfeat" data-stagger>
               {p.features.map((f) => (
                 <li class="pfeat__card">
-                  <h5 class="pfeat__name">{f.name}</h5>
-                  <p class="pfeat__line">{f.line}</p>
+                  <span class="pfeat__mark" aria-hidden="true">
+                    <Icon name={f.icon} />
+                  </span>
+                  <div class="pfeat__top">
+                    <span class="pfeat__icon">
+                      <Icon name={f.icon} />
+                    </span>
+                    <h5 class="pfeat__name">{f.name}</h5>
+                  </div>
+                  <ul class="pfeat__points">
+                    {f.points.map((pt) => (
+                      <li>{pt}</li>
+                    ))}
+                  </ul>
                 </li>
               ))}
             </ul>
           ) : (
             <>
-              <ToFill label={`The features of ${p.name} to show: each one's name and a line on what it does for the person using it`} />
+              <ToFill label={`The key features of ${p.name}: each one's name and a few points on what it does`} />
               <ul class="pfeat" aria-hidden="true">
                 {ghostFeatures.map((n) => (
                   <li class="pfeat__card pfeat__card--ghost">
                     <span class="pfeat__name">Feature {n}</span>
-                    <span class="pfeat__line">A line on what it does.</span>
+                    <span class="pfeat__ghostline" />
+                    <span class="pfeat__ghostline" />
+                    <span class="pfeat__ghostline" />
                   </li>
                 ))}
               </ul>
             </>
           )
         }
+        {
+          p.more && p.more.length > 0 && (
+            <div class="pmore">
+              <h5 class="pmore__h">More in {p.name}</h5>
+              <ul class="pmore__list">
+                {p.more.map((m) => (
+                  <li class="chip">{m}</li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
       </section>
 
-      <!-- Build: what he built, what with, what he learned. -->
+      <!-- Build: what it's built with, then what he learned. -->
       <section class="ptabs__panel" role="tabpanel" id={`${base}-panel-build`} aria-labelledby={`${base}-tab-build`} data-ppanel>
         <h4 class="ptabs__title">Build</h4>
-        <div class="pbuild">
-          <div class="pbuild__main">
-            <section>
-              <h5 class="pbuild__h">What I built</h5>
-              {
-                p.built && p.built.length ? (
-                  <ul class="dash-list pbuild__list">
-                    {p.built.map((b) => (
-                      <li>{b}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <ToFill label={`What you built for ${p.name}, and how`} />
-                )
-              }
-            </section>
-            <section>
-              <h5 class="pbuild__h">What I learned</h5>
-              {
-                p.learned && p.learned.length ? (
-                  <ul class="dash-list pbuild__list">
-                    {p.learned.map((l) => (
-                      <li>{l}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <ToFill label={`What building ${p.name} taught you`} />
-                )
-              }
-            </section>
-          </div>
-          <section class="pbuild__side">
-            <h5 class="pbuild__h">Built with</h5>
-            {
-              p.stack && p.stack.length ? (
-                <ul class="pbuild__chips">
-                  {p.stack.map((s) => (
-                    <li class="chip">{s}</li>
-                  ))}
-                </ul>
-              ) : (
-                <ToFill label={`The languages, frameworks and services ${p.name} is built with`} />
-              )
-            }
-          </section>
-        </div>
+        <section class="pbuild">
+          <h5 class="pbuild__h">Built with</h5>
+          {
+            p.stack && p.stack.length ? (
+              <dl class="pstack">
+                {p.stack.map((g) => (
+                  <div class="pstack__row">
+                    <dt>{g.group}</dt>
+                    <dd>
+                      <ul class="pstack__chips">
+                        {g.items.map((it) => (
+                          <li class="chip">{it}</li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <ToFill label={`The languages, frameworks, services and tools ${p.name} is built with`} />
+            )
+          }
+        </section>
+        <section class="pbuild pbuild--learned">
+          <h5 class="pbuild__h">What I learned</h5>
+          {
+            p.learned && p.learned.length ? (
+              <ul class="plearn" data-stagger>
+                {p.learned.map((l) => (
+                  <li>
+                    <b>{l.title}</b>
+                    <span>{l.line}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ToFill label={`What building ${p.name} taught you`} />
+            )
+          }
+        </section>
       </section>
     </div>
   </div>
@@ -486,79 +507,206 @@ const [lead, ...reasons] = p.motivation ?? [];
     margin-top: 0;
   }
 
-  /* Features: a card for each, two across. */
+  /* Features: a card for each key feature, two across, each in a panel lit faintly from its top
+     corner with its glyph in a rounded tile beside its name, its glyph again large and faint in
+     its corner, and its points under it, each with a short amber stroke (Progresso's). */
   .pfeat {
     display: grid;
-    gap: 12px;
-    margin: 18px 0 0;
+    gap: clamp(12px, 1.6vw, 18px);
+    margin: 0;
     padding: 0;
     list-style: none;
   }
-  @media (min-width: 640px) {
+  :global(.tofill) + .pfeat {
+    margin-top: 18px;
+  }
+  @media (min-width: 760px) {
     .pfeat {
       grid-template-columns: 1fr 1fr;
     }
   }
   .pfeat__card {
+    position: relative;
     display: grid;
     align-content: start;
-    gap: 6px;
-    padding: clamp(16px, 2vw, 22px);
-    border-radius: 18px;
-    background: rgb(14 14 18 / 0.42);
-    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.06);
+    gap: 18px;
+    overflow: hidden;
+    padding: clamp(20px, 2.6vw, 30px);
+    border-radius: 22px;
+    background:
+      radial-gradient(90% 120% at 0% 0%, rgb(var(--moon-rgb) / 0.1), transparent 62%),
+      rgb(243 242 238 / 0.035);
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.08),
+      inset 0 1px 0 rgb(243 242 238 / 0.1);
+  }
+  .pfeat__mark {
+    position: absolute;
+    right: -30px;
+    bottom: -36px;
+    width: 150px;
+    height: 150px;
+    color: rgb(var(--amber-rgb) / 0.06);
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+  .pfeat__mark :global(svg) {
+    width: 100%;
+    height: 100%;
+    stroke-width: 1.25;
+  }
+  .pfeat__top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pfeat__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgb(var(--amber-rgb) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--amber-rgb) / 0.22);
+    color: rgb(var(--amber-rgb));
+  }
+  .pfeat__icon :global(svg) {
+    width: 22px;
+    height: 22px;
   }
   .pfeat__name {
-    font-size: clamp(1.0625rem, 1.4vw, 1.1875rem);
-    font-weight: 740;
-    letter-spacing: -0.015em;
-    line-height: 1.25;
+    font-size: clamp(1.1875rem, 1.7vw, 1.4375rem);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
   }
-  .pfeat__line {
+  .pfeat__points {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pfeat__points li {
+    position: relative;
+    padding-left: 20px;
     color: var(--ink-2);
-    line-height: 1.55;
+    line-height: 1.5;
+  }
+  .pfeat__points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 9px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(var(--amber-rgb));
   }
   .pfeat__card--ghost {
+    gap: 12px;
     background: none;
     box-shadow: none;
     border: 1px dashed rgb(243 242 238 / 0.16);
   }
-  .pfeat__card--ghost .pfeat__name,
-  .pfeat__card--ghost .pfeat__line {
+  .pfeat__card--ghost .pfeat__name {
     color: var(--ink-ghost);
   }
+  .pfeat__ghostline {
+    display: block;
+    height: 10px;
+    border-radius: 999px;
+    background: rgb(243 242 238 / 0.05);
+  }
+  .pfeat__ghostline:last-child {
+    width: 60%;
+  }
 
-  /* Build: what he built and learned on one side, what it's built with on the other. */
-  .pbuild {
-    display: grid;
-    gap: 32px clamp(40px, 5vw, 80px);
+  /* More it does: chips under the cards. */
+  .pmore {
+    margin-top: clamp(28px, 3.4vw, 40px);
   }
-  @media (min-width: 900px) {
-    .pbuild {
-      grid-template-columns: 1.4fr 1fr;
-    }
-  }
-  .pbuild__main {
-    display: grid;
-    gap: 32px;
-  }
+  .pmore__h,
   .pbuild__h {
     font-size: clamp(1.1875rem, 1.6vw, 1.375rem);
     font-weight: 760;
     letter-spacing: -0.02em;
     line-height: 1.2;
   }
-  .pbuild__list {
-    margin-top: 14px;
-    font-size: 1.0625rem;
-  }
-  .pbuild__chips {
+  .pmore__list,
+  .pstack__chips {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pmore__list {
+    margin-top: 14px;
+  }
+
+  /* Build: what it's built with, a row a group on hairlines, its name beside its chips (above
+     them on phones); then what he learned, two across. */
+  .pbuild--learned {
+    margin-top: clamp(32px, 4vw, 52px);
+  }
+  .pstack {
+    margin: 14px 0 0;
+  }
+  .pstack__row {
+    display: grid;
+    gap: 10px clamp(20px, 3vw, 40px);
+    padding: 14px 0;
+    border-top: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .pstack__row:last-child {
+    border-bottom: 1px solid rgb(243 242 238 / 0.08);
+  }
+  @media (min-width: 640px) {
+    .pstack__row {
+      grid-template-columns: 130px 1fr;
+      align-items: center;
+    }
+  }
+  .pstack dt {
+    color: var(--ink);
+    font-weight: 680;
+  }
+  .pstack dd {
+    margin: 0;
+  }
+  .plearn {
+    display: grid;
+    gap: 0 clamp(32px, 4vw, 56px);
     margin: 14px 0 0;
     padding: 0;
     list-style: none;
+  }
+  @media (min-width: 760px) {
+    .plearn {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .plearn li {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 16px 0;
+    border-top: 1px solid rgb(243 242 238 / 0.1);
+  }
+  .plearn b {
+    font-size: 1.0625rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .plearn span {
+    color: var(--ink-2);
+    line-height: 1.55;
   }
 </style>
 
@@ -619,5 +767,27 @@ const [lead, ...reasons] = p.motivation ?? [];
     });
     new ResizeObserver(() => bar.offsetWidth && place(true)).observe(bar);
     root.closest('dialog')?.addEventListener('close', () => select(0, { instant: true }));
+  });
+
+  // A list marked data-stagger (Features' cards, what he learned) eases in one after another each
+  // time it comes into view; at once under Reduce Motion.
+  document.querySelectorAll<HTMLElement>('[data-stagger]').forEach((list) => {
+    let shown = false;
+    new IntersectionObserver(
+      ([e]) => {
+        const was = shown;
+        shown = e.isIntersecting;
+        if (!shown || was || reduce()) return;
+        Array.from(list.children).forEach((item, k) =>
+          (item as HTMLElement).animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
+            duration: 520,
+            delay: k * 70,
+            easing: EASE,
+            fill: 'backwards',
+          }),
+        );
+      },
+      { threshold: 0.1 },
+    ).observe(list);
   });
 </script>
