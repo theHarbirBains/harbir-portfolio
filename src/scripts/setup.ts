@@ -8,7 +8,6 @@ document.querySelectorAll<HTMLElement>('[data-setup]').forEach((root) => {
   const cam = root.querySelector<HTMLElement>('[data-setup-cam]');
   const monitors = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-setup-monitor]'));
   const photos = Array.from(root.querySelectorAll<HTMLElement>('[data-setup-open]'));
-  const phone = matchMedia('(max-width: 639px)');
   let open = -1;
   let timer = 0;
 
@@ -79,15 +78,6 @@ document.querySelectorAll<HTMLElement>('[data-setup]').forEach((root) => {
       if (!byKey && pointer === 'mouse') return show(i);
       show(open === i ? -1 : i);
     });
-  });
-  // On a phone the monitors are small: a tap anywhere on the desk is the nearest one's.
-  root.addEventListener('click', (e) => {
-    if (!phone.matches || (e.target as Element).closest('[data-setup-monitor], [data-setup-open]')) return;
-    const far = (m: HTMLElement) => {
-      const r = m.getBoundingClientRect();
-      return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
-    };
-    monitors.reduce((a, b) => (far(b) < far(a) ? b : a)).click();
   });
   document.addEventListener('pointerdown', (e) => {
     if (open === -1 || (e.target as Element).closest?.('[data-setup-monitor]')) return;
