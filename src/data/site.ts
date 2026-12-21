@@ -1188,7 +1188,7 @@ const coaching: Coaching = {
     ways: [
       {
         title: 'Built around what you enjoy',
-        line: 'We find exercises you like doing and food you like eating, so it’s a plan you can keep up. You don’t have to live in the gym to be healthier and look better.',
+        line: 'I find exercises you like doing and food you like eating, so it’s a plan you can keep up. You don’t have to live in the gym to be healthier and look better.',
       },
       {
         title: 'Short sessions, full effort',
