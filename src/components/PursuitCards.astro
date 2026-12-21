@@ -4,11 +4,10 @@
 // large) and its name over its foot (no glyph tile, his call; its line is in its sheet). A card
 // opens the hustle's sheet (HustleSheet.astro), growing out of the card and back into it. Pointed
 // at, the picture eases in a little and the page's selection frame comes round it.
-// Four cards: the first and the last (his photo and his lift, both upright) stand two rows tall at
-// either end, the first the shape of its photo so all of him shows, with the two between them one
-// over the other, all sized so they fit the screen under the title at once. On a phone, two across:
-// the first tall beside the two, the last under them across both. Without the script, the sheets
-// sit open under the cards.
+// Three cards side by side, as tall as each other: the first two (his photos, both upright) the
+// shape of their photos so all of him shows, the last in what's left, all sized so they fit the
+// screen under the title at once. On a phone, two across: the first tall, the other two beside it.
+// Without the script, the sheets sit open under the cards.
 import HustleSheet from './HustleSheet.astro';
 import PursuitArt from './PursuitArt.astro';
 import type { Story } from '../data/site';
@@ -23,7 +22,7 @@ const { items } = Astro.props;
   <ul class="pursuits" aria-label="Beyond Code">
     {
       items.map((h, i) => (
-        <li class:list={['pursuit', { 'pursuit--first': i === 0, 'pursuit--last': i === items.length - 1 }]} data-pursuit={i}>
+        <li class:list={['pursuit', { 'pursuit--first': i === 0 }]} data-pursuit={i}>
           <button class="pursuit__card" type="button" data-pursuit-open={i} aria-haspopup="dialog" data-layer={h.title}>
             <PursuitArt story={h} sizes={i === 1 ? '(min-width: 760px) 600px, 50vw' : '(min-width: 980px) 460px, 50vw'} />
             <span class="pursuit__body">
@@ -42,11 +41,11 @@ const { items } = Astro.props;
   .pursuits-wrap {
     container: pursuits / inline-size;
   }
-  /* Two across, each row a quarter of the screen left under the title and over a phone's menu
-     bar (within reason). */
+  /* Two across, the small ones square, all of them within the screen left under the title and over
+     a phone's menu bar. */
   .pursuits {
     --g: clamp(10px, 1.4vw, 18px);
-    --r: clamp(132px, calc((100svh - 300px) / 4), 230px);
+    --r: clamp(132px, calc((100svh - 300px) / 2), calc((100cqi - var(--g)) / 2));
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-auto-rows: var(--r);
@@ -55,8 +54,7 @@ const { items } = Astro.props;
     padding: 0;
     list-style: none;
   }
-  .pursuit--first,
-  .pursuit--last {
+  .pursuit--first {
     grid-row: span 2;
   }
   .pursuit {
@@ -141,13 +139,6 @@ const { items } = Astro.props;
     translate: 0 0;
   }
 
-  /* Two across: the last card runs across both. */
-  @container pursuits (max-width: 759px) {
-    .pursuit--last {
-      grid-column: span 2;
-    }
-  }
-
   /* A small card (two across on a phone): its words smaller. */
   @container pursuits (max-width: 559px) {
     .pursuit__body {
@@ -158,20 +149,19 @@ const { items } = Astro.props;
       font-size: 1.0625rem;
     }
   }
-  /* Wide: the first card at its photo's 3:4, the last at least as wide as its video's 9:16, and the
-     two between them in what's left; the rows never taller than the screen leaves under the title
-     (--above: where a link to Beyond Code leaves its title, the chapter's top room less 16px, then
-     the title, its gap and a margin under the cards: Chapter.astro's sizes). */
+  /* Wide: the first two at their photos' 3:4 and the last in what's left (about square, or wider);
+     never taller than the screen leaves under the title (--above: where a link to Beyond Code
+     leaves its title, the chapter's top room less 16px, then the title, its gap and a margin under
+     the cards: Chapter.astro's sizes). */
   @container pursuits (min-width: 760px) {
     .pursuits {
       --above: calc(clamp(96px, 12vw, 176px) + clamp(3rem, 7.4vw, 6.25rem) * 1.05 + 40px);
-      --r: min(calc((100cqi - var(--g) * 4) / 4.1), calc((100svh - var(--above)) / 2));
-      --tall: calc(var(--r) * 2 + var(--g));
-      grid-template-columns: calc(var(--tall) * 0.75) minmax(0, 1fr) minmax(calc(var(--tall) * 0.5625), 1fr);
-      grid-template-rows: repeat(2, var(--r));
+      --tall: min(calc((100cqi - var(--g) * 2) / 2.4), calc(100svh - var(--above)));
+      grid-template-columns: calc(var(--tall) * 0.75) calc(var(--tall) * 0.75) minmax(0, 1fr);
+      grid-template-rows: var(--tall);
     }
-    .pursuit--last {
-      grid-area: 1 / 3 / span 2;
+    .pursuit--first {
+      grid-row: auto;
     }
   }
 

@@ -3,14 +3,14 @@
 // PursuitCards.astro). His photo, or his video, stands down its left the full height of it, all of
 // it in view (his ask; one too wide to stand there shows its best part, site.ts `tall`), and beside
 // it its name and line (no glyph, his call), then what he does and what it's taught him, and its
-// links where it has any. On a narrow screen the photo comes first, whole. Personal training's,
-// Tutor's and Athlete's have tabs instead (CoachingTabs.astro, TutoringTabs.astro, AthleteTabs.astro), and any sheet with tabs has its photo tuck away once they're being looked through (a
-// tab chosen, or the words scrolled), leaving them the whole sheet, and comes back at the top. Guitar's
+// links where it has any. On a narrow screen the photo comes first, whole. Personal training's and
+// Tutor's have tabs instead (CoachingTabs.astro, TutoringTabs.astro), and any sheet with tabs has
+// its photo tuck away once they're being looked through (a tab chosen, or the words scrolled),
+// leaving them the whole sheet, and comes back at the top. Guitar's
 // is a scene of its own, its photo and his videos together (GuitarScene.astro). One with only a glyph
 // has it across the top. A part Harbir hasn't sent yet is a marked "to fill in"
 // spot, never made-up text.
 import { Image } from 'astro:assets';
-import AthleteTabs from './AthleteTabs.astro';
 import CoachingTabs from './CoachingTabs.astro';
 import Graphic from './Graphic.astro';
 import GuitarScene from './GuitarScene.astro';
@@ -28,7 +28,7 @@ interface Props {
 const { story: s, index } = Astro.props;
 const titleId = `hsheet-${s.id}-title`;
 const { photo, video } = s;
-const tabbed = !!(s.coaching || s.tutoring || s.sports);
+const tabbed = !!(s.coaching || s.tutoring);
 const side = !!(photo || video);
 // Its picture's shape, and the shape it stands in beside the words.
 const whole = video?.ratio ?? (photo ? photo.src.width / photo.src.height : 1);
@@ -89,8 +89,6 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
         {
           s.coaching ? (
             <CoachingTabs coaching={s.coaching} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
-          ) : s.sports ? (
-            <AthleteTabs sports={s.sports} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
           ) : s.tutoring ? (
             <TutoringTabs tutoring={s.tutoring} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
           ) : (

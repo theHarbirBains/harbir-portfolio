@@ -2,20 +2,7 @@
 // Every fact comes from Harbir's resume or Progresso's own documentation (see PRODUCT.md).
 import type { ImageMetadata } from 'astro';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
-import runPhoto from '../assets/athlete/run-5k.webp';
 import tutorPhoto from '../assets/tutor.jpg';
-import swimPhoto from '../assets/harbir-swim.jpg';
-import hoopsFreeThrow from '../assets/athlete/basketball/free-throw.webp';
-import hoopsPost from '../assets/athlete/basketball/post.webp';
-import hoopsEyesUp from '../assets/athlete/basketball/eyes-up.webp';
-import hoopsDefence from '../assets/athlete/basketball/defence.webp';
-import hoopsTeam from '../assets/athlete/basketball/team.webp';
-import hoopsStance from '../assets/athlete/basketball/stance.webp';
-import hoopsJumper from '../assets/athlete/basketball/jumper.webp';
-import hoopsSpin from '../assets/athlete/basketball/spin.webp';
-import hoopsHandshake from '../assets/athlete/basketball/handshake.webp';
-import hoopsLobster from '../assets/athlete/basketball/lobster.webp';
-import hoopsSquad from '../assets/athlete/basketball/squad.webp';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import progressoMark from '../assets/progresso-p.png';
 import physiqueArm from '../assets/training/arm.webp';
@@ -933,8 +920,6 @@ export type Story = {
    *  height). `focus` frames it on the card. */
   video?: { src: string; poster: string; ratio: number; focus?: string };
   links?: { label: string; href: string }[];
-  /** Athlete's tabs, a sport each (AthleteTabs.astro). */
-  sports?: Sport[];
   /** Guitar's sheet, a scene of its own (GuitarScene.astro): how long he's played, what about it,
    *  what he plays, his pages, and his videos on a stage beside his photo. */
   scene?: {
@@ -945,7 +930,7 @@ export type Story = {
     films: { src: string; poster: string; alt: string }[];
   };
   /** A side hustle's glyph, on its card and in the chapter's index. */
-  icon?: 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball';
+  icon?: 'cap' | 'guitar' | 'dumbbell' | 'car';
   /** Personal training's own tabs in its sheet (CoachingTabs.astro), his photo whole beside them. */
   coaching?: Coaching;
   /** Tutor's, the same way (TutoringTabs.astro). */
@@ -980,19 +965,6 @@ export type Coaching = {
   };
 };
 
-/** One of his sports: what he says of it, and its figures and picture where he's sent them. */
-export type Sport = {
-  id: 'gym' | 'running' | 'basketball' | 'swimming';
-  label: string;
-  say: string;
-  line?: string;
-  figures?: { figure: string; unit?: string; label: string }[];
-  photo?: { src: ImageMetadata; alt: string; focus?: string };
-  /** Who he plays for, with a line-up of photos each (Lineup.astro). */
-  teams?: Team[];
-};
-/** A team of his: his number, its name and league, and its photos, `at` how far across each he is (0 to 1). */
-export type Team = { number: string; name: string; league: string; photos: { src: ImageMetadata; alt: string; at: number }[] };
 export type Tutoring = {
   teach: {
     statement: string;
@@ -1195,7 +1167,7 @@ const hustle = (id: string, title: string, summary: string, extra: Partial<Story
 });
 
 // Each with its glyph; the ones he has photos or a video for (his own) show them on their cards. In his order:
-// personal training, guitar, tutoring and sport first.
+// personal training, guitar and tutoring.
 // Personal training's tabs (2026-12-20, his asks): My credentials, led by his own film (its stages
 // from the film's own captions), then his photos and clips; and How I train my clients, his own
 // notes on it, put more formally. The figures are his: 10+ clients, 2 to 3 days a week, 75%.
@@ -1325,74 +1297,6 @@ export const hustles: Story[] = [
     icon: 'cap',
     photo: { src: tutorPhoto, tall: { ratio: 1, focus: '50% 50%' }, words: { share: 0.64, middle: 0.508, alt: 'Tutor: math and MCAT prep' } },
     tutoring,
-  }),
-  // His lift (2026-12-20): 3s to 15s of his video, TikTok's mark taken out, no sound.
-  // His sports (2026-12-20, his ask): the gym as the life he chooses, running (a run of his, from
-  // Strava: 5.00 km in 20m 33s, 4:07 /km, so 12.5 laps of a 400 m track at 1:39), basketball and
-  // swimming (he teaches it and has lifeguarded). His other pictures to come.
-  hustle('athlete', 'Athlete', 'The gym, running, basketball and swimming.', {
-    icon: 'basketball',
-    sports: [
-      {
-        id: 'gym',
-        label: 'Gym',
-        say: 'Training is a life I choose.',
-        line: 'The gym is the constant, whatever else I’m playing. It isn’t something I fit in when there’s time. It’s how I live.',
-      },
-      {
-        id: 'running',
-        label: 'Running',
-        say: 'Five kilometres, start to finish.',
-        line: 'One lunch run, tracked on Strava. On a track that’s twelve and a half laps, each in about 1:39.',
-        figures: [
-          { figure: '5', unit: 'km', label: 'distance' },
-          { figure: '20:33', label: 'time' },
-          { figure: '4:07', unit: '/km', label: 'pace' },
-        ],
-        photo: { src: runPhoto, alt: 'A Strava card of Harbir’s: Lunch Run, 5.00 km in 20 minutes 33 seconds, 4:07 a kilometre' },
-      },
-      {
-        id: 'basketball',
-        label: 'Basketball',
-        say: 'Fast, physical, never the same twice.',
-        // (No line under it, his call: his teams and their photos say it.)
-        teams: [
-          {
-            number: '23',
-            name: 'Life Sentence',
-            league: 'Brodie League',
-            photos: [
-              { src: hoopsFreeThrow, alt: 'Harbir holding the ball at the free-throw line, looking up at the rim', at: 0.47 },
-              { src: hoopsPost, alt: 'Harbir holding off an opponent', at: 0.5 },
-              { src: hoopsEyesUp, alt: 'Harbir in his pink and blue number 23 jersey, looking up', at: 0.48 },
-              { src: hoopsDefence, alt: 'Harbir set on defence, knees bent', at: 0.46 },
-              { src: hoopsTeam, alt: 'Harbir walking off with his team, from behind', at: 0.36 },
-              { src: hoopsStance, alt: 'Harbir on defence, watching the play', at: 0.55 },
-            ],
-          },
-          {
-            number: '2',
-            name: 'Goofy Goobers',
-            league: 'CSL',
-            photos: [
-              { src: hoopsJumper, alt: 'Harbir in the air, taking a jump shot over a defender', at: 0.53 },
-              { src: hoopsSpin, alt: 'Harbir spinning a basketball on his finger', at: 0.5 },
-              { src: hoopsHandshake, alt: 'Harbir slapping hands with another player', at: 0.58 },
-              { src: hoopsLobster, alt: 'Harbir from behind, The Lobster and number 2 on his jersey', at: 0.54 },
-              { src: hoopsSquad, alt: 'The Goofy Goobers, nine of them in their team jerseys', at: 0.68 },
-            ],
-          },
-        ],
-      },
-      {
-        id: 'swimming',
-        label: 'Swimming',
-        say: 'At home in the water.',
-        line: 'I swim, I teach it, and I’ve lifeguarded, so I know a pool from every side.',
-        photo: { src: swimPhoto, alt: 'Harbir from behind at a pool, in an instructor’s shirt', focus: '50% 50%' },
-      },
-    ],
-    video: { src: '/media/athlete.mp4', poster: '/media/athlete-poster.jpg', ratio: 478 / 850, focus: '50% 52%' },
   }),
 ];
 
