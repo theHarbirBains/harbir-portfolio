@@ -162,11 +162,13 @@ const screens = (p.cover ?? []).map((n) => shotsFor(p.id).find((s) => s.name ===
   .screens--wide .screens__one {
     top: 20%;
   }
+  /* (Turned with a skew, not in 3D: on a real iPhone the two projects that had it couldn't be
+     opened, the turned windows standing in front of their tile.) */
   .screens--wide .screens__one:nth-child(2) {
-    transform: translate(calc(-50% + var(--w) * 0.42), -9%) perspective(900px) rotateY(-22deg) scale(0.86);
+    transform: translate(calc(-50% + var(--w) * 0.42), -9%) skewY(-2.4deg) scale(0.8, 0.86);
   }
   .screens--wide .screens__one:nth-child(3) {
-    transform: translate(calc(-50% - var(--w) * 0.42), -9%) perspective(900px) rotateY(22deg) scale(0.86);
+    transform: translate(calc(-50% - var(--w) * 0.42), -9%) skewY(2.4deg) scale(0.8, 0.86);
   }
   .art__screen {
     position: absolute;
