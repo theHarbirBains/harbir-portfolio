@@ -7,11 +7,29 @@ import Experience from '../components/Experience.astro';
 import Projects from '../components/Projects.astro';
 import BeyondCode from '../components/BeyondCode.astro';
 import ContactBlock from '../components/ContactBlock.astro';
+import { education, person } from '../data/site';
+
+// Who the page is about, for search engines: only what the page itself says.
+const about = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  url: Astro.site?.href,
+  mainEntity: {
+    '@type': 'Person',
+    name: person.name,
+    url: Astro.site?.href,
+    jobTitle: person.role,
+    homeLocation: { '@type': 'Place', name: person.place },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: education.org },
+    sameAs: [person.linkedin, person.github, person.linktree],
+  },
+};
 ---
 
 <Base
   title="Harbir Bains — Developer who designs for the person using it"
   themeColor="#1c242d"
+  about={about}
   description="Harbir Bains is a developer and computer science graduate who designs and builds software around the person using it. See Progresso, his fitness app, his experience, and what he does beyond code."
 >
   <main id="main">

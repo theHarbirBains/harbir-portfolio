@@ -9,9 +9,15 @@ interface Props {
   description: string;
   /** The browser's own bar colour: the colour at the top of the page. */
   themeColor?: string;
+  /** Left out of search (the 404). */
+  hidden?: boolean;
+  /** What the page is, for search engines (schema.org, as JSON-LD). */
+  about?: Record<string, unknown>;
 }
-const { title, description, themeColor = '#1b1b1d' } = Astro.props;
-const ogImage = new URL('/og.png', Astro.site ?? Astro.url).href;
+const { title, description, themeColor = '#1b1b1d', hidden = false, about } = Astro.props;
+const ogImage = new URL('/og.png', Astro.site).href;
+// The page's one address, whichever it's opened at (www, or the vercel.app one).
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
 <!doctype html>
@@ -26,13 +32,18 @@ const ogImage = new URL('/og.png', Astro.site ?? Astro.url).href;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href="/fonts/mona-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
 
+    {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Harbir Bains" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Harbir Bains, developer and CS grad who designs for the person using it" />
     <meta name="twitter:card" content="summary_large_image" />
+    {about && <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />}
 
     <script is:inline>
       document.documentElement.classList.add('js');
