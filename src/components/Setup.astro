@@ -1,20 +1,19 @@
 ---
 // His real desk at night (his own photo of it), closing About across the whole width of the page.
-// On a phone, where it doesn't fit, its pictures stand by themselves instead (his ask): his three
-// photos and the desk, four frames fitted together, all of them on one screen. Wider, the photo's
-// left as he took it but for what's on its screens, each laid into its own in the photo's own
+// The photo's left as he took it but for what's on its screens, each laid into its own in the photo's own
 // perspective: the TV on the wall has his projects from the start, a carousel (SetupTv.astro; its
 // own wallpaper is painted out of the photo, his call), and the three monitors change from their
 // wallpapers to his photos (the gym, his degree, his guitar) a moment after they come into view. Pointed at (or tapped, or focused), a
 // monitor's photo opens out of it, whole. It's laid out in the photo's own pixels and scaled as one,
 // the desk kept in view on any screen, the picture melting into the night above and below it.
+// On a phone, where that doesn't fit, four frames stand together on one screen instead (his ask):
+// his three photos by themselves, and the whole desk across under them, his projects on its TV.
 import { Image } from 'astro:assets';
 import SetupTv from './SetupTv.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import setupPhoto from '../assets/harbir-setup.jpg';
-import deskPhoto from '../assets/harbir-desk.jpg';
 
 type Point = [number, number];
 type Corners = [Point, Point, Point, Point];
@@ -29,6 +28,7 @@ const tv: Corners = [[912.5, 94], [1453.3, 60.8], [1438.5, 387], [911.7, 369.3]]
 // photo above the picture).
 const monitors = [
   {
+    id: 'gym',
     photo: gymPhoto,
     alt: 'Harbir curling dumbbells at the gym',
     name: 'Harbir at the gym',
@@ -38,6 +38,7 @@ const monitors = [
     behind: [[702, 419], [945.3, 411.5], [936.6, 545], [723.5, 563.5], [720, 558], [715.5, 550], [708.7, 541.3], [700, 534.5]] as Point[],
   },
   {
+    id: 'degree',
     photo: degreePhoto,
     alt: 'Harbir holding his Bachelor of Science degree from Wilfrid Laurier University',
     name: 'Harbir with his degree',
@@ -47,6 +48,7 @@ const monitors = [
     behind: [[1000.5, 406], [1247, 416.5], [1246, 493.4], [1231, 493], [1220.4, 561], [1001.7, 539]] as Point[],
   },
   {
+    id: 'guitar',
     photo: guitarPhoto,
     alt: 'Harbir playing an acoustic guitar on a picnic bench',
     name: 'Harbir with his guitar',
@@ -54,13 +56,6 @@ const monitors = [
     focus: 0.03,
     behind: undefined,
   },
-];
-
-// A phone's four: the monitors' photos, then the desk (the same photo, wide enough across for a
-// phone, framed on its monitors under the TV).
-const four = [
-  ...monitors.map((m, i) => ({ photo: m.photo, alt: m.alt, at: ['gym', 'degree', 'guitar'][i], sizes: '60vw' })),
-  { photo: deskPhoto, alt: 'Harbir’s own desk at night: three monitors, a keyboard glowing green, his guitar beside his chair', at: 'desk', sizes: '100vw' },
 ];
 
 // The projection that lays a W by H rectangle into four corners.
@@ -98,12 +93,12 @@ const clip = (at: Corners, points: Point[]) => {
 };
 ---
 
-<!-- On a phone: his photos and his desk, each by itself. -->
-<ul class="four wrap" aria-label="Harbir at the gym, with his degree and with his guitar, and his desk">
+<!-- On a phone: his photos by themselves, over the desk. -->
+<ul class="frames wrap" aria-label="Harbir at the gym, with his degree and with his guitar">
   {
-    four.map((f, i) => (
-      <li class={`four__one four__one--${f.at}`} data-reveal style={`--d: ${i * 90}ms`}>
-        <Image src={f.photo} alt={f.alt} widths={[400, 600, 900].filter((w) => w <= f.photo.width)} sizes={f.sizes} class="four__img" loading="lazy" />
+    monitors.map((m, i) => (
+      <li class={`frames__one frames__one--${m.id}`} data-reveal style={`--d: ${i * 90}ms`}>
+        <Image src={m.photo} alt={m.alt} widths={[400, 600]} sizes="60vw" class="frames__img" loading="lazy" />
       </li>
     ))
   }
@@ -152,74 +147,10 @@ const clip = (at: Corners, points: Point[]) => {
 
 <style>
   /* ---------- A phone's four frames ----------
-     The gym tall beside the degree and the guitar, the desk across under them, as tall together as
-     the screen leaves over the menu. The desk's own purple glows behind them. */
-  .four {
+     The gym tall beside the degree and the guitar, then the whole desk across under them (.setup,
+     below), as tall together as the screen leaves over the menu. */
+  .frames {
     display: none;
-  }
-  @media (max-width: 639px) {
-    .four {
-      position: relative;
-      display: grid;
-      grid-template: 'gym degree' 1fr 'gym guitar' 1fr 'desk desk' 0.86fr / 1.22fr 1fr;
-      gap: 10px;
-      height: clamp(400px, calc(100svh - 150px), 142vw);
-      margin-top: 44px;
-      margin-bottom: 0;
-      list-style: none;
-    }
-    .four::before {
-      content: '';
-      position: absolute;
-      z-index: -1;
-      inset: -8% 0;
-      background:
-        radial-gradient(60% 34% at 22% 62%, rgb(92 40 220 / 0.42), transparent 72%),
-        radial-gradient(70% 36% at 82% 30%, rgb(46 60 200 / 0.22), transparent 72%);
-      pointer-events: none;
-    }
-    .four__one {
-      position: relative;
-      min-width: 0;
-      min-height: 0;
-      overflow: hidden;
-      border-radius: 20px;
-      box-shadow:
-        0 0 0 1px rgb(243 242 238 / 0.12),
-        0 30px 50px -30px rgb(0 0 0 / 0.95);
-    }
-    .four__one--gym {
-      grid-area: gym;
-    }
-    .four__one--degree {
-      grid-area: degree;
-    }
-    .four__one--guitar {
-      grid-area: guitar;
-    }
-    .four__one--desk {
-      grid-area: desk;
-    }
-    .four__one :global(.four__img) {
-      position: absolute;
-      inset: 0;
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-    .four__one--gym :global(.four__img) {
-      object-position: 42% 30%;
-    }
-    .four__one--degree :global(.four__img) {
-      object-position: 50% 14%;
-    }
-    .four__one--guitar :global(.four__img) {
-      object-position: 50% 12%;
-    }
-    .setup {
-      display: none;
-    }
   }
 
   .setup {
@@ -423,6 +354,89 @@ const clip = (at: Corners, points: Point[]) => {
   @media (hover: none) {
     .setup__open:global(.is-open) {
       pointer-events: auto;
+    }
+  }
+
+  @media (max-width: 639px) {
+    .frames,
+    .setup {
+      /* The desk, whole across the page's column, and what that leaves the photos. */
+      --px: calc((100vw - 2 * var(--gutter)) / 1983);
+      --desk: calc(var(--px) * 793);
+      --gap: 10px;
+    }
+    .frames {
+      position: relative;
+      display: grid;
+      grid-template: 'gym degree' 1fr 'gym guitar' 1fr / 1.22fr 1fr;
+      gap: var(--gap);
+      height: calc(clamp(400px, 100svh - 150px, 142vw) - var(--desk) - var(--gap));
+      margin-top: 44px;
+      margin-bottom: 0;
+      list-style: none;
+    }
+    /* The lamp's purple, faint behind them. */
+    .frames::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -10% 0 -40%;
+      background:
+        radial-gradient(60% 34% at 22% 62%, rgb(92 40 220 / 0.42), transparent 72%),
+        radial-gradient(70% 36% at 82% 30%, rgb(46 60 200 / 0.22), transparent 72%);
+      pointer-events: none;
+    }
+    .frames__one,
+    .setup {
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 1px rgb(243 242 238 / 0.12),
+        0 30px 50px -30px rgb(0 0 0 / 0.95);
+    }
+    .frames__one {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+    .frames__one--gym {
+      grid-area: gym;
+      --at: 42% 30%;
+    }
+    .frames__one--degree {
+      grid-area: degree;
+      --at: 50% 14%;
+    }
+    .frames__one--guitar {
+      grid-area: guitar;
+      --at: 50% 12%;
+    }
+    .frames__one :global(.frames__img) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: var(--at);
+    }
+    /* The desk, still and whole, its own wallpapers on its monitors. */
+    .setup {
+      --middle: 991.5px;
+      height: var(--desk);
+      margin: var(--gap) var(--gutter) 0;
+    }
+    .setup::before,
+    .setup__monitor,
+    .setup__open {
+      display: none;
+    }
+    .setup__view {
+      -webkit-mask-image: none;
+      mask-image: none;
+    }
+    .setup__cam {
+      transform: none !important;
     }
   }
 
