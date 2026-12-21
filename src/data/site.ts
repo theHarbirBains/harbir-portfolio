@@ -2,6 +2,7 @@
 // Every fact comes from Harbir's resume or Progresso's own documentation (see PRODUCT.md).
 import type { ImageMetadata } from 'astro';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
+import runPhoto from '../assets/athlete/run-5k.webp';
 import tutorPhoto from '../assets/tutor.jpg';
 import swimPhoto from '../assets/harbir-swim.jpg';
 import lifeguardPhoto from '../assets/harbir-lifeguard.jpg';
@@ -922,6 +923,8 @@ export type Story = {
    *  height). `focus` frames it on the card. */
   video?: { src: string; poster: string; ratio: number; focus?: string };
   links?: { label: string; href: string }[];
+  /** Athlete's tabs, a sport each (AthleteTabs.astro). */
+  sports?: Sport[];
   /** Guitar's sheet, a scene of its own (GuitarScene.astro): how long he's played, what about it,
    *  what he plays, his pages, and his videos on a stage beside his photo. */
   scene?: {
@@ -967,6 +970,15 @@ export type Coaching = {
   };
 };
 
+/** One of his sports: what he says of it, and its figures and picture where he's sent them. */
+export type Sport = {
+  id: 'gym' | 'running' | 'basketball' | 'swimming';
+  label: string;
+  say: string;
+  line: string;
+  figures?: { figure: string; unit?: string; label: string }[];
+  photo?: { src: ImageMetadata; alt: string; focus?: string };
+};
 export type Tutoring = {
   teach: {
     statement: string;
@@ -1301,8 +1313,44 @@ export const hustles: Story[] = [
     tutoring,
   }),
   // His lift (2026-12-20): 3s to 15s of his video, TikTok's mark taken out, no sound.
-  hustle('athlete', 'Athlete', 'Basketball and running.', {
+  // His sports (2026-12-20, his ask): the gym as the life he chooses, running (a run of his, from
+  // Strava: 5.00 km in 20m 33s, 4:07 /km, so 12.5 laps of a 400 m track at 1:39), basketball and
+  // swimming (he teaches it and has lifeguarded). His other pictures to come.
+  hustle('athlete', 'Athlete', 'The gym, running, basketball and swimming.', {
     icon: 'basketball',
+    sports: [
+      {
+        id: 'gym',
+        label: 'Gym',
+        say: 'Training is a life I choose.',
+        line: 'The gym is the constant, whatever else I’m playing. It isn’t something I fit in when there’s time. It’s how I live.',
+      },
+      {
+        id: 'running',
+        label: 'Running',
+        say: 'Five kilometres, start to finish.',
+        line: 'One lunch run, tracked on Strava. On a track that’s twelve and a half laps, each in about 1:39.',
+        figures: [
+          { figure: '5', unit: 'km', label: 'distance' },
+          { figure: '20:33', label: 'time' },
+          { figure: '4:07', unit: '/km', label: 'pace' },
+        ],
+        photo: { src: runPhoto, alt: 'A Strava card of Harbir’s: Lunch Run, 5.00 km in 20 minutes 33 seconds, 4:07 a kilometre' },
+      },
+      {
+        id: 'basketball',
+        label: 'Basketball',
+        say: 'Fast, physical, never the same twice.',
+        line: 'Quick decisions, hard cuts, and playing for the people beside you.',
+      },
+      {
+        id: 'swimming',
+        label: 'Swimming',
+        say: 'At home in the water.',
+        line: 'I swim, I teach it, and I’ve lifeguarded, so I know a pool from every side.',
+        photo: { src: swimPhoto, alt: 'Harbir from behind at a pool, in an instructor’s shirt', focus: '50% 50%' },
+      },
+    ],
     video: { src: '/media/athlete.mp4', poster: '/media/athlete-poster.jpg', ratio: 478 / 850, focus: '50% 52%' },
   }),
   hustle('swim', 'Swim instructor', 'Teaching people to swim.', { icon: 'waves', photo: { src: swimPhoto, focus: '48% 2%', tall: { ratio: 0.75, focus: '50% 50%' } } }),
