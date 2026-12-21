@@ -11,6 +11,11 @@ import hoopsEyesUp from '../assets/athlete/basketball/eyes-up.webp';
 import hoopsDefence from '../assets/athlete/basketball/defence.webp';
 import hoopsTeam from '../assets/athlete/basketball/team.webp';
 import hoopsStance from '../assets/athlete/basketball/stance.webp';
+import hoopsJumper from '../assets/athlete/basketball/jumper.webp';
+import hoopsSpin from '../assets/athlete/basketball/spin.webp';
+import hoopsHandshake from '../assets/athlete/basketball/handshake.webp';
+import hoopsLobster from '../assets/athlete/basketball/lobster.webp';
+import hoopsSquad from '../assets/athlete/basketball/squad.webp';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import progressoMark from '../assets/progresso-p.png';
 import physiqueArm from '../assets/training/arm.webp';
@@ -983,9 +988,11 @@ export type Sport = {
   line: string;
   figures?: { figure: string; unit?: string; label: string }[];
   photo?: { src: ImageMetadata; alt: string; focus?: string };
-  /** A line-up of them (Lineup.astro); `at` is how far across each he is, 0 to 1. */
-  photos?: { src: ImageMetadata; alt: string; at: number }[];
+  /** Who he plays for, with a line-up of photos each (Lineup.astro). */
+  teams?: Team[];
 };
+/** A team of his: his number, and its photos, `at` how far across each he is (0 to 1). */
+export type Team = { number: string; name: string; photos: { src: ImageMetadata; alt: string; at: number }[] };
 export type Tutoring = {
   teach: {
     statement: string;
@@ -1348,16 +1355,32 @@ export const hustles: Story[] = [
         id: 'basketball',
         label: 'Basketball',
         say: 'Fast, physical, never the same twice.',
-        // (The league and his number are on his jersey.)
-        line: 'I play in the Brodie League. It’s quick decisions, hard cuts, and playing for the people beside me.',
-        figures: [{ figure: '23', label: 'my number' }],
-        photos: [
-          { src: hoopsFreeThrow, alt: 'Harbir holding the ball at the free-throw line, looking up at the rim', at: 0.47 },
-          { src: hoopsPost, alt: 'Harbir holding off an opponent', at: 0.5 },
-          { src: hoopsEyesUp, alt: 'Harbir in his pink and blue number 23 jersey, looking up', at: 0.48 },
-          { src: hoopsDefence, alt: 'Harbir set on defence, knees bent', at: 0.46 },
-          { src: hoopsTeam, alt: 'Harbir walking off with his team, from behind', at: 0.36 },
-          { src: hoopsStance, alt: 'Harbir on defence, watching the play', at: 0.55 },
+        // (His numbers, the league, the team and the name on his back are on his jerseys.)
+        line: 'It’s quick decisions, hard cuts, and playing for the people beside me, even with “The Lobster” on my back.',
+        teams: [
+          {
+            number: '23',
+            name: 'Brodie League',
+            photos: [
+              { src: hoopsFreeThrow, alt: 'Harbir holding the ball at the free-throw line, looking up at the rim', at: 0.47 },
+              { src: hoopsPost, alt: 'Harbir holding off an opponent', at: 0.5 },
+              { src: hoopsEyesUp, alt: 'Harbir in his pink and blue number 23 jersey, looking up', at: 0.48 },
+              { src: hoopsDefence, alt: 'Harbir set on defence, knees bent', at: 0.46 },
+              { src: hoopsTeam, alt: 'Harbir walking off with his team, from behind', at: 0.36 },
+              { src: hoopsStance, alt: 'Harbir on defence, watching the play', at: 0.55 },
+            ],
+          },
+          {
+            number: '2',
+            name: 'Goofy Goobers',
+            photos: [
+              { src: hoopsJumper, alt: 'Harbir in the air, taking a jump shot over a defender', at: 0.53 },
+              { src: hoopsSpin, alt: 'Harbir spinning a basketball on his finger', at: 0.5 },
+              { src: hoopsHandshake, alt: 'Harbir slapping hands with another player', at: 0.58 },
+              { src: hoopsLobster, alt: 'Harbir from behind, The Lobster and number 2 on his jersey', at: 0.54 },
+              { src: hoopsSquad, alt: 'The Goofy Goobers, nine of them in their team jerseys', at: 0.68 },
+            ],
+          },
         ],
       },
       {

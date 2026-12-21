@@ -3,7 +3,7 @@
 // basketball and swimming. Each has its words, its figures where he's sent any, and beside them the
 // place it's played, drawn and moving, with his picture standing in it where there is one: his
 // lifts, playing; a track with a runner lapping it (his own lap time, eight times as fast); his
-// basketball photos in a line-up, the ball hopping along to each as it opens (Lineup.astro); a
+// two teams' photos, a line-up each, a ball hopping along to each as it opens (Lineup.astro); a
 // pool's lanes, swaying. Under Reduce Motion they're all still.
 import { Image } from 'astro:assets';
 import Lineup from './Lineup.astro';
@@ -79,20 +79,20 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     <div class="ath ath--wide">
       <div class="ath__words">
         <p class="ath__say">{by.basketball.say}</p>
-        <dl class="ath__figs">
+        <div class="teams" role="group" aria-label="My teams">
           {
-            by.basketball.figures?.map((f) => (
-              <div>
-                <dd>{f.figure}</dd>
-                <dt>{f.label}</dt>
-              </div>
+            by.basketball.teams?.map((team, t) => (
+              <button type="button" class="team" data-team={t} aria-pressed={t === 0 ? 'true' : 'false'}>
+                <span class="team__n">{team.number}</span>
+                <span class="team__name">{team.name}</span>
+              </button>
             ))
           }
-        </dl>
+        </div>
         <p class="ath__line">{by.basketball.line}</p>
       </div>
       <div class="ath__see ath__see--hoops">
-        {by.basketball.photos && <Lineup photos={by.basketball.photos} label="Harbir playing basketball" />}
+        {by.basketball.teams && <Lineup teams={by.basketball.teams} />}
       </div>
     </div>
   </Fragment>
@@ -272,7 +272,71 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     height: auto;
   }
 
-  /* ---------- Basketball: his photos, a line-up of them (Lineup.astro) ---------- */
+  /* ---------- Basketball: his number for each team, and its photos (Lineup.astro) ---------- */
+  .teams {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 26px;
+    margin-top: 12px;
+  }
+  .team {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    padding: 8px 0 12px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .team__n {
+    font-size: 2rem;
+    font-weight: 820;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    opacity: 0.42;
+    transition: opacity 0.4s var(--ease-out);
+  }
+  .team__name {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+  .team:is([aria-pressed='true'], :hover) .team__n {
+    opacity: 1;
+  }
+  /* The team shown has a blue line under it. */
+  .team::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--select);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.6s var(--ease-out);
+  }
+  .team[aria-pressed='true']::after {
+    transform: none;
+  }
+  .team:focus-visible {
+    outline: 1.5px solid var(--select);
+    outline-offset: 6px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .team__n,
+    .team::after {
+      transition: none;
+    }
+  }
+  .ath--wide .ath__line {
+    text-wrap: balance;
+  }
   .ath__see--hoops {
     height: clamp(300px, calc(100svh - 442px), 125vw);
     margin-inline: -12px;
@@ -407,6 +471,16 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     .ath__figs {
       gap: 18px 40px;
       margin-top: 30px;
+    }
+    .teams {
+      gap: 8px 40px;
+      margin-top: 22px;
+    }
+    .team__n {
+      font-size: clamp(2.75rem, 5.4cqi, 4.25rem);
+    }
+    .team__name {
+      font-size: 1rem;
     }
     .ath__figs dd {
       font-size: clamp(2.5rem, 4.6cqi, 3.5rem);
