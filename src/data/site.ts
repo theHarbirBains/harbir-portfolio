@@ -2,7 +2,7 @@
 // Every fact comes from Harbir's resume or Progresso's own documentation (see PRODUCT.md).
 import type { ImageMetadata } from 'astro';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
-import tutorPhoto from '../assets/harbir-tutor.jpg';
+import tutorPhoto from '../assets/tutor.jpg';
 import swimPhoto from '../assets/harbir-swim.jpg';
 import lifeguardPhoto from '../assets/harbir-lifeguard.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
@@ -913,8 +913,10 @@ export type Story = {
    *  over a blurred copy of itself (or `ground`, a mark's plain colour, running on round it), scaled
    *  by `zoom` about `focus` (x% y%) to its best part. A side hustle's stands whole down the left
    *  of its sheet; one too wide for that has its best part there instead (`tall`: the part's shape,
-   *  width over height, and where in the photo it is). */
-  photo?: { src: ImageMetadata; zoom?: number; focus?: string; ground?: string; tall?: { ratio: number; focus: string } };
+   *  width over height, and where in the photo it is). `words` marks a picture with words in it,
+   *  which are never cut (Graphic.astro): how much of its width they need, where their middle is,
+   *  and what it says. */
+  photo?: { src: ImageMetadata; zoom?: number; focus?: string; ground?: string; tall?: { ratio: number; focus: string }; words?: { share: number; middle: number; alt: string } };
   /** A side hustle's video (his own, in public/media/): a short muted loop on its card and in its
    *  sheet in place of a photo, with `poster` its first frame and `ratio` its shape (width over
    *  height). `focus` frames it on the card. */
@@ -1218,7 +1220,11 @@ const coaching: Coaching = {
 export const hustles: Story[] = [
   hustle('training', 'Personal training', 'Coaching people through a change I’ve made myself.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 50%' }, coaching }),
   hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 16%' } }),
-  hustle('tutor', 'Tutor', 'The tutoring I do.', { icon: 'cap', photo: { src: tutorPhoto, focus: '50% 30%', tall: { ratio: 1, focus: '72% 50%' } } }),
+  // (His picture, 2026-12-20; what he tutors is what it says.)
+  hustle('tutor', 'Tutor', 'Math and MCAT prep.', {
+    icon: 'cap',
+    photo: { src: tutorPhoto, tall: { ratio: 1, focus: '50% 50%' }, words: { share: 0.64, middle: 0.508, alt: 'Tutor: math and MCAT prep' } },
+  }),
   // His lift (2026-12-20): 3s to 15s of his video, TikTok's mark taken out, no sound.
   hustle('athlete', 'Athlete', 'Basketball and running.', {
     icon: 'basketball',

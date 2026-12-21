@@ -4,6 +4,7 @@
 // Reduce Motion, its first frame until then), else his own photo, framed on him and a little
 // muted; otherwise its glyph drawn large in faint Blueprint Ink over a soft glow and grain.
 import { Image } from 'astro:assets';
+import Graphic from './Graphic.astro';
 import Icon from './Icon.astro';
 import type { Story } from '../data/site';
 
@@ -32,6 +33,10 @@ const focus = media?.focus ?? '50% 40%';
         data-part-video
         style={`object-position: ${focus}`}
       />
+    ) : s.photo?.words ? (
+      <span class="part__photo">
+        <Graphic src={s.photo.src} alt="" share={s.photo.words.share} middle={s.photo.words.middle} sizes="(min-width: 980px) 460px, 80vw" />
+      </span>
     ) : s.photo ? (
       <Image src={s.photo.src} alt="" widths={[400, 600]} sizes={sizes} class="part__photo" style={`object-position: ${focus}`} />
     ) : (

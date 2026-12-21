@@ -10,6 +10,7 @@
 // spot, never made-up text.
 import { Image } from 'astro:assets';
 import CoachingTabs from './CoachingTabs.astro';
+import Graphic from './Graphic.astro';
 import Icon from './Icon.astro';
 import PursuitArt from './PursuitArt.astro';
 import Sheet from './Sheet.astro';
@@ -42,6 +43,8 @@ const width = s.coaching ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4
               <img src={video.poster} alt="" class="hsheet__ground" loading="lazy" />
               <video class="hsheet__whole" src={video.src} poster={video.poster} aria-label={`Harbir: ${s.title.toLowerCase()}`} muted loop playsinline preload="none" disablepictureinpicture data-part-video />
             </>
+          ) : photo?.words ? (
+            <Graphic src={photo.src} alt={photo.words.alt} share={photo.words.share} middle={photo.words.middle} sizes="(min-width: 860px) 90vw, 100vw" />
           ) : (
             photo && (
               <>
@@ -214,8 +217,8 @@ const width = s.coaching ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4
     overflow: hidden;
     background: #111216;
   }
-  .hsheet__photo :global(img),
-  .hsheet__photo video {
+  .hsheet__photo :global(.hsheet__ground),
+  .hsheet__photo :global(.hsheet__whole) {
     position: absolute;
     inset: 0;
     width: 100%;
