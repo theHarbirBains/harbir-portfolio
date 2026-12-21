@@ -1,7 +1,8 @@
 ---
 // What Tutor's sheet says beside its picture, in tabs like Personal training's (CoachingTabs.astro):
 // What I teach (what and for which exams, set large, then who he teaches and the maths) and How I
-// teach (learning how to study before the material itself).
+// teach (learning how to study before the material itself). Once its picture has tucked away
+// (HustleSheet.astro) each takes the width: its statement large, what's under it in lit cards.
 import SheetTabs from './SheetTabs.astro';
 import '../styles/sheet-text.css';
 import type { Tutoring } from '../data/site';
@@ -20,7 +21,7 @@ const tabs = [
 
 <SheetTabs base={base} label={label} tabs={tabs}>
   <Fragment slot="teach">
-    <div class="st-lead">
+    <div class="st-lead st-lead--stack">
       <p class="st-say">{t.teach.statement}</p>
       <dl class="st-figs st-figs--words">
         {
@@ -58,7 +59,7 @@ const tabs = [
 
   <Fragment slot="how">
     <p class="st-say st-say--alone">{t.how.statement}</p>
-    <ul class="st-ways" data-stagger>
+    <ul class="st-ways st-ways--cards" data-stagger>
       {
         t.how.ways.map((w) => (
           <li>

@@ -4,7 +4,7 @@
 // it in view (his ask; one too wide to stand there shows its best part, site.ts `tall`), and beside
 // it its name and line (no glyph, his call), then what he does and what it's taught him, and its
 // links where it has any. On a narrow screen the photo comes first, whole. Personal training's
-// and Tutor's have tabs instead (CoachingTabs.astro, TutoringTabs.astro). Personal training's, with more to say, has its photo tuck away once they're being looked through (a
+// and Tutor's have tabs instead (CoachingTabs.astro, TutoringTabs.astro), and any sheet with tabs has its photo tuck away once they're being looked through (a
 // tab chosen, or the words scrolled), leaving them the whole sheet, and comes back at the top. One
 // with only a glyph has it across the top. A part Harbir hasn't sent yet is a marked "to fill in"
 // spot, never made-up text.
@@ -38,7 +38,7 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
 <Sheet data-hsheet={index} aria-labelledby={titleId} width={width} class={side ? `hsheet--side ${tabbed ? 'hsheet--tabbed' : 'hsheet--short'}` : undefined} inline>
   {
     side ? (
-      <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck={s.coaching ? true : undefined}>
+      <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck={tabbed ? true : undefined}>
         <div class="hsheet__pic">
           {video ? (
             <>
