@@ -904,7 +904,8 @@ const [lead, ...reasons] = p.motivation ?? [];
 
 <script>
   // Each sheet's tabs: a click, or the arrow keys, Home and End on the bar, shows that tab, the
-  // highlight sliding to it (at once under Reduce Motion) and the tab's words easing in. The
+  // highlight sliding to it (at once under Reduce Motion), the tab's words easing in and the sheet
+  // scrolling it to the top. The
   // highlight is placed as soon as the bar has a size (the sheet's hidden until it opens), and the
   // sheet opens on Overview every time.
   import { slidePill } from '../scripts/pill';
@@ -922,7 +923,7 @@ const [lead, ...reasons] = p.motivation ?? [];
 
     const place = (instant: boolean) => slidePill(hl, tabs[current].offsetLeft, tabs[current].offsetWidth, instant || reduce());
 
-    const select = (i: number, { focus = false, instant = false } = {}) => {
+    const select = (i: number, { instant = false } = {}) => {
       const changed = i !== current;
       current = i;
       tabs.forEach((t, k) => {
@@ -932,7 +933,6 @@ const [lead, ...reasons] = p.motivation ?? [];
       });
       panels.forEach((p, k) => (p.hidden = k !== i));
       place(instant);
-      if (focus) tabs[i].focus();
       if (changed && !instant && !reduce()) {
         panels[i].animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], {
           duration: 360,
@@ -941,9 +941,29 @@ const [lead, ...reasons] = p.motivation ?? [];
       }
     };
 
+    // Choosing a tab brings its section up to the top of the sheet: the bar there, its words right
+    // under it. On a phone, where the bar is as wide as the sheet, it stops under the close button.
+    // A short tab is given the room to get there.
+    const sheet = root.closest('dialog');
+    const scroller = root.closest<HTMLElement>('[data-sheet-panel]');
+    const closeButton = sheet?.querySelector<HTMLElement>('[data-close]');
+    const bringUp = () => {
+      if (!scroller) return;
+      const view = scroller.getBoundingClientRect();
+      const at = bar.getBoundingClientRect();
+      const x = closeButton?.getBoundingClientRect();
+      const gap = x && at.right > x.left - 8 ? x.bottom - view.top + 10 : 18;
+      const below = parseFloat(getComputedStyle(root.parentElement ?? root).paddingBottom) || 0;
+      root.style.minHeight = `${scroller.clientHeight - gap - below}px`;
+      scroller.scrollTo({ top: scroller.scrollTop + at.top - view.top - gap, behavior: reduce() ? 'auto' : 'smooth' });
+    };
+
     panels.forEach((p, k) => (p.hidden = k !== 0));
     tabs.forEach((t, i) => {
-      t.addEventListener('click', () => select(i));
+      t.addEventListener('click', () => {
+        select(i);
+        bringUp();
+      });
       t.addEventListener('keydown', (e) => {
         const last = tabs.length - 1;
         const to =
@@ -954,11 +974,16 @@ const [lead, ...reasons] = p.motivation ?? [];
           : -1;
         if (to === -1) return;
         e.preventDefault();
-        select(to, { focus: true });
+        select(to);
+        tabs[to].focus({ preventScroll: true });
+        bringUp();
       });
     });
     new ResizeObserver(() => bar.offsetWidth && place(true)).observe(bar);
-    root.closest('dialog')?.addEventListener('close', () => select(0, { instant: true }));
+    sheet?.addEventListener('close', () => {
+      select(0, { instant: true });
+      root.style.minHeight = '';
+    });
   });
 
   // A list marked data-stagger (Features' cards, what he learned) eases in one after another each

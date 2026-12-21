@@ -446,9 +446,9 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : '';
     padding: 0;
     list-style: none;
   }
-  /* Phone screens: eight across on a wide screen, three on a phone. */
+  /* Phone screens: one row on a wide screen (up to eight), three across on a phone. */
   .gal--phone .gal__grid {
-    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
   }
   @media (max-width: 599px) {
     .gal--phone .gal__grid {

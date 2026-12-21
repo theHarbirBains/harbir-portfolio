@@ -90,7 +90,7 @@ export const decisions: Decision[] = [
 export const progresso = {
   summary:
     'A fitness app for iPhone and Android: workouts, food, progress and the people you train with. I lead it and decide how every feature behaves, then build it.',
-  status: 'In TestFlight',
+  status: 'In active development',
   since: 'Aug 2025 – now',
   stack: [
     'React Native',
@@ -140,7 +140,9 @@ export type Project = {
   // so the sheet's design comes first). Until each comes, it's a "to fill in" spot.
   role?: string;
   dates?: string;
-  /** Where it stands (e.g. In TestFlight). */
+  /** Still being built: its tile says so ("In development"). */
+  building?: boolean;
+  /** Where it stands (e.g. In active development). */
   status?: string;
   /** Facts beside its status, as chips (e.g. who used it). */
   facts?: string[];
@@ -183,7 +185,9 @@ export const projects: Project[] = [
     // He founded it (2026-12-20: "center the role around that").
     role: 'Founder & developer',
     dates: progresso.since,
+    building: true,
     status: progresso.status,
+    facts: ['In TestFlight'],
     // His shorter portfolio version (2026-12-20).
     objective:
       'Build an intelligent fitness ecosystem that combines workout tracking, nutrition management, and AI-driven analytics to help users train smarter, track progress, and achieve their fitness goals.',
@@ -362,12 +366,46 @@ export const projects: Project[] = [
     name: 'SDM World Cup',
     kind: 'Tournament app',
     art: 'bracket',
-    shape: 'wide',
+    shape: 'phone',
     link: 'https://sdmworldcup.ca/dashboard',
     role: 'Founder & full-stack developer',
     dates: 'Jun – Jul 2026',
     status: 'Live',
     facts: ['60+ users across 3 stores'],
+    // His screenshots (2026-12-20), the ones that say most about it first, fanned out large.
+    pictures: [
+      {
+        file: '01-bracket',
+        title: 'The bracket',
+        line: 'The whole knockout stage on one board, from the Round of 32 to the Final, each pick marked right or wrong as results come in.',
+        featured: true,
+      },
+      {
+        file: '02-dashboard',
+        title: 'Dashboard',
+        line: 'The current leaders, their points and the most each can finish with, with your own bracket one tap away.',
+        featured: true,
+      },
+      {
+        file: '03-scoring',
+        title: 'Scoring',
+        line: 'Every correct winner earns points, worth more each round, with a worked example and the 111-point maximum spelled out.',
+        featured: true,
+      },
+      {
+        file: '04-landing',
+        title: 'Landing page',
+        line: 'The challenge explained in one screen, with a way in and a way to see how it works.',
+        featured: true,
+      },
+      { file: '05-sign-in', title: 'Sign in', line: 'Email or Google, with a clear way to create an account for anyone new.' },
+      { file: '06-prize-timeline', title: 'Prize and timeline', line: 'What the winner takes home, and when brackets open and close.' },
+      { file: '07-complete-bracket', title: 'Making picks', line: 'Pick a winner and that team moves on by itself, every choice saved as it’s made.' },
+      { file: '08-submit-follow', title: 'Submit and follow', line: 'A submitted bracket locks; then scores and rankings update as results are entered.' },
+      { file: '09-tie-breakers', title: 'Tie-breakers', line: 'The champion pick decides first, then total correct picks, then who submitted earliest.' },
+      { file: '10-menu', title: 'Menu', line: 'Everything a participant needs, with the admin’s teams, match results and feedback below.' },
+      { file: '11-home-screen', title: 'Add to home screen', line: 'Steps for iPhone and Android, so it opens like any other app.' },
+    ],
     objective:
       'Design and develop a centralized FIFA World Cup prediction platform where Shoppers Drug Mart employees across stores build brackets, predict knockout results and compete on one shared leaderboard, with scoring, rankings and administration automated.',
     problem: [
@@ -528,7 +566,8 @@ export const projects: Project[] = [
     shape: 'wide',
     role: 'Founder & full-stack developer',
     dates: 'Aug – Oct 2026',
-    status: 'Feature-complete',
+    building: true,
+    status: 'In active development',
     facts: ['Preparing for deployment', '313 automated tests passing'],
     objective:
       'Develop a centralized inventory platform that digitizes the Empty Box Program (EBO) and simplifies back-room inventory for retail employees and managers, with product lookup, stock removal workflows, admin controls and an auditable record of every change.',
