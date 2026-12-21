@@ -7,6 +7,8 @@ import NightSky from '../components/NightSky.astro';
 interface Props {
   title: string;
   description: string;
+  /** What a link to it says when it's sent to someone, where that's shorter than its title. */
+  share?: { title: string; line: string };
   /** The browser's own bar colour: the colour at the top of the page. */
   themeColor?: string;
   /** Left out of search (the 404). */
@@ -14,8 +16,9 @@ interface Props {
   /** What the page is, for search engines (schema.org, as JSON-LD). */
   about?: Record<string, unknown>;
 }
-const { title, description, themeColor = '#1b1b1d', hidden = false, about } = Astro.props;
-const ogImage = new URL('/og.png', Astro.site).href;
+const { title, description, share = { title, line: description }, themeColor = '#1b1b1d', hidden = false, about } = Astro.props;
+// The picture sent with a link: his opening screen, no words on it (his call).
+const shareImage = new URL('/share.jpg', Astro.site).href;
 // The page's one address, whichever it's opened at (www, or the vercel.app one).
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -35,13 +38,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     {hidden ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:url" content={canonical} />
-    <meta property="og:site_name" content="Harbir Bains" />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
-    <meta property="og:image" content={ogImage} />
+    <meta property="og:title" content={share.title} />
+    <meta property="og:description" content={share.line} />
+    <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Harbir Bains, developer and CS grad who designs for the person using it" />
+    <meta property="og:image:alt" content="Harbir Bains, arms crossed, looking out over mountains at sunset" />
     <meta name="twitter:card" content="summary_large_image" />
     {about && <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />}
 
