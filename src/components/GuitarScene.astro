@@ -63,10 +63,9 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
       <div class="gs__bars">
         {films.map((_, i) => <button class="gs__bar" type="button" aria-label={`Play video ${i + 1}`} data-guitar-pick><i /></button>)}
       </div>
-      <button class="gs__sound" type="button" aria-pressed="false" data-guitar-sound>
+      <button class="gs__sound" type="button" aria-pressed="false" aria-label="Sound" title="Sound" data-guitar-sound>
         <Icon name="sound-off" class="gs__off" />
         <Icon name="sound" class="gs__on" />
-        <span data-guitar-word>Turn sound on</span>
       </button>
     </div>
 
@@ -365,18 +364,16 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
     border-radius: 10px;
   }
   .gs__sound {
-    display: inline-flex;
-    align-items: center;
-    gap: 9px;
-    min-height: 44px;
-    padding: 0 18px 0 15px;
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 0;
     border: 0;
-    border-radius: 999px;
+    border-radius: 50%;
     background: var(--ink);
     color: #16171b;
-    font: inherit;
-    font-weight: 660;
-    white-space: nowrap;
     cursor: pointer;
     transition:
       background-color 0.25s ease,
@@ -391,8 +388,8 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
     outline-offset: 3px;
   }
   .gs__sound :global(svg) {
-    width: 19px;
-    height: 19px;
+    width: 21px;
+    height: 21px;
   }
   .gs__sound :global(.gs__on),
   .gs__sound:global(.is-on) :global(.gs__off) {
@@ -554,10 +551,9 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
     const films = phones.map((p) => p.querySelector('video')!);
     const picks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-guitar-pick]'));
     const sound = root.querySelector<HTMLButtonElement>('[data-guitar-sound]');
-    const word = root.querySelector<HTMLElement>('[data-guitar-word]');
     const sheet = root.closest('dialog');
     const n = phones.length;
-    if (!stage || !sound || !word || !n) return;
+    if (!stage || !sound || !n) return;
     const still = prefersReducedMotion();
     let at = 0;
     let loud = false;
@@ -644,7 +640,6 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
       loud = on;
       sound.classList.toggle('is-on', on);
       sound.setAttribute('aria-pressed', String(on));
-      word.textContent = on ? 'Sound on' : 'Turn sound on';
       sync();
     };
 

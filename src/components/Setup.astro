@@ -1,6 +1,7 @@
 ---
-// His real desk at night (his own photo of it), closing About across the whole width of the page,
-// with a line that says so (his ask: nobody should take it for a stock picture). So the photo is
+// His real desk at night (his own photo of it), closing About across the whole width of the page.
+// On a phone, where it doesn't fit, its pictures stand by themselves instead (his ask): his three
+// photos and the desk, four frames fitted together, all of them on one screen. Wider, the photo's
 // left as he took it but for what's on its screens, each laid into its own in the photo's own
 // perspective: the TV on the wall has his projects from the start, a carousel (SetupTv.astro; its
 // own wallpaper is painted out of the photo, his call), and the three monitors change from their
@@ -13,6 +14,7 @@ import degreePhoto from '../assets/harbir-degree.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import setupPhoto from '../assets/harbir-setup.jpg';
+import deskPhoto from '../assets/harbir-desk.jpg';
 
 type Point = [number, number];
 type Corners = [Point, Point, Point, Point];
@@ -54,6 +56,13 @@ const monitors = [
   },
 ];
 
+// A phone's four: the monitors' photos, then the desk (the same photo, wide enough across for a
+// phone, framed on its monitors under the TV).
+const four = [
+  ...monitors.map((m, i) => ({ photo: m.photo, alt: m.alt, at: ['gym', 'degree', 'guitar'][i], sizes: '60vw' })),
+  { photo: deskPhoto, alt: 'Harbir’s own desk at night: three monitors, a keyboard glowing green, his guitar beside his chair', at: 'desk', sizes: '100vw' },
+];
+
 // The projection that lays a W by H rectangle into four corners.
 function projection([p0, p1, p2, p3]: Corners) {
   const [dx1, dx2, dx3] = [p1[0] - p2[0], p3[0] - p2[0], p0[0] - p1[0] + p2[0] - p3[0]];
@@ -88,6 +97,17 @@ const clip = (at: Corners, points: Point[]) => {
     .join(', ')})`;
 };
 ---
+
+<!-- On a phone: his photos and his desk, each by itself. -->
+<ul class="four wrap" aria-label="Harbir at the gym, with his degree and with his guitar, and his desk">
+  {
+    four.map((f, i) => (
+      <li class={`four__one four__one--${f.at}`} data-reveal style={`--d: ${i * 90}ms`}>
+        <Image src={f.photo} alt={f.alt} widths={[400, 600, 900].filter((w) => w <= f.photo.width)} sizes={f.sizes} class="four__img" loading="lazy" />
+      </li>
+    ))
+  }
+</ul>
 
 <div class="setup" data-setup>
   <div class="setup__view">
@@ -128,16 +148,84 @@ const clip = (at: Corners, points: Point[]) => {
     ))
   }
 
-  <p class="setup__say wrap">
-    <b>This is my actual setup.</b>
-  </p>
 </div>
 
 <style>
+  /* ---------- A phone's four frames ----------
+     The gym tall beside the degree and the guitar, the desk across under them, as tall together as
+     the screen leaves over the menu. The desk's own purple glows behind them. */
+  .four {
+    display: none;
+  }
+  @media (max-width: 639px) {
+    .four {
+      position: relative;
+      display: grid;
+      grid-template: 'gym degree' 1fr 'gym guitar' 1fr 'desk desk' 0.86fr / 1.22fr 1fr;
+      gap: 10px;
+      height: clamp(400px, calc(100svh - 150px), 142vw);
+      margin-top: 44px;
+      margin-bottom: 0;
+      list-style: none;
+    }
+    .four::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: -8% 0;
+      background:
+        radial-gradient(60% 34% at 22% 62%, rgb(92 40 220 / 0.42), transparent 72%),
+        radial-gradient(70% 36% at 82% 30%, rgb(46 60 200 / 0.22), transparent 72%);
+      pointer-events: none;
+    }
+    .four__one {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      border-radius: 20px;
+      box-shadow:
+        0 0 0 1px rgb(243 242 238 / 0.12),
+        0 30px 50px -30px rgb(0 0 0 / 0.95);
+    }
+    .four__one--gym {
+      grid-area: gym;
+    }
+    .four__one--degree {
+      grid-area: degree;
+    }
+    .four__one--guitar {
+      grid-area: guitar;
+    }
+    .four__one--desk {
+      grid-area: desk;
+    }
+    .four__one :global(.four__img) {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .four__one--gym :global(.four__img) {
+      object-position: 42% 30%;
+    }
+    .four__one--degree :global(.four__img) {
+      object-position: 50% 14%;
+    }
+    .four__one--guitar :global(.four__img) {
+      object-position: 50% 12%;
+    }
+    .setup {
+      display: none;
+    }
+  }
+
   .setup {
     /* How many of the photo's pixels fit across the screen, and the one at its middle. */
-    --across: 780;
-    --middle: 1067px;
+    --across: 1100;
+    --middle: 1060px;
     /* One of its pixels: as many across as that, unless the screen's too short, and never leaving
        the photo's own edges in view. */
     --px: max(100vw / 1983, min(100vw / var(--across), 86svh / 793));
@@ -165,12 +253,6 @@ const clip = (at: Corners, points: Point[]) => {
     -webkit-mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.12) 22%, rgb(0 0 0 / 0.5) 42%, #000 60%, transparent);
     mask-image: linear-gradient(180deg, transparent, rgb(0 0 0 / 0.12) 22%, rgb(0 0 0 / 0.5) 42%, #000 60%, transparent);
     pointer-events: none;
-  }
-  @media (min-width: 640px) {
-    .setup {
-      --across: 1100;
-      --middle: 1060px;
-    }
   }
   @media (min-width: 980px) {
     .setup {
@@ -337,32 +419,11 @@ const clip = (at: Corners, points: Point[]) => {
     height: 100%;
     object-fit: cover;
   }
-  @media (max-width: 639px) {
-    .setup__open {
-      --tall: min(98%, 62svh);
-      bottom: 22%;
-    }
-  }
   /* Tapped open, a tap on it shuts it. */
   @media (hover: none) {
     .setup__open:global(.is-open) {
       pointer-events: auto;
     }
-  }
-
-  /* Whose it is, over the dark at its foot. */
-  .setup__say {
-    position: absolute;
-    z-index: 1;
-    left: 0;
-    right: 0;
-    bottom: clamp(4px, 3%, 26px);
-    pointer-events: none;
-  }
-  .setup__say b {
-    font-size: clamp(1.0625rem, 1.5vw, 1.375rem);
-    font-weight: 740;
-    letter-spacing: -0.02em;
   }
 
   /* Under Reduce Motion a photo simply shows, where it opens. */

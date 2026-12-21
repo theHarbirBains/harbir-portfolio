@@ -8,6 +8,10 @@
 
 const GROW = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const SHRINK = 'cubic-bezier(0.65, 0, 0.35, 1)';
+const SHRINK_MS = 380;
+
+// What finishes a closing sheet at once, while it's shrinking away.
+const closing = new WeakMap<HTMLDialogElement, () => void>();
 
 const part = (sheet: HTMLDialogElement, name: string) => sheet.querySelector<HTMLElement>(`[data-sheet-${name}]`);
 
@@ -43,16 +47,21 @@ export function closeSheet(sheet: HTMLDialogElement, to: DOMRect, reduce: boolea
   sheet.classList.add('is-closing');
   content?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: 'forwards' });
   const shrink = frame.animate([{ transform: 'none', opacity: 1 }, { transform: onto(frame.getBoundingClientRect(), to), opacity: 0 }], {
-    duration: 380,
+    duration: SHRINK_MS,
     easing: SHRINK,
     fill: 'forwards',
   });
-  shrink.onfinish = () => {
+  const done = () => {
+    if (!closing.delete(sheet)) return;
     sheet.close();
     sheet.classList.remove('is-closing');
     frame.getAnimations().forEach((a) => a.cancel());
     content?.getAnimations().forEach((a) => a.cancel());
   };
+  closing.set(sheet, done);
+  shrink.onfinish = done;
+  // It's gone by then whatever its animation does: one left behind would cover the whole page unseen.
+  setTimeout(done, SHRINK_MS + 120);
 }
 
 /** Its ways out all close it the same way (`close`); `onClosed` runs once it's gone. */
@@ -63,8 +72,15 @@ export function wireSheet(sheet: HTMLDialogElement, close: () => void, onClosed?
     e.preventDefault();
     close();
   });
-  // A click outside the sheet itself (on the dimmed screen round it).
+  // A click outside the sheet itself (on the dimmed screen round it). While it's shrinking away it
+  // still covers the page, so a click then finishes it and goes to what's under it.
   sheet.addEventListener('click', (e) => {
+    const finish = closing.get(sheet);
+    if (finish) {
+      finish();
+      const under = document.elementFromPoint(e.clientX, e.clientY);
+      return void (under instanceof HTMLElement && under.click());
+    }
     const frame = part(sheet, 'frame');
     if (frame && !frame.contains(e.target as Node)) close();
   });
