@@ -985,14 +985,14 @@ export type Sport = {
   id: 'gym' | 'running' | 'basketball' | 'swimming';
   label: string;
   say: string;
-  line: string;
+  line?: string;
   figures?: { figure: string; unit?: string; label: string }[];
   photo?: { src: ImageMetadata; alt: string; focus?: string };
   /** Who he plays for, with a line-up of photos each (Lineup.astro). */
   teams?: Team[];
 };
-/** A team of his: his number, and its photos, `at` how far across each he is (0 to 1). */
-export type Team = { number: string; name: string; photos: { src: ImageMetadata; alt: string; at: number }[] };
+/** A team of his: his number, its name and league, and its photos, `at` how far across each he is (0 to 1). */
+export type Team = { number: string; name: string; league: string; photos: { src: ImageMetadata; alt: string; at: number }[] };
 export type Tutoring = {
   teach: {
     statement: string;
@@ -1355,12 +1355,12 @@ export const hustles: Story[] = [
         id: 'basketball',
         label: 'Basketball',
         say: 'Fast, physical, never the same twice.',
-        // (His numbers, the league, the team and the name on his back are on his jerseys.)
-        line: 'It’s quick decisions, hard cuts, and playing for the people beside me, even with “The Lobster” on my back.',
+        // (No line under it, his call: his teams and their photos say it.)
         teams: [
           {
             number: '23',
-            name: 'Brodie League',
+            name: 'Life Sentence',
+            league: 'Brodie League',
             photos: [
               { src: hoopsFreeThrow, alt: 'Harbir holding the ball at the free-throw line, looking up at the rim', at: 0.47 },
               { src: hoopsPost, alt: 'Harbir holding off an opponent', at: 0.5 },
@@ -1373,6 +1373,7 @@ export const hustles: Story[] = [
           {
             number: '2',
             name: 'Goofy Goobers',
+            league: 'CSL',
             photos: [
               { src: hoopsJumper, alt: 'Harbir in the air, taking a jump shot over a defender', at: 0.53 },
               { src: hoopsSpin, alt: 'Harbir spinning a basketball on his finger', at: 0.5 },

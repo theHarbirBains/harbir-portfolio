@@ -84,12 +84,14 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
             by.basketball.teams?.map((team, t) => (
               <button type="button" class="team" data-team={t} aria-pressed={t === 0 ? 'true' : 'false'}>
                 <span class="team__n">{team.number}</span>
-                <span class="team__name">{team.name}</span>
+                <span class="team__name">
+                  {team.name}
+                  <small>{team.league}</small>
+                </span>
               </button>
             ))
           }
         </div>
-        <p class="ath__line">{by.basketball.line}</p>
       </div>
       <div class="ath__see ath__see--hoops">
         {by.basketball.teams && <Lineup teams={by.basketball.teams} />}
@@ -302,8 +304,15 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     transition: opacity 0.4s var(--ease-out);
   }
   .team__name {
-    color: var(--ink-2);
     font-size: 0.9375rem;
+    font-weight: 620;
+    line-height: 1.35;
+  }
+  .team__name small {
+    display: block;
+    color: var(--ink-2);
+    font-size: 0.9em;
+    font-weight: 400;
   }
   .team:is([aria-pressed='true'], :hover) .team__n {
     opacity: 1;
@@ -334,11 +343,8 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
       transition: none;
     }
   }
-  .ath--wide .ath__line {
-    text-wrap: balance;
-  }
   .ath__see--hoops {
-    height: clamp(300px, calc(100svh - 442px), 125vw);
+    height: clamp(300px, calc(100svh - 368px), 125vw);
     margin-inline: -12px;
   }
 
