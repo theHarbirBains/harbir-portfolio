@@ -1,9 +1,8 @@
 ---
-// A side hustle's picture, filling whatever holds it (its card, or the top of its sheet): his own
+// A side hustle's picture, filling whatever holds it (its card, or the top of its sheet where it has only a glyph): his own
 // video where he's sent one (a short muted loop, playing only while it's on screen and never under
 // Reduce Motion, its first frame until then), else his own photo, framed on him and a little
-// muted; otherwise its glyph drawn large in faint Blueprint Ink over a soft glow and grain. The
-// top of a sheet (`band`) can frame it differently from the card (`sheetFocus`), being wider.
+// muted; otherwise its glyph drawn large in faint Blueprint Ink over a soft glow and grain.
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import type { Story } from '../data/site';
@@ -12,12 +11,10 @@ interface Props {
   story: Story;
   /** How wide it shows, for the photo's sizes. */
   sizes: string;
-  /** It's the wide band across the top of a sheet. */
-  band?: boolean;
 }
-const { story: s, sizes, band = false } = Astro.props;
+const { story: s, sizes } = Astro.props;
 const media = s.video ?? s.photo;
-const focus = (band && media?.sheetFocus) || media?.focus || '50% 40%';
+const focus = media?.focus ?? '50% 40%';
 ---
 
 <span class:list={['part', { 'part--photo': media }]} aria-hidden="true">

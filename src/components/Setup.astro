@@ -1,10 +1,10 @@
 ---
 // His real desk at night (his own photo of it), closing About across the whole width of the page,
 // with a line that says so (his ask: nobody should take it for a stock picture). So the photo is
-// left as he took it; only what's on its screens changes, a moment after it comes into view with
-// his own wallpapers on: the three monitors to his photos (the gym, his degree, his guitar), then
-// the TV over them to his projects, a carousel (SetupTv.astro), each laid into its screen in the
-// photo's own perspective. Pointed at (or tapped, or focused), a
+// left as he took it but for what's on its screens, each laid into its own in the photo's own
+// perspective: the TV on the wall has his projects from the start, a carousel (SetupTv.astro; its
+// own wallpaper is painted out of the photo, his call), and the three monitors change from their
+// wallpapers to his photos (the gym, his degree, his guitar) a moment after they come into view. Pointed at (or tapped, or focused), a
 // monitor's photo opens out of it, whole. It's laid out in the photo's own pixels and scaled as one,
 // the desk kept in view on any screen, the picture melting into the night above and below it.
 import { Image } from 'astro:assets';
@@ -220,7 +220,7 @@ const clip = (at: Corners, points: Point[]) => {
   .setup:global(.is-awake) .setup__screen {
     opacity: 1;
   }
-  /* His own wallpapers first, then his photos, one screen after another, and the TV last. */
+  /* His own wallpapers first, then his photos, one screen after another. */
   .setup:global(.is-awake) .setup__screen {
     transition-delay: 1.1s;
   }
@@ -229,9 +229,6 @@ const clip = (at: Corners, points: Point[]) => {
   }
   .setup:global(.is-awake) .setup__monitor:nth-of-type(3) {
     transition-delay: 1.6s;
-  }
-  .setup:global(.is-awake) .setup__tv {
-    transition-delay: 2s;
   }
   .setup__monitor :global(img) {
     display: block;
@@ -252,9 +249,10 @@ const clip = (at: Corners, points: Point[]) => {
   .setup__tv::after {
     box-shadow: inset 0 0 30px rgb(5 5 14 / 0.35);
   }
-  /* Until it's on, it's the photo's: nothing on it to press. */
-  .setup:not(:global(.is-awake)) .setup__tv {
-    visibility: hidden;
+  /* Always on. */
+  .setup .setup__tv {
+    opacity: 1;
+    transition: none;
   }
 
   .setup__monitor {

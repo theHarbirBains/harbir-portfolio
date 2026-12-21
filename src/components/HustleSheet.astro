@@ -1,12 +1,13 @@
 ---
 // A side hustle's sheet: what its card opens (a Sheet, growing out of the card and back into it:
-// PursuitCards.astro). Its picture across the top, its name and line, then what he does and what
-// it's taught him, and its links where it has any (no glyph, his call). Personal training's stands
-// its photo whole down the left instead, all of it in view, its words and tabs (CoachingTabs.astro)
-// beside it; the photo tucks away once the tabs are being looked through (a tab chosen, or the
-// words scrolled), leaving them the whole sheet, and comes back at the top. On a narrow screen the
-// photo comes first, still whole. A part Harbir hasn't sent yet
-// is a marked "to fill in" spot, never made-up text.
+// PursuitCards.astro). His photo, or his video, stands down its left the full height of it, all of
+// it in view (his ask; one too wide to stand there shows its best part, site.ts `tall`), and beside
+// it its name and line (no glyph, his call), then what he does and what it's taught him, and its
+// links where it has any. On a narrow screen the photo comes first, whole. Personal training's has
+// tabs instead (CoachingTabs.astro), and its photo tucks away once they're being looked through (a
+// tab chosen, or the words scrolled), leaving them the whole sheet, and comes back at the top. One
+// with only a glyph has it across the top. A part Harbir hasn't sent yet is a marked "to fill in"
+// spot, never made-up text.
 import { Image } from 'astro:assets';
 import CoachingTabs from './CoachingTabs.astro';
 import Icon from './Icon.astro';
@@ -21,21 +22,46 @@ interface Props {
 }
 const { story: s, index } = Astro.props;
 const titleId = `hsheet-${s.id}-title`;
-const side = !!s.coaching && !!s.photo;
+const { photo, video } = s;
+const side = !!(photo || video);
+// Its picture's shape, and the shape it stands in beside the words.
+const whole = video?.ratio ?? (photo ? photo.src.width / photo.src.height : 1);
+const stands = photo?.tall?.ratio ?? whole;
+// As wide as the picture at the sheet's full height, and room for the words beside it (the sheet's
+// margins: Sheet.astro); tabs want more.
+const width = s.coaching ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 32px)) * ${stands.toFixed(4)} + 540px)` : '920px';
 ---
 
-<Sheet data-hsheet={index} aria-labelledby={titleId} width={side ? '1320px' : '920px'} class={side ? 'hsheet--side' : undefined} inline>
+<Sheet data-hsheet={index} aria-labelledby={titleId} width={width} class={side ? `hsheet--side${s.coaching ? '' : ' hsheet--short'}` : undefined} inline>
   {
-    side && s.photo ? (
-      <div class="hsheet__photo" style={`--ratio: ${s.photo.src.width / s.photo.src.height}`} data-tuck>
+    side ? (
+      <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck={s.coaching ? true : undefined}>
         <div class="hsheet__pic">
-          <Image src={s.photo.src} alt="" widths={[200]} class="hsheet__ground" />
-          <Image src={s.photo.src} alt={`Harbir: ${s.title.toLowerCase()}`} widths={[400, 600]} sizes="(min-width: 860px) 48vw, 100vw" class="hsheet__whole" />
+          {video ? (
+            <>
+              <img src={video.poster} alt="" class="hsheet__ground" loading="lazy" />
+              <video class="hsheet__whole" src={video.src} poster={video.poster} aria-label={`Harbir: ${s.title.toLowerCase()}`} muted loop playsinline preload="none" disablepictureinpicture data-part-video />
+            </>
+          ) : (
+            photo && (
+              <>
+                <Image src={photo.src} alt="" widths={[200]} class="hsheet__ground" />
+                <Image
+                  src={photo.src}
+                  alt={`Harbir: ${s.title.toLowerCase()}`}
+                  widths={photo.tall ? [800, 1200, 1670] : [400, 600]}
+                  sizes={photo.tall ? '(min-width: 860px) 170svh, 100vw' : '(min-width: 860px) 60vw, 100vw'}
+                  class:list={['hsheet__whole', { 'hsheet__whole--part': photo.tall }]}
+                  style={photo.tall && `object-position: ${photo.tall.focus}`}
+                />
+              </>
+            )
+          )}
         </div>
       </div>
     ) : (
       <div class="hsheet__art">
-        <PursuitArt story={s} sizes="(min-width: 980px) 920px, 96vw" band />
+        <PursuitArt story={s} sizes="(min-width: 980px) 920px, 96vw" />
       </div>
     )
   }
@@ -165,18 +191,22 @@ const side = !!s.coaching && !!s.photo;
     border-top: 1px solid rgb(243 242 238 / 0.08);
     list-style: none;
   }
-  @media (min-width: 720px) {
+  @container words (min-width: 620px) {
     .hsheet__cols {
       grid-template-columns: 1fr 1fr;
     }
   }
 
-  /* Personal training: his photo whole, down the left the full height of the sheet, staying put
-     while its words scroll beside it. Its own shape wherever the sheet allows; past 48% of the
-     width it stands whole over a blurred copy of itself. */
+  /* His photo whole, down the left the full height of the sheet, staying put while its words
+     scroll beside it. Its own shape wherever the sheet allows; past its share of the width
+     (--most) it stands whole over a blurred copy of itself. */
   .hsheet__photo {
+    --most: 60cqw;
     position: relative;
-    height: min(66svh, calc((100vw - 20px) / var(--ratio)));
+    height: min(66svh, calc((100vw - 20px) / var(--whole)));
+  }
+  .hsheet__photo[data-tuck] {
+    --most: 48cqw;
   }
   .hsheet__pic {
     position: absolute;
@@ -184,7 +214,8 @@ const side = !!s.coaching && !!s.photo;
     overflow: hidden;
     background: #111216;
   }
-  .hsheet__photo :global(img) {
+  .hsheet__photo :global(img),
+  .hsheet__photo video {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -198,6 +229,9 @@ const side = !!s.coaching && !!s.photo;
   .hsheet__photo :global(.hsheet__whole) {
     object-fit: contain;
   }
+  .hsheet__photo :global(.hsheet__whole--part) {
+    object-fit: cover;
+  }
   @media (min-width: 860px) {
     :global(html.js) .hsheet--side :global(.sheet__frame) {
       container: sheet / size;
@@ -209,7 +243,7 @@ const side = !!s.coaching && !!s.photo;
       align-items: start;
     }
     :global(html.js) .hsheet--side .hsheet__photo {
-      --photo-w: min(48cqw, calc(100cqh * var(--ratio)));
+      --photo-w: min(var(--most), calc(100cqh * var(--ratio)));
       position: sticky;
       z-index: 1;
       top: 0;
@@ -248,6 +282,12 @@ const side = !!s.coaching && !!s.photo;
     /* (How far its reel runs past the words, to the sheet's edge.) */
     .hsheet--side .hsheet__content {
       --words-pad: clamp(26px, 3vw, 46px);
+    }
+    /* The short ones stand in the middle of the sheet's height, beside the photo. */
+    :global(html.js) .hsheet--short .hsheet__content {
+      display: grid;
+      align-content: safe center;
+      min-height: 100cqh;
     }
     /* Clear of the close button. */
     .hsheet--side .hsheet__head {
