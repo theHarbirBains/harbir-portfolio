@@ -17,6 +17,7 @@
 import { Image, getImage } from 'astro:assets';
 import Icon from './Icon.astro';
 import ToFill from './ToFill.astro';
+import Viewer from './Viewer.astro';
 import { shotsFor } from '../data/gallery';
 import type { Project } from '../data/site';
 
@@ -214,27 +215,7 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
           </div>
         )}
 
-        <div class="viewer" data-viewer hidden role="dialog" aria-modal="true" aria-label={`${p.name}’s pictures`}>
-          <figure class="viewer__fig">
-            <img class="viewer__img" data-viewer-img alt="" />
-            <figcaption class="viewer__cap">
-              <span class="viewer__head">
-                <span class="viewer__count tnum" data-viewer-count />
-                <b class="viewer__title" data-viewer-title />
-              </span>
-              <span class="viewer__line" data-viewer-line />
-            </figcaption>
-          </figure>
-          <button class="viewer__btn viewer__btn--prev" type="button" data-viewer-step="-1" aria-label="Previous picture">
-            <Icon name="arrow-left" />
-          </button>
-          <button class="viewer__btn viewer__btn--next" type="button" data-viewer-step="1" aria-label="Next picture">
-            <Icon name="arrow-right" />
-          </button>
-          <button class="viewer__btn viewer__close" type="button" data-viewer-close aria-label="Back to the pictures">
-            <Icon name="close" />
-          </button>
-        </div>
+        <Viewer label={`${p.name}’s pictures`} phone={phone} />
       </>
     ) : (
       <>
@@ -910,135 +891,6 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
     grid-template-columns: repeat(auto-fill, minmax(clamp(92px, 10vw, 128px), 1fr));
   }
 
-  /* ---------- The viewer: over the whole screen, the sheet dimmed behind it. ---------- */
-  .viewer {
-    position: fixed;
-    inset: 0;
-    z-index: 30;
-    display: grid;
-    place-items: center;
-    padding: clamp(60px, 7vh, 88px) clamp(16px, 7vw, 112px) clamp(84px, 11vh, 112px);
-    background: rgb(9 10 14 / 0.9);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    touch-action: pan-y;
-  }
-  .viewer[hidden] {
-    display: none;
-  }
-  .viewer__fig {
-    display: grid;
-    justify-items: center;
-    gap: 16px;
-    margin: 0;
-    max-width: 100%;
-    max-height: 100%;
-  }
-  .viewer__img {
-    display: block;
-    max-width: min(100%, 1400px);
-    max-height: calc(100svh - clamp(60px, 7vh, 88px) - clamp(84px, 11vh, 112px) - 76px);
-    width: auto;
-    height: auto;
-    border-radius: 16px;
-    box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.95);
-    user-select: none;
-    -webkit-user-drag: none;
-  }
-  .gal--phone .viewer__img {
-    border-radius: 26px;
-  }
-  .viewer__cap {
-    display: grid;
-    justify-items: center;
-    gap: 4px;
-    max-width: 56ch;
-    text-align: center;
-  }
-  .viewer__head {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    align-items: baseline;
-    gap: 4px 12px;
-  }
-  .viewer__count {
-    color: var(--ink-3);
-  }
-  .viewer__title {
-    color: var(--ink);
-    font-weight: 720;
-  }
-  .viewer__line {
-    color: var(--ink-2);
-    font-size: 0.9375rem;
-    line-height: 1.5;
-  }
-  .viewer__line:empty {
-    display: none;
-  }
-  .viewer__btn {
-    position: absolute;
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(14px);
-    backdrop-filter: blur(14px);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      inset 0 0 0 1px rgb(255 255 255 / 0.08);
-    color: var(--ink);
-    cursor: pointer;
-    transition:
-      background-color 0.2s ease,
-      transform var(--d-press) ease-out;
-  }
-  .viewer__btn :global(svg) {
-    width: 20px;
-    height: 20px;
-  }
-  .viewer__btn:hover {
-    background: var(--glass-hover);
-  }
-  .viewer__btn:active {
-    transform: scale(0.94);
-  }
-  .viewer__btn:focus-visible {
-    outline: 2px solid var(--select);
-    outline-offset: 3px;
-  }
-  .viewer__btn--prev,
-  .viewer__btn--next {
-    top: 50%;
-    translate: 0 -50%;
-  }
-  .viewer__btn--prev {
-    left: clamp(12px, 2.4vw, 32px);
-  }
-  .viewer__btn--next {
-    right: clamp(12px, 2.4vw, 32px);
-  }
-  .viewer__close {
-    top: clamp(12px, 2vw, 24px);
-    right: clamp(12px, 2vw, 24px);
-    width: 44px;
-    height: 44px;
-  }
-  /* Phones: the arrows under the picture, in reach of a thumb. */
-  @media (max-width: 699px) {
-    .viewer__btn--prev,
-    .viewer__btn--next {
-      top: auto;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      translate: none;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .show__cap,
     .show__cap.is-on,
@@ -1055,6 +907,8 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
 </style>
 
 <script>
+  import { wireViewer } from '../scripts/viewer';
+
   // Each gallery: its featured phones (swung round by a title, a phone behind, or by themselves
   // every DWELL until the first real click), its tiles (easing in as they show), and the viewer
   // every picture opens in, in the order they're shown.
@@ -1064,123 +918,19 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
 
   document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gal) => {
     const items = Array.from(gal.querySelectorAll<HTMLAnchorElement>('[data-gal-item]'));
-    const viewer = gal.querySelector<HTMLElement>('[data-viewer]');
-    const img = viewer?.querySelector<HTMLImageElement>('[data-viewer-img]');
-    const count = viewer?.querySelector<HTMLElement>('[data-viewer-count]');
-    const title = viewer?.querySelector<HTMLElement>('[data-viewer-title]');
-    const line = viewer?.querySelector<HTMLElement>('[data-viewer-line]');
-    if (!viewer || !img || !count || !title || !line || !items.length) return;
+    const viewerEl = gal.querySelector<HTMLElement>('[data-viewer]');
+    if (!viewerEl || !items.length) return;
     const sheet = gal.closest('dialog');
-
-    // ---------- The viewer ----------
-    const loaded = new Set<string>();
-    let at = -1;
-    const load = (i: number) => {
-      const url = items[(i + items.length) % items.length].dataset.full;
-      if (!url || loaded.has(url)) return;
-      loaded.add(url);
-      new Image().src = url;
-    };
-    const show = (i: number, dir = 0) => {
-      at = (i + items.length) % items.length;
-      const item = items[at];
-      const full = item.dataset.full ?? '';
-      const want = at;
-      // The picture already on the page at once, then the full one once it's here.
-      img.src = item.querySelector('img')?.currentSrc || full;
-      img.alt = item.dataset.alt ?? '';
-      const hi = new Image();
-      hi.src = full;
-      hi.decode()
-        .catch(() => undefined)
-        .then(() => {
-          if (at === want) img.src = full;
+    const viewer = wireViewer(viewerEl, items, {
+      sheet,
+      onShut: (back) => {
+        // The one just looked at stays in front; back to what opened it (the phone in front, if it
+        // was a featured one).
+        if (back.dataset.showPhone !== undefined) choose(Number(back.dataset.showPhone));
+        (back.hasAttribute('data-show-phone') ? gal.querySelector<HTMLElement>('[data-pos="front"]') : back)?.focus({
+          preventScroll: true,
         });
-      count.textContent = `${at + 1} / ${items.length}`;
-      title.textContent = item.dataset.title ?? '';
-      line.textContent = item.dataset.line ?? '';
-      load(at + 1);
-      load(at - 1);
-      if (dir && !reduce()) {
-        img.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], {
-          duration: 340,
-          easing: EASE,
-        });
-      }
-    };
-    const open = (i: number) => {
-      viewer.hidden = false;
-      show(i);
-      viewer.querySelector<HTMLElement>('[data-viewer-close]')?.focus({ preventScroll: true });
-      if (reduce()) return;
-      viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-      img.animate([{ opacity: 0, transform: 'scale(0.94) translateY(12px)' }, { opacity: 1, transform: 'none' }], {
-        duration: 420,
-        easing: EASE,
-      });
-    };
-    const close = () => {
-      if (at === -1) return;
-      const back = items[at];
-      at = -1;
-      viewer.hidden = true;
-      // The one just looked at stays in front.
-      if (back.dataset.showPhone !== undefined) choose(Number(back.dataset.showPhone));
-      // Back to what opened it (the phone in front, if it was a featured one).
-      (back.hasAttribute('data-show-phone') ? gal.querySelector<HTMLElement>('[data-pos="front"]') : back)?.focus({
-        preventScroll: true,
-      });
-    };
-    viewer.querySelectorAll<HTMLElement>('[data-viewer-step]').forEach((b) =>
-      b.addEventListener('click', () => {
-        const dir = Number(b.dataset.viewerStep);
-        show(at + dir, dir);
-      }),
-    );
-    viewer.querySelector('[data-viewer-close]')?.addEventListener('click', close);
-    let swiped = false;
-    viewer.addEventListener('click', (e) => {
-      if (swiped) return void (swiped = false);
-      const t = e.target as HTMLElement;
-      if (t === viewer || t.classList.contains('viewer__fig')) close();
-    });
-    viewer.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-        e.preventDefault();
-        const dir = e.key === 'ArrowRight' ? 1 : -1;
-        show(at + dir, dir);
-      } else if (e.key === 'Tab') {
-        const stops = Array.from(viewer.querySelectorAll<HTMLElement>('button'));
-        const k = stops.indexOf(document.activeElement as HTMLElement);
-        e.preventDefault();
-        stops[e.shiftKey ? (k <= 0 ? stops.length - 1 : k - 1) : (k + 1) % stops.length].focus();
-      }
-    });
-    let x0: number | null = null;
-    viewer.addEventListener('pointerdown', (e) => (x0 = e.isPrimary ? e.clientX : null));
-    viewer.addEventListener('pointerup', (e) => {
-      if (x0 === null) return;
-      const dx = e.clientX - x0;
-      x0 = null;
-      if (Math.abs(dx) <= 48) return;
-      swiped = true;
-      setTimeout(() => (swiped = false), 0);
-      show(at + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
-    });
-    // Escape while it's up goes back to the pictures, never closing the sheet.
-    sheet?.addEventListener(
-      'cancel',
-      (e) => {
-        if (at === -1) return;
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        close();
       },
-      { capture: true },
-    );
-    sheet?.addEventListener('close', () => {
-      at = -1;
-      viewer.hidden = true;
     });
 
     // ---------- The featured phones ----------
@@ -1238,7 +988,7 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
       if (still || !seen) return;
       const dt = last ? Math.min(100, now - last) : 0;
       last = now;
-      const resting = hovering || at !== -1 || document.hidden || !!showEl?.contains(document.activeElement);
+      const resting = hovering || viewer.isOpen() || document.hidden || !!showEl?.contains(document.activeElement);
       if (!resting) {
         elapsed += dt;
         if (elapsed >= DWELL) choose(front + 1);
@@ -1338,7 +1088,7 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
           if (e.isTrusted) stop();
           return choose(Number(k));
         }
-        open(i);
+        viewer.open(i);
       }),
     );
 

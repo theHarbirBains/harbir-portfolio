@@ -7,8 +7,11 @@ import swimPhoto from '../assets/harbir-swim.jpg';
 import lifeguardPhoto from '../assets/harbir-lifeguard.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import progressoMark from '../assets/progresso-p.png';
-import trainingThen from '../assets/training/then.webp';
-import trainingNow from '../assets/training/now.webp';
+import physiqueArm from '../assets/training/arm.webp';
+import physiqueBack from '../assets/training/back.webp';
+import physiqueFront from '../assets/training/front.webp';
+import physiqueHoodie from '../assets/training/hoodie.webp';
+import physiqueLegs from '../assets/training/legs.webp';
 import inetcomStore from '../assets/inetcom-store.jpg';
 import rahimstudiosMark from '../assets/rahimstudios-mark.jpg';
 import shoppersStore from '../assets/shoppers-store.jpg';
@@ -930,14 +933,25 @@ export type FilmData = {
   label: string;
   stages: { at: number; name: string; line: string }[];
 };
+/** One of his other credentials (Reel.astro): a photo, or a film with a few looping seconds of it
+ *  for its tile. */
+export type ReelItem = {
+  alt: string;
+  title?: string;
+  photo?: ImageMetadata;
+  film?: { src: string; tile: string; poster: string };
+};
 export type Coaching = {
-  credentials: { statement: string; film: FilmData };
-  results: {
-    line: string;
-    before: { src: ImageMetadata; name: string; alt: string };
-    after: { src: ImageMetadata; name: string; alt: string };
+  credentials: { statement: string; film: FilmData; more: ReelItem[] };
+  /** How he trains his clients. */
+  method: {
+    statement: string;
+    figures: { figure: string; label: string }[];
+    ways: { title: string; line: string }[];
+    clients: { statement: string; kinds: { title: string; line: string }[]; result: string };
+    /** What Progresso does for them, beside its logo. */
+    app: { title: string; line: string };
   };
-  method: { statement: string; figures: { figure: string; label: string }[]; rules: { title: string; line: string }[] };
 };
 
 /** A job goes by its place (its `org`), anything else by its title. */
@@ -1129,10 +1143,14 @@ const hustle = (id: string, title: string, summary: string, extra: Partial<Story
 
 // Each with its glyph; the ones he has photos or a video for (his own) show them on their cards. In his order:
 // personal training, guitar, tutoring and sport first.
-// Personal training's tabs (2026-12-20, his ask: My credentials led by his own film, then his
-// results). The stages come from the film's own captions; its pictures of then and now are frames of
-// it, never the retouched photo; the rules are his own for every program he writes (his Workout
-// Programming Philosophy, 2026-12-09).
+// Personal training's tabs (2026-12-20, his asks): My credentials, led by his own film (its stages
+// from the film's own captions), then his photos and clips; and How I train my clients, his own
+// notes on it, put more formally. The figures are his: 10+ clients, 2 to 3 days a week, 75%.
+const clip = (name: string) => ({
+  src: `/media/training-${name}.mp4`,
+  tile: `/media/training-${name}-tile.mp4`,
+  poster: `/media/training-${name}-tile.jpg`,
+});
 const coaching: Coaching = {
   credentials: {
     statement: 'I’ve done it myself: thin, then heavier, then leaner, then where I am now.',
@@ -1147,27 +1165,51 @@ const coaching: Coaching = {
         { at: 11.77, name: 'Now', line: 'Where the training has brought me.' },
       ],
     },
-  },
-  results: {
-    line: 'Two moments from the film in My credentials. Drag the line across to go from one to the other.',
-    before: { src: trainingThen, name: 'Then', alt: 'Harbir at his heaviest, on a machine at the gym' },
-    after: { src: trainingNow, name: 'Now', alt: 'Harbir now, curling dumbbells at the gym' },
+    more: [
+      { film: clip('deadlift'), title: 'Deadlift', alt: 'Harbir deadlifting a loaded barbell at the gym' },
+      { photo: physiqueFront, alt: 'Harbir’s physique from the front, in a mirror' },
+      { film: clip('press'), title: 'Dumbbell press', alt: 'Harbir pressing dumbbells on a bench' },
+      { photo: physiqueBack, alt: 'Harbir’s back, in a mirror' },
+      { photo: physiqueHoodie, alt: 'Harbir’s physique under an open hoodie, in a mirror' },
+      { film: clip('edit'), title: 'In the gym', alt: 'Harbir training: presses, curls and rows, cut together' },
+      { photo: physiqueLegs, alt: 'Harbir’s legs, in a mirror' },
+      { photo: physiqueArm, alt: 'Harbir’s side and arm, in a mirror' },
+    ],
   },
   method: {
-    statement: 'Practical, balanced programs that can be kept up, built on good exercise selection, progressive overload and what you want out of it.',
+    statement: 'The gym can look intimidating from the outside. My job is to turn it into something you enjoy, and keep.',
     figures: [
-      { figure: '3', label: 'working sets of an exercise' },
-      { figure: '8–12', label: 'reps in a set, as a rule' },
-      { figure: '2–3', label: 'alternatives to every exercise' },
+      { figure: '10+', label: 'clients, at every level' },
+      { figure: '2–3', label: 'days a week is enough to change your body' },
+      { figure: '75%', label: 'on plan is all a diet needs, not perfection' },
     ],
-    rules: [
-      { title: 'Stable first', line: 'Machines and steady movements wherever possible: easier to do well, and easier to add weight to.' },
-      { title: 'The whole muscle', line: 'Exercises that reach different regions and functions of each muscle group.' },
-      { title: 'Nothing repeated for the sake of it', line: 'No near-copies of an exercise within a workout, or across the week.' },
-      { title: 'Always moving up', line: 'Once the reps go past the range, the weight goes up.' },
-      { title: 'Volume spread over the week', line: 'Enough work for every muscle, and enough time for it to recover.' },
-      { title: 'Built round you', line: 'You say what to put first, what to maintain and what to leave out. Nothing is assumed.' },
+    ways: [
+      {
+        title: 'Built around what you enjoy',
+        line: 'We find exercises you like doing and food you like eating, so it’s a plan you can keep up. You don’t have to live in the gym to be healthier and look better.',
+      },
+      {
+        title: 'Short sessions, full effort',
+        line: 'Train hard while you’re there and a workout doesn’t need to be long. What counts is the effort you put in, not the hours.',
+      },
+      {
+        title: 'Honesty over perfection',
+        line: 'It’s fine not to be strong yet. If you ate off plan, tell me: one meal doesn’t undo your progress, and knowing about it is how I can help.',
+      },
     ],
+    clients: {
+      statement: 'Who I train',
+      kinds: [
+        { title: 'New to the gym', line: 'Learning the basics, and making a habit of it.' },
+        { title: 'Experienced, but stuck', line: 'Already training, and looking for a way past a plateau.' },
+        { title: 'Serious about losing weight', line: 'Committed to a real change, and to seeing it through.' },
+      ],
+      result: 'All of them are reaching their goals, and fitness has become part of how they live instead of a chore.',
+    },
+    app: {
+      title: 'Followed on Progresso',
+      line: 'I keep up with every client through the fitness app I built myself, so I know how they’re doing between sessions.',
+    },
   },
 };
 

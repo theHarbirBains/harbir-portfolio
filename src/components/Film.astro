@@ -207,6 +207,12 @@ const { film: f } = Astro.props;
       justify-items: stretch;
     }
   }
+  @container words (min-width: 1000px) {
+    .film {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+      gap: 36px;
+    }
+  }
 </style>
 
 <script>
