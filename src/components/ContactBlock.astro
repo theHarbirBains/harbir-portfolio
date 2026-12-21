@@ -3,13 +3,15 @@
 // slot, then a glass card over his sunset, the width of the page: his picture, name and city,
 // his email (a link, with a round copy button), and the same links as the opening page (LinkedIn, GitHub, Linktree and the resume, which
 // opens its sheet: ResumeSheet.astro lives here, for every page). The page ends on the sunset it
-// opened with, rising out of the night under the card, and the footer over its foot.
+// opened with, its clouds moving as they do there (scripts/clouds.ts), rising out of the night under
+// the card, and the footer over its foot.
 import { Image } from 'astro:assets';
 import Chapter from './Chapter.astro';
 import Icon from './Icon.astro';
 import ResumeSheet from './ResumeSheet.astro';
 import portrait from '../assets/harbir-portrait.jpg';
 import sunset from '../assets/hero-mountains.jpg';
+import sunsetFlow from '../assets/hero-mountains-flow.png';
 import { person } from '../data/site';
 
 const handle = (url: string) => url.replace(/\/$/, '').split('/').pop();
@@ -82,9 +84,11 @@ const links = [
   </footer>
 
   <!-- His sunset again, under the card: the page ends where it began. -->
-  <div class="cscene" slot="after" aria-hidden="true">
+  <div class="cscene" slot="after" aria-hidden="true" data-scene>
     <div class="cscene__pan" data-pan>
-      <Image src={sunset} alt="" widths={[900, 1400, 1774]} sizes="100vw" class="cscene__img" loading="lazy" />
+      <Image src={sunset} alt="" widths={[900, 1400, 1774]} sizes="100vw" class="cscene__img" loading="lazy" data-scene-sunset />
+      <!-- Its clouds, moving: drawn over the picture once it can be. -->
+      <canvas class="cscene__clouds" data-scene-clouds data-flow={sunsetFlow.src}></canvas>
     </div>
   </div>
   <ResumeSheet slot="after" />
@@ -351,6 +355,18 @@ const links = [
     object-position: 66% 42%;
     filter: saturate(0.92);
   }
+  .cscene__clouds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    filter: saturate(0.92);
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-out);
+  }
+  .cscene__clouds:global(.is-on) {
+    opacity: 1;
+  }
   /* A shade over it, deepest at its foot, so the footer reads. */
   .cscene::after {
     content: '';
@@ -387,6 +403,31 @@ const links = [
 </style>
 
 <script>
+  import { runClouds } from '../scripts/clouds';
+
+  // The sunset's clouds, set going as the page nears it, and moving only while it can be seen.
+  document.querySelectorAll<HTMLElement>('[data-scene]').forEach((scene) => {
+    const img = scene.querySelector<HTMLImageElement>('[data-scene-sunset]');
+    const canvas = scene.querySelector<HTMLCanvasElement>('[data-scene-clouds]');
+    if (!img || !canvas) return;
+    const seen = () => {
+      const r = scene.getBoundingClientRect();
+      return r.bottom > 0 && r.top < window.innerHeight;
+    };
+    const near = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        near.disconnect();
+        const go = () => void runClouds(canvas, img, seen);
+        // (The picture's only fetched as it's neared.)
+        if (img.complete && img.naturalWidth) go();
+        else img.addEventListener('load', go, { once: true });
+      },
+      { rootMargin: '700px 0px' },
+    );
+    near.observe(scene);
+  });
+
   // Copy the email address, and say so.
   document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
     const idle = btn.querySelector<HTMLElement>('.copy-idle');

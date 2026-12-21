@@ -1,4 +1,4 @@
-// The opening page's sunset, alive: its sea of cloud rolls slowly through the valleys and the
+// The sunset, alive (behind the opening page, and at the foot of every page): its sea of cloud rolls slowly through the valleys and the
 // wisps in its sky drift, while the mountains, the sun and the rocks in front hold still.
 //
 // A small shader draws the picture over itself. Where the flow map says there's cloud (its red is
