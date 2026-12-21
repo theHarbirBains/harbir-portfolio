@@ -3,7 +3,7 @@
 // The photo's left as he took it but for what's on its screens, each laid into its own in the photo's own
 // perspective: the TV on the wall has his projects from the start, a carousel (SetupTv.astro; its
 // own wallpaper is painted out of the photo, his call), and the three monitors change from their
-// wallpapers to his photos (the gym, his degree, his guitar) a moment after they come into view. Pointed at (or tapped, or focused), a
+// wallpapers to his photos (a portrait, his degree, his guitar; nothing from the gym, his call) a moment after they come into view. Pointed at (or tapped, or focused), a
 // monitor's photo opens out of it, whole. It's laid out in the photo's own pixels and scaled as one,
 // the desk kept in view on any screen, the picture melting into the night above and below it.
 // On a phone, where that doesn't fit, four frames stand together on one screen instead (his ask):
@@ -12,8 +12,8 @@ import { Image } from 'astro:assets';
 import SetupTv from './SetupTv.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
-import gymPhoto from '../assets/harbir-gym.jpg';
 import setupPhoto from '../assets/harbir-setup.jpg';
+import turtleneckPhoto from '../assets/harbir-turtleneck.jpg';
 
 type Point = [number, number];
 type Corners = [Point, Point, Point, Point];
@@ -28,12 +28,12 @@ const tv: Corners = [[912.5, 94], [1453.3, 60.8], [1438.5, 387], [911.7, 369.3]]
 // photo above the picture).
 const monitors = [
   {
-    id: 'gym',
-    photo: gymPhoto,
-    alt: 'Harbir curling dumbbells at the gym',
-    name: 'Harbir at the gym',
+    id: 'turtleneck',
+    photo: turtleneckPhoto,
+    alt: 'Harbir with his arms crossed, in a navy turtleneck',
+    name: 'Harbir in a turtleneck',
     at: [[702, 419], [945.3, 411.5], [936.6, 545], [699.5, 565]] as Corners,
-    focus: 0.03,
+    focus: 0.05,
     // His chair, standing in front of its corner.
     behind: [[702, 419], [945.3, 411.5], [936.6, 545], [723.5, 563.5], [720, 558], [715.5, 550], [708.7, 541.3], [700, 534.5]] as Point[],
   },
@@ -94,7 +94,7 @@ const clip = (at: Corners, points: Point[]) => {
 ---
 
 <!-- On a phone: his photos by themselves, over the desk. -->
-<ul class="frames wrap" aria-label="Harbir at the gym, with his degree and with his guitar">
+<ul class="frames wrap" aria-label="Harbir, with his degree and with his guitar">
   {
     monitors.map((m, i) => (
       <li class={`frames__one frames__one--${m.id}`} data-reveal style={`--d: ${i * 90}ms`}>
@@ -147,7 +147,7 @@ const clip = (at: Corners, points: Point[]) => {
 
 <style>
   /* ---------- A phone's four frames ----------
-     The gym tall beside the degree and the guitar, then the whole desk across under them (.setup,
+     The portrait tall beside the degree and the guitar, then the whole desk across under them (.setup,
      below), as tall together as the screen leaves over the menu. */
   .frames {
     display: none;
@@ -368,7 +368,7 @@ const clip = (at: Corners, points: Point[]) => {
     .frames {
       position: relative;
       display: grid;
-      grid-template: 'gym degree' 1fr 'gym guitar' 1fr / 1.22fr 1fr;
+      grid-template: 'turtleneck degree' 1fr 'turtleneck guitar' 1fr / 1.22fr 1fr;
       gap: var(--gap);
       height: calc(clamp(400px, 100svh - 150px, 142vw) - var(--desk) - var(--gap));
       margin-top: 44px;
@@ -399,9 +399,9 @@ const clip = (at: Corners, points: Point[]) => {
       min-width: 0;
       min-height: 0;
     }
-    .frames__one--gym {
-      grid-area: gym;
-      --at: 42% 30%;
+    .frames__one--turtleneck {
+      grid-area: turtleneck;
+      --at: 52% 40%;
     }
     .frames__one--degree {
       grid-area: degree;
