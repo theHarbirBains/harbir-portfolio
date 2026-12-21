@@ -1,51 +1,47 @@
 ---
-// What's on his TV (Setup.astro lays it into the screen): his projects, one after another by
-// themselves (his calls: a carousel, automatic, with nothing on it to press). Each fills the screen,
-// its own screens to the right (ProjectArt.astro), its name and kind to the left, the bar of the one
-// on filling as its time passes. It rests while it's out of view; under Reduce Motion they fade from
-// one to the next instead of sliding. Sized in the TV's own 640 by 360, which the photo's scale
-// takes from there.
-import ProjectArt from './ProjectArt.astro';
-import { projects } from '../data/site';
+// What's on his TV: his projects, one after another by themselves (his calls: a carousel, automatic,
+// with nothing on it to press; Progresso off it, having a monitor of its own). Each slide is a picture
+// already turned to sit in the TV (tools/desk.py, from tools/desk/tv-*.jpg), and the TV's own outline
+// cuts them as they go by; the bar of the one on fills as its time passes. It rests while it's out of
+// view; under Reduce Motion they fade from one to the next instead of sliding.
+import { Image } from 'astro:assets';
+import rahimstudios from '../assets/desk/tv-rahimstudios.webp';
+import sdm from '../assets/desk/tv-sdm.webp';
+import stockflow from '../assets/desk/tv-stockflow.webp';
+import { place } from '../data/desk';
 
-// Progresso has a monitor of its own under it (his call).
-const shown = projects.filter((p) => p.id !== 'progresso');
+const slides = [
+  { name: 'SDM World Cup', src: sdm },
+  { name: 'StockFlow', src: stockflow },
+  { name: 'RahimStudios', src: rahimstudios },
+];
 ---
 
-<div class="tv" data-tv role="img" aria-label={`My projects, playing on the TV: ${shown.map((p) => p.name).join(', ')}`}>
+<div class="tv" style={place(910, 59, 545, 330)} data-tv role="img" aria-label={`My projects, playing on the TV: ${slides.map((s) => s.name).join(', ')}`}>
   {
-    shown.map((p, i) => (
-      <div class="tv__slide" data-tv-slide data-pos={i === 0 ? 'on' : i === 1 ? 'next' : i === shown.length - 1 ? 'prev' : 'far'}>
-        <div class:list={['tv__art', { 'tv__art--wide': p.shape === 'wide' }]}>
-          <ProjectArt project={p} />
-        </div>
-        <div class="tv__words">
-          <span class="tv__name">{p.name}</span>
-          <span class="tv__kind">{p.kind}</span>
-        </div>
+    slides.map((s, i) => (
+      <div class="tv__slide" data-tv-slide data-pos={['on', 'next', 'prev'][i]}>
+        <Image src={s.src} alt="" widths={[s.src.width]} class="tv__img" loading="lazy" />
       </div>
     ))
   }
   <div class="tv__bars">
-    {shown.map(() => <span class="tv__bar"><i data-tv-bar /></span>)}
+    {slides.map(() => <span class="tv__bar"><i data-tv-bar /></span>)}
   </div>
 </div>
 
 <style>
   .tv {
     position: absolute;
-    inset: 0;
     overflow: hidden;
+    /* Its screen's corners, in its box. */
+    clip-path: polygon(0.46% 10.6%, 99.69% 0.55%, 96.97% 99.39%, 0.31% 94.03%);
     background: #111216;
-    color: var(--ink);
-    isolation: isolate;
     pointer-events: none;
   }
   .tv__slide {
     position: absolute;
     inset: 0;
-    overflow: hidden;
-    background: #111216;
     transition: transform 0.85s var(--ease-out);
   }
   .tv__slide[data-pos='next'] {
@@ -59,60 +55,25 @@ const shown = projects.filter((p) => p.id !== 'progresso');
     transform: translateX(100%);
     transition: none;
   }
-  /* Its screens, a little behind the slide as it goes by, melting into its ground on the left. */
-  .tv__art {
-    position: absolute;
-    inset: 0 0 0 33%;
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%);
-    mask-image: linear-gradient(90deg, transparent, #000 26%);
-    transition: transform 0.85s var(--ease-out);
+  .tv__slide :global(.tv__img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: none;
   }
-  /* (Windows are wide: further over, clear of the name.) */
-  .tv__art--wide {
-    left: 43%;
-  }
-  .tv__slide[data-pos='next'] .tv__art {
-    transform: translateX(-18%);
-  }
-  .tv__slide[data-pos='prev'] .tv__art {
-    transform: translateX(18%);
-  }
-  .tv__art :global(.screens--wide .screens__one) {
-    top: 27%;
-  }
-
-  .tv__words {
-    position: absolute;
-    left: 38px;
-    bottom: 82px;
-    display: grid;
-    justify-items: start;
-    width: 262px;
-  }
-  .tv__name {
-    font-size: 43px;
-    font-weight: 830;
-    letter-spacing: -0.04em;
-    line-height: 0.98;
-  }
-  .tv__kind {
-    margin-top: 8px;
-    color: var(--ink-2);
-    font-size: 21px;
-    font-weight: 560;
-    letter-spacing: -0.01em;
-  }
+  /* Along the TV's own lean. */
   .tv__bars {
     position: absolute;
-    z-index: 1;
-    left: 38px;
-    bottom: 40px;
+    left: 6.2%;
+    bottom: 15.6%;
     display: flex;
-    gap: 8px;
+    gap: 1.3%;
+    width: 60%;
+    transform: rotate(0.7deg);
   }
   .tv__bar {
-    width: 42px;
-    height: 5px;
+    width: 11%;
+    height: max(2px, 0.28vw);
     overflow: hidden;
     border-radius: 5px;
     background: rgb(243 242 238 / 0.2);
@@ -125,34 +86,6 @@ const shown = projects.filter((p) => p.id !== 'progresso');
     transform: scaleX(0);
     transform-origin: 0 50%;
   }
-  /* On a phone the TV's small: its words larger on it. */
-  @media (max-width: 639px) {
-    .tv__words {
-      left: 30px;
-      bottom: 92px;
-      width: 330px;
-    }
-    .tv__name {
-      font-size: 56px;
-    }
-    .tv__kind {
-      font-size: 31px;
-    }
-    .tv__bars {
-      left: 30px;
-      bottom: 46px;
-    }
-    .tv__bar {
-      width: 46px;
-      height: 8px;
-    }
-    .tv__art {
-      left: 40%;
-    }
-    .tv__art--wide {
-      left: 50%;
-    }
-  }
   /* Under Reduce Motion each fades in where it is. */
   @media (prefers-reduced-motion: reduce) {
     .tv__slide,
@@ -164,10 +97,6 @@ const shown = projects.filter((p) => p.id !== 'progresso');
     }
     .tv__slide[data-pos='on'] {
       opacity: 1;
-    }
-    .tv__slide[data-pos] .tv__art {
-      transform: none;
-      transition: none;
     }
   }
 </style>
