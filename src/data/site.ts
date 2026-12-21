@@ -5,7 +5,6 @@ import guitarPhoto from '../assets/harbir-guitar.jpg';
 import runPhoto from '../assets/athlete/run-5k.webp';
 import tutorPhoto from '../assets/tutor.jpg';
 import swimPhoto from '../assets/harbir-swim.jpg';
-import lifeguardPhoto from '../assets/harbir-lifeguard.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import progressoMark from '../assets/progresso-p.png';
 import physiqueArm from '../assets/training/arm.webp';
@@ -935,7 +934,7 @@ export type Story = {
     films: { src: string; poster: string; alt: string }[];
   };
   /** A side hustle's glyph, on its card and in the chapter's index. */
-  icon?: 'waves' | 'life-buoy' | 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball';
+  icon?: 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball';
   /** Personal training's own tabs in its sheet (CoachingTabs.astro), his photo whole beside them. */
   coaching?: Coaching;
   /** Tutor's, the same way (TutoringTabs.astro). */
@@ -1287,7 +1286,7 @@ export const hustles: Story[] = [
   // sound levelled.
   hustle('guitar', 'Guitar', 'Fifteen years of playing.', {
     icon: 'guitar',
-    photo: { src: guitarPhoto, focus: '50% 16%' },
+    photo: { src: guitarPhoto, focus: '50% 13%' },
     scene: {
       years: 15,
       about: 'I love all sorts of music, and I enjoy adding something of my own to any song I play.',
@@ -1353,8 +1352,6 @@ export const hustles: Story[] = [
     ],
     video: { src: '/media/athlete.mp4', poster: '/media/athlete-poster.jpg', ratio: 478 / 850, focus: '50% 52%' },
   }),
-  hustle('swim', 'Swim instructor', 'Teaching people to swim.', { icon: 'waves', photo: { src: swimPhoto, focus: '48% 2%', tall: { ratio: 0.75, focus: '50% 50%' } } }),
-  hustle('lifeguard', 'Lifeguard', 'Keeping swimmers safe.', { icon: 'life-buoy', photo: { src: lifeguardPhoto, focus: '48% 2%', tall: { ratio: 0.75, focus: '50% 50%' } } }),
 ];
 
 // Social accounts beyond LinkedIn and GitHub (guitar and the rest), as Harbir sends them.
