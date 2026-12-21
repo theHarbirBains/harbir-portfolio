@@ -175,6 +175,17 @@ const { items } = Astro.props;
   :global(html:not(.js)) .pursuit__card {
     cursor: auto;
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .pursuit__card {
+      text-align: center;
+    }
+    .pursuit__body {
+      width: 100%;
+      max-width: none;
+    }
+  }
 </style>
 
 <script>

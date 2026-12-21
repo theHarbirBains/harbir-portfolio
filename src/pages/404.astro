@@ -37,4 +37,10 @@ import Icon from '../components/Icon.astro';
   .nf__lede {
     max-width: 26ch;
   }
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .nf {
+      justify-items: center;
+    }
+  }
 </style>

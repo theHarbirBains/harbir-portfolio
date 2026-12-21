@@ -242,4 +242,19 @@ const carryId = `sheet-${j.id}-carry`;
     color: var(--ink-2);
     line-height: 1.55;
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .sheet__head :global(.sheet__mark) {
+      left: 50%;
+      translate: -50% -50%;
+    }
+    .sheet__chips {
+      justify-content: center;
+    }
+    .carry__card {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+  }
 </style>

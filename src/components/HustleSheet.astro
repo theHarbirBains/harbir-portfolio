@@ -322,6 +322,16 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
       transition: none;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .hsheet__head {
+      justify-items: center;
+    }
+    .hsheet__links {
+      justify-content: center;
+    }
+  }
 </style>
 
 <script>

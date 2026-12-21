@@ -234,6 +234,17 @@ import { projects } from '../data/site';
   :global(html:not(.js)) .ptile__open {
     cursor: auto;
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .ptile__open {
+      text-align: center;
+    }
+    .ptile__stage {
+      left: 50%;
+      translate: -50% 0;
+    }
+  }
 </style>
 
 <script>

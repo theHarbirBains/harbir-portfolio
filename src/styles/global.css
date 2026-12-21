@@ -616,3 +616,26 @@ a {
     transition-duration: 0.2s !important;
   }
 }
+
+/* ---------- Phones: everything in the middle (his ask, 2026-12-21) ----------
+   The words follow from here; each component puts its own rows, chips and glyphs in the middle at
+   the same width. Lines are evened out, so no word's left alone on the last. A list's dash stands
+   between one point and the next. */
+@media (max-width: 639px) {
+  body {
+    text-align: center;
+    text-wrap: balance;
+  }
+  .dash-list li {
+    padding-left: 0;
+  }
+  .dash-list li::before {
+    position: static;
+    display: block;
+    width: 18px;
+    margin: 0 auto 10px;
+  }
+  .dash-list li:first-child::before {
+    display: none;
+  }
+}

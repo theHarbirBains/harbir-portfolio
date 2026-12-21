@@ -66,4 +66,11 @@ const { id, title, class: className, wide = false } = Astro.props;
       align-self: start;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .chapter__title {
+      transform-origin: 50% 100%;
+    }
+  }
 </style>

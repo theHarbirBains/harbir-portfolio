@@ -750,4 +750,39 @@ const [lead, ...reasons] = p.motivation ?? [];
     color: var(--ink-2);
     line-height: 1.55;
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .psheet__meta,
+    .pmore__list,
+    .pstack__chips {
+      justify-content: center;
+    }
+    .pov__top,
+    .pfeat__top {
+      flex-direction: column;
+    }
+    .pov__statement {
+      text-wrap: pretty;
+    }
+    .pfeat__points li {
+      padding-left: 0;
+    }
+    .pfeat__points li::before {
+      position: static;
+      display: block;
+      width: 18px;
+      margin: 0 auto 10px;
+    }
+    .pfeat__points li:first-child::before {
+      display: none;
+    }
+    .pps__list--solve li {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .pproc > li::before {
+      left: calc(50% - 4.5px);
+    }
+  }
 </style>

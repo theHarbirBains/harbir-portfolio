@@ -169,6 +169,13 @@ const parts = await Promise.all(tabs.map((t) => Astro.slots.render(t.id)));
   :global(html:not(.js)) .ptabs__panel + .ptabs__panel {
     margin-top: clamp(40px, 5vw, 64px);
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .ptabs__bar {
+      margin-inline: auto;
+    }
+  }
 </style>
 
 <script>

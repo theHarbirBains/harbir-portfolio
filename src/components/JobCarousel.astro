@@ -300,4 +300,12 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
       transition: opacity 0.2s ease;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .job__body :global(.job__mark) {
+      left: 50%;
+      translate: -50% -50%;
+    }
+  }
 </style>

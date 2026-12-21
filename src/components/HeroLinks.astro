@@ -163,4 +163,16 @@ const links = [
       display: none;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .links {
+      right: var(--gutter);
+    }
+    .links__row {
+      justify-content: center;
+      justify-items: center;
+      margin-left: 0;
+    }
+  }
 </style>

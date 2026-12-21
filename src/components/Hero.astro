@@ -356,4 +356,16 @@ const nameStart = nameWords.map((_, wi) => nameWords.slice(0, wi).join('').lengt
       min-height: 0;
     }
   }
+
+  /* On a phone, he and his words stand in the middle (his ask). */
+  @media (max-width: 639px) {
+    .hero__me {
+      --me-h: min(56svh, calc(92vw * var(--me-hw)));
+      left: 0;
+      right: 0;
+      width: calc(var(--me-h) / var(--me-hw));
+      height: var(--me-h);
+      margin-inline: auto;
+    }
+  }
 </style>

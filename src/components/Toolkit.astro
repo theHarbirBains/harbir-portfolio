@@ -546,6 +546,24 @@ const high = Array.from({ length: 12 }, (_, i) => i + 15);
   :global(html:not(.js)) .tk__hub {
     display: none;
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .tk__intro {
+      margin-inline: auto;
+    }
+    .tk__name {
+      justify-content: center;
+    }
+    .tk__tools {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .tool {
+      width: 92px;
+    }
+  }
 </style>
 
 <script>

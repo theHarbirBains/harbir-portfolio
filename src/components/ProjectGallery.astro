@@ -904,6 +904,13 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
       transition: none;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .show__item {
+      text-align: center;
+    }
+  }
 </style>
 
 <script>

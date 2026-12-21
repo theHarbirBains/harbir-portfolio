@@ -158,4 +158,18 @@ import { person } from '../data/site';
       object-position: 50% 50%;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .about__lede,
+    .about__body {
+      margin-inline: auto;
+    }
+    .about__body {
+      text-wrap: pretty;
+    }
+    .about-me {
+      margin-inline: auto;
+    }
+  }
 </style>

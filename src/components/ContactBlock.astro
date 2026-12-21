@@ -400,6 +400,23 @@ const links = [
       background: var(--tile-2);
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .ccard__me {
+      flex-direction: column;
+    }
+    .ccard__place,
+    .ccard__mail {
+      justify-content: center;
+    }
+    .clink {
+      justify-items: center;
+    }
+    .clink__detail {
+      max-width: 100%;
+    }
+  }
 </style>
 
 <script>

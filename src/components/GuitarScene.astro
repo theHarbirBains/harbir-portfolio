@@ -521,6 +521,28 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
       transition: none;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .gs__head {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+    .gs__kinds {
+      flex-direction: column;
+      align-items: center;
+    }
+    .gs__kinds li::after {
+      display: none !important;
+    }
+    .gs__foot {
+      flex-direction: column;
+      gap: 12px;
+    }
+    .gs__bars {
+      margin-left: 0;
+    }
+  }
 </style>
 
 <script>

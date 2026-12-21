@@ -61,4 +61,11 @@ const { dates, place, size = 'sheet' } = Astro.props;
     width: 16px;
     height: 16px;
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .meta {
+      justify-content: center;
+    }
+  }
 </style>

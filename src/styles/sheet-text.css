@@ -293,3 +293,19 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* On a phone, everything stands in the middle (his ask). */
+@media (max-width: 639px) {
+  .st-say {
+    margin-inline: auto;
+  }
+  .st-figs div {
+    align-items: center;
+  }
+  .st-logo {
+    justify-self: center;
+  }
+  .st-chips {
+    justify-content: center;
+  }
+}

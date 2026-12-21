@@ -91,6 +91,14 @@ import { person } from '../data/site';
       transition: none;
     }
   }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .resume__head {
+      flex-direction: column;
+      padding: 8px 0 0;
+    }
+  }
 </style>
 
 <script>
