@@ -2,9 +2,11 @@
 // What Athlete's sheet says beside his lift, in tabs, a sport each (his ask): the gym, running,
 // basketball and swimming. Each has its words, its figures where he's sent any, and beside them the
 // place it's played, drawn and moving, with his picture standing in it where there is one: his
-// lifts, playing; a track with a runner lapping it (his own lap time, eight times as fast); a half
-// court with shots going in; a pool's lanes, swaying. Under Reduce Motion they're all still.
+// lifts, playing; a track with a runner lapping it (his own lap time, eight times as fast); his
+// basketball photos in a line-up, the ball hopping along to each as it opens (Lineup.astro); a
+// pool's lanes, swaying. Under Reduce Motion they're all still.
 import { Image } from 'astro:assets';
+import Lineup from './Lineup.astro';
 import SheetTabs from './SheetTabs.astro';
 import type { Sport } from '../data/site';
 
@@ -17,12 +19,6 @@ const { sports, base, label } = Astro.props;
 const by = Object.fromEntries(sports.map((s) => [s.id, s])) as Record<Sport['id'], Sport>;
 // The track's lanes, from the outside in, as rounded rectangles in its 400 by 520.
 const lanes = [0, 1, 2, 3, 4].map((i) => ({ at: 10 + i * 15, w: 380 - i * 30, h: 500 - i * 30 }));
-// Where three shots go up from (the court's 400 by 520), and when (s).
-const shots = [
-  [58, 292, 0],
-  [322, 356, 1.6],
-  [168, 430, 3.2],
-];
 const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
 ---
 
@@ -80,45 +76,23 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
   </Fragment>
 
   <Fragment slot="basketball">
-    <div class="ath">
+    <div class="ath ath--wide">
       <div class="ath__words">
         <p class="ath__say">{by.basketball.say}</p>
+        <dl class="ath__figs">
+          {
+            by.basketball.figures?.map((f) => (
+              <div>
+                <dd>{f.figure}</dd>
+                <dt>{f.label}</dt>
+              </div>
+            ))
+          }
+        </dl>
         <p class="ath__line">{by.basketball.line}</p>
       </div>
-      <div class="ath__see ath__see--court">
-        <svg viewBox="0 0 400 520" class="court" aria-hidden="true">
-          <rect x="8" y="8" width="384" height="504" rx="18" class="court__floor" />
-          <path d={Array.from({ length: 15 }, (_, i) => `M${8 + (i + 1) * 24} 8V512`).join('')} class="court__boards" />
-          <g class="court__lines">
-            <rect x="8" y="8" width="384" height="504" rx="18" />
-            <path d="M140 8V196H260V8" />
-            <circle cx="200" cy="196" r="60" />
-            <path d="M36 8V112A172 172 0 0 0 364 112V8" />
-            <path d="M172 52H228" class="court__board" />
-            <path d="M140 512A60 60 0 0 1 260 512" />
-          </g>
-          {
-            shots.map(([x, y, wait]) => (
-              <g class="spot" style={`--wait: ${wait}s`}>
-                <path d={`M${x} ${y}L200 68`} />
-                <circle cx={x} cy={y} r="15" />
-                <circle cx={x} cy={y} r="4" class="spot__dot" />
-              </g>
-            ))
-          }
-          <circle cx="200" cy="68" r="13" class="court__rim" />
-          <circle cx="200" cy="68" r="13" class="court__in" />
-          {
-            shots.map(([x, y, wait]) => (
-              <g class="shot" style={`--x: ${x - 200}px; --y: ${y - 68}px; --wait: ${wait}s`}>
-                <g class="shot__ball">
-                  <circle cx="200" cy="68" r="12" />
-                  <path d="M188 68H212M200 56V80M191.5 59.5Q198 68 191.5 76.5M208.5 59.5Q202 68 208.5 76.5" />
-                </g>
-              </g>
-            ))
-          }
-        </svg>
+      <div class="ath__see ath__see--hoops">
+        {by.basketball.photos && <Lineup photos={by.basketball.photos} label="Harbir playing basketball" />}
       </div>
     </div>
   </Fragment>
@@ -298,70 +272,10 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     height: auto;
   }
 
-  /* ---------- Basketball: a half court, shots going in ---------- */
-  .court__floor {
-    fill: rgb(196 128 62 / 0.17);
-  }
-  .court__boards {
-    stroke: rgb(255 226 180 / 0.07);
-    stroke-width: 1.2;
-  }
-  .court__lines :is(rect, path, circle) {
-    fill: none;
-    stroke: rgb(243 242 238 / 0.42);
-    stroke-width: 2;
-  }
-  .court__lines .court__board {
-    stroke: var(--ink);
-    stroke-width: 4;
-    stroke-linecap: round;
-  }
-  /* Where a shot goes up from, and its line to the rim, lit as it goes. */
-  .spot {
-    opacity: 0.4;
-  }
-  .spot path {
-    stroke: rgb(var(--amber-rgb));
-    stroke-width: 1.6;
-    stroke-dasharray: 2 8;
-    stroke-linecap: round;
-  }
-  .spot circle {
-    fill: rgb(var(--amber-rgb) / 0.12);
-    stroke: rgb(var(--amber-rgb));
-    stroke-width: 1.6;
-  }
-  .spot .spot__dot {
-    fill: rgb(var(--amber-rgb));
-    stroke: none;
-  }
-  .court__rim {
-    fill: none;
-    stroke: rgb(236 106 44);
-    stroke-width: 3.4;
-  }
-  .court__in {
-    fill: none;
-    stroke: rgb(236 106 44);
-    stroke-width: 2;
-    opacity: 0;
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .shot {
-    transform: translate(var(--x), var(--y));
-  }
-  .shot__ball {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .shot__ball circle {
-    fill: rgb(232 122 52);
-  }
-  .shot__ball path {
-    fill: none;
-    stroke: rgb(72 30 12 / 0.85);
-    stroke-width: 1.5;
+  /* ---------- Basketball: his photos, a line-up of them (Lineup.astro) ---------- */
+  .ath__see--hoops {
+    height: clamp(300px, calc(100svh - 442px), 125vw);
+    margin-inline: -12px;
   }
 
   /* ---------- Swimming: a lane between two ropes ---------- */
@@ -418,15 +332,6 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     .track__run {
       animation: lap 12.33s linear infinite;
     }
-    .shot__ball {
-      animation: shoot 4.8s var(--wait) infinite both;
-    }
-    .spot {
-      animation: spot 4.8s var(--wait) infinite both;
-    }
-    .court__in {
-      animation: in 1.6s 1.02s ease-out infinite;
-    }
     .pool__light {
       animation: water 11s ease-in-out infinite alternate;
     }
@@ -444,54 +349,6 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     }
     to {
       stroke-dashoffset: 1.36;
-    }
-  }
-  /* Up from where it's shot, nearer as it rises, down through the rim, and gone. */
-  @keyframes shoot {
-    0% {
-      opacity: 0;
-      transform: translate(0, 0) scale(0.6);
-      animation-timing-function: ease-out;
-    }
-    4% {
-      opacity: 1;
-      transform: translate(0, 0) scale(1);
-      animation-timing-function: linear;
-    }
-    13% {
-      transform: translate(calc(var(--x) * -0.5), calc(var(--y) * -0.5)) scale(1.95);
-    }
-    21% {
-      opacity: 1;
-      transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(0.86);
-      animation-timing-function: ease-in;
-    }
-    25%,
-    100% {
-      opacity: 0;
-      transform: translate(calc(var(--x) * -1), calc(var(--y) * -1)) scale(0.5);
-    }
-  }
-  @keyframes spot {
-    0%,
-    34%,
-    100% {
-      opacity: 0.32;
-    }
-    4%,
-    20% {
-      opacity: 1;
-    }
-  }
-  @keyframes in {
-    0% {
-      opacity: 0.9;
-      transform: scale(1);
-    }
-    45%,
-    100% {
-      opacity: 0;
-      transform: scale(2.1);
     }
   }
   @keyframes water {
@@ -524,6 +381,12 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
       gap: clamp(24px, 4.4cqi, 56px);
       align-items: center;
+    }
+    .ath--wide {
+      grid-template-columns: minmax(0, 0.84fr) minmax(0, 1.22fr);
+    }
+    .ath__see--hoops {
+      margin-inline: 0;
     }
     .ath__say {
       font-size: clamp(1.875rem, 5.4cqi, 2.625rem);

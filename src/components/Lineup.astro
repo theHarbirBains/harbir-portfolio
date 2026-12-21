@@ -1,0 +1,283 @@
+---
+// Basketball's photos (his, 2026-12-20), as a team's line-up: six leaning panels side by side, one
+// open and the rest a slice of him each. The next opens every few seconds, and the ball hops along
+// the floor to stand under it. A slice pointed at, tapped or focused opens, and once one has been
+// chosen it stays. Only what's clipped and where it stands change (clip-path and translate), so
+// nothing is laid out again. Under Reduce Motion nothing goes by itself, and a slice opens at once.
+import { Image } from 'astro:assets';
+
+interface Props {
+  /** `at`: how far across the photo he is (0 to 1), which its slice shows. */
+  photos: { src: ImageMetadata; alt: string; at: number }[];
+  label: string;
+}
+const { photos, label } = Astro.props;
+---
+
+<div class="lineup" style={`--n: ${photos.length}; --on: 0`} data-lineup>
+  <ul class="lineup__row" aria-label={label}>
+    {
+      photos.map((p, i) => (
+        <li class:list={['panel', { 'is-on': i === 0 }]} style={`--i: ${i}; --at: ${p.at}; --after: ${i > 0 ? 1 : 0}`}>
+          <button type="button" class="panel__b" aria-label={p.alt} aria-pressed={i === 0 ? 'true' : 'false'}>
+            <Image src={p.src} alt="" widths={[420, 700, 1000]} sizes="(min-width: 860px) 440px, 60vw" class="panel__photo" loading="lazy" />
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+  <span class="floor" aria-hidden="true">
+    <span class="ball">
+      <svg viewBox="0 0 24 24" class="ball__in" data-ball>
+        <circle cx="12" cy="12" r="11" />
+        <path d="M1 12H23M12 1V23M4.2 4.2Q10 12 4.2 19.8M19.8 4.2Q14 12 19.8 19.8" />
+      </svg>
+    </span>
+  </span>
+</div>
+
+<style>
+  /* Sized by the place it's in (AthleteTabs' `see`): a slice, the gap, the lean, and the open one
+     whatever's left. */
+  .lineup {
+    --lean-by: 6deg;
+    --floor: 42px;
+    --t: clamp(26px, 5.8cqw, 46px);
+    --g: clamp(5px, 1.2cqw, 9px);
+    --h: calc(100cqh - var(--floor));
+    --lean: calc(tan(var(--lean-by)) * var(--h));
+    --o: min(calc(100cqw - var(--lean) - (var(--t) + var(--g)) * (var(--n) - 1)), calc(var(--h) * 0.76));
+    --ease: cubic-bezier(0.3, 0.9, 0.25, 1);
+    position: relative;
+    width: calc(var(--o) + var(--lean) + (var(--t) + var(--g)) * (var(--n) - 1));
+    height: 100cqh;
+  }
+  /* (Cut at its edges: a closed panel's hidden part would give the sheet a sideways scroll.) */
+  .lineup__row {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    overflow: clip;
+    list-style: none;
+  }
+  /* Each is as wide as an open one, showing all of it or (closed) the slice he's in: --a is where
+     what shows starts, --w how wide it is. */
+  .panel {
+    --a: clamp(0px, calc(var(--at) * (var(--o) + var(--lean)) - var(--lean) * 0.62 - var(--t) / 2), calc(var(--o) - var(--t)));
+    --w: var(--t);
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--o);
+    height: var(--h);
+    translate: calc(var(--i) * (var(--t) + var(--g)) + var(--after) * (var(--o) - var(--t)) - var(--a)) 0;
+    transform: skewX(calc(var(--lean-by) * -1));
+    transform-origin: 0 100%;
+    clip-path: inset(0 calc(var(--o) - var(--a) - var(--w)) 0 var(--a) round 14px);
+    transition:
+      translate 0.8s var(--ease),
+      clip-path 0.8s var(--ease);
+  }
+  .panel.is-on {
+    --a: 0px;
+    --w: var(--o);
+  }
+  .panel__b {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: rgb(28 29 36);
+    cursor: pointer;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .is-on .panel__b {
+    cursor: default;
+  }
+  /* The photo stands upright in its leaning panel. */
+  .panel :global(.panel__photo) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: calc(100% + var(--lean));
+    max-width: none;
+    height: 100%;
+    object-fit: cover;
+    object-position: calc(var(--at) * 100%) 30%;
+    filter: brightness(0.93);
+    transform: skewX(var(--lean-by));
+    transform-origin: 0 100%;
+  }
+  /* A closed one is in the shade until it's pointed at; the one focused has a blue foot (its
+     outline would be cut off with the rest of it). */
+  .panel__b::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgb(13 14 19);
+    opacity: 0.42;
+    transition: opacity 0.5s var(--ease-out);
+  }
+  .is-on .panel__b::after {
+    opacity: 0;
+  }
+  .panel__b:focus-visible::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: auto 0 0;
+    height: 6px;
+    background: var(--select);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .panel__b:hover::after {
+      opacity: 0.12;
+    }
+    .is-on .panel__b:hover::after {
+      opacity: 0;
+    }
+  }
+
+  /* The floor, and the ball on it under the open one. */
+  .floor {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: var(--floor);
+    border-bottom: 2px solid rgb(var(--amber-rgb) / 0.28);
+    pointer-events: none;
+  }
+  .ball {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    translate: calc(var(--on) * (var(--t) + var(--g)) + var(--o) / 2 - 12px) 0;
+    transition: translate 0.8s cubic-bezier(0.35, 0.1, 0.4, 1);
+  }
+  .ball__in {
+    display: block;
+    width: 100%;
+    height: 100%;
+    fill: rgb(232 122 52);
+    stroke: rgb(72 30 12 / 0.85);
+    stroke-width: 1.3;
+  }
+  .ball__in path {
+    fill: none;
+  }
+
+  /* On a phone: thinner slices, less of a lean, out to the sheet's edges. */
+  @container see (max-width: 480px) {
+    .lineup {
+      --lean-by: 4deg;
+      --floor: 34px;
+      --t: 20px;
+      --g: 4px;
+    }
+    .panel {
+      clip-path: inset(0 calc(var(--o) - var(--a) - var(--w)) 0 var(--a) round 9px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .panel,
+    .panel__b::after,
+    .ball {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { prefersReducedMotion } from '../scripts/frame';
+
+  // How long one stays open by itself (ms).
+  const STAY = 3800;
+
+  document.querySelectorAll<HTMLElement>('[data-lineup]').forEach((row) => {
+    const panels = Array.from(row.querySelectorAll<HTMLElement>('.panel'));
+    const ball = row.querySelector<SVGElement>('[data-ball]');
+    const n = panels.length;
+    let at = 0;
+    let inView = false;
+    let over = false;
+    let chosen = false;
+    let clock = 0;
+    let intent = 0;
+
+    // Opens one, the ball hopping along the floor to it: higher the further it has to go.
+    const open = (to: number) => {
+      if (to === at) return;
+      const far = Math.min(3, Math.abs(to - at));
+      const way = to > at ? 1 : -1;
+      at = to;
+      row.style.setProperty('--on', String(at));
+      panels.forEach((p, i) => {
+        p.classList.toggle('is-on', i === at);
+        p.style.setProperty('--after', i > at ? '1' : '0');
+        p.querySelector('button')?.setAttribute('aria-pressed', String(i === at));
+      });
+      if (prefersReducedMotion()) return;
+      const up = 20 + far * 12;
+      ball?.animate(
+        [
+          { transform: 'translateY(0) rotate(0)', easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' },
+          { transform: `translateY(${-up}px) rotate(${way * 120}deg)`, offset: 0.27, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+          { transform: `translateY(0) rotate(${way * 220}deg)`, offset: 0.54, easing: 'cubic-bezier(0.2, 0.6, 0.4, 1)' },
+          { transform: `translateY(${-up * 0.36}px) rotate(${way * 290}deg)`, offset: 0.7, easing: 'cubic-bezier(0.6, 0, 0.8, 0.4)' },
+          { transform: `translateY(0) rotate(${way * 335}deg)`, offset: 0.86, easing: 'ease-out' },
+          { transform: `translateY(0) rotate(${way * 360}deg)` },
+        ],
+        { duration: 1150 },
+      );
+    };
+
+    // By itself only while it's in view, nobody's pointing at it and none has been chosen.
+    const sync = () => {
+      window.clearInterval(clock);
+      if (inView && !over && !chosen && !document.hidden && !prefersReducedMotion()) {
+        clock = window.setInterval(() => open((at + 1) % n), STAY);
+      }
+    };
+
+    panels.forEach((p, i) => {
+      const b = p.querySelector('button');
+      b?.addEventListener('pointerenter', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        window.clearTimeout(intent);
+        intent = window.setTimeout(() => open(i), 70);
+      });
+      b?.addEventListener('pointerleave', () => window.clearTimeout(intent));
+      b?.addEventListener('focus', () => {
+        if (b.matches(':focus-visible')) open(i);
+      });
+      b?.addEventListener('click', () => {
+        chosen = true;
+        open(i);
+        sync();
+      });
+    });
+    row.addEventListener('pointerenter', (e) => {
+      over = e.pointerType === 'mouse';
+      sync();
+    });
+    row.addEventListener('pointerleave', () => {
+      over = false;
+      sync();
+    });
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        sync();
+      },
+      { threshold: 0.3 },
+    ).observe(row);
+  });
+</script>

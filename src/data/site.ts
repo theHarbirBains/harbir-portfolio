@@ -5,6 +5,12 @@ import guitarPhoto from '../assets/harbir-guitar.jpg';
 import runPhoto from '../assets/athlete/run-5k.webp';
 import tutorPhoto from '../assets/tutor.jpg';
 import swimPhoto from '../assets/harbir-swim.jpg';
+import hoopsFreeThrow from '../assets/athlete/basketball/free-throw.webp';
+import hoopsPost from '../assets/athlete/basketball/post.webp';
+import hoopsEyesUp from '../assets/athlete/basketball/eyes-up.webp';
+import hoopsDefence from '../assets/athlete/basketball/defence.webp';
+import hoopsTeam from '../assets/athlete/basketball/team.webp';
+import hoopsStance from '../assets/athlete/basketball/stance.webp';
 import gymPhoto from '../assets/harbir-gym.jpg';
 import progressoMark from '../assets/progresso-p.png';
 import physiqueArm from '../assets/training/arm.webp';
@@ -977,6 +983,8 @@ export type Sport = {
   line: string;
   figures?: { figure: string; unit?: string; label: string }[];
   photo?: { src: ImageMetadata; alt: string; focus?: string };
+  /** A line-up of them (Lineup.astro); `at` is how far across each he is, 0 to 1. */
+  photos?: { src: ImageMetadata; alt: string; at: number }[];
 };
 export type Tutoring = {
   teach: {
@@ -1340,7 +1348,17 @@ export const hustles: Story[] = [
         id: 'basketball',
         label: 'Basketball',
         say: 'Fast, physical, never the same twice.',
-        line: 'Quick decisions, hard cuts, and playing for the people beside you.',
+        // (The league and his number are on his jersey.)
+        line: 'I play in the Brodie League. It’s quick decisions, hard cuts, and playing for the people beside me.',
+        figures: [{ figure: '23', label: 'my number' }],
+        photos: [
+          { src: hoopsFreeThrow, alt: 'Harbir holding the ball at the free-throw line, looking up at the rim', at: 0.47 },
+          { src: hoopsPost, alt: 'Harbir holding off an opponent', at: 0.5 },
+          { src: hoopsEyesUp, alt: 'Harbir in his pink and blue number 23 jersey, looking up', at: 0.48 },
+          { src: hoopsDefence, alt: 'Harbir set on defence, knees bent', at: 0.46 },
+          { src: hoopsTeam, alt: 'Harbir walking off with his team, from behind', at: 0.36 },
+          { src: hoopsStance, alt: 'Harbir on defence, watching the play', at: 0.55 },
+        ],
       },
       {
         id: 'swimming',
