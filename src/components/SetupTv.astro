@@ -7,12 +7,15 @@
 // takes from there.
 import ProjectArt from './ProjectArt.astro';
 import { projects } from '../data/site';
+
+// Progresso has a monitor of its own under it (his call).
+const shown = projects.filter((p) => p.id !== 'progresso');
 ---
 
-<div class="tv" data-tv role="img" aria-label={`My projects, playing on the TV: ${projects.map((p) => p.name).join(', ')}`}>
+<div class="tv" data-tv role="img" aria-label={`My projects, playing on the TV: ${shown.map((p) => p.name).join(', ')}`}>
   {
-    projects.map((p, i) => (
-      <div class="tv__slide" data-tv-slide data-pos={i === 0 ? 'on' : i === 1 ? 'next' : i === projects.length - 1 ? 'prev' : 'far'}>
+    shown.map((p, i) => (
+      <div class="tv__slide" data-tv-slide data-pos={i === 0 ? 'on' : i === 1 ? 'next' : i === shown.length - 1 ? 'prev' : 'far'}>
         <div class:list={['tv__art', { 'tv__art--wide': p.shape === 'wide' }]}>
           <ProjectArt project={p} />
         </div>
@@ -24,7 +27,7 @@ import { projects } from '../data/site';
     ))
   }
   <div class="tv__bars">
-    {projects.map(() => <span class="tv__bar"><i data-tv-bar /></span>)}
+    {shown.map(() => <span class="tv__bar"><i data-tv-bar /></span>)}
   </div>
 </div>
 
