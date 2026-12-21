@@ -1,0 +1,72 @@
+---
+// What Tutor's sheet says beside its picture, in tabs like Personal training's (CoachingTabs.astro):
+// What I teach (what and for which exams, set large, then who he teaches and the maths) and How I
+// teach (learning how to study before the material itself).
+import SheetTabs from './SheetTabs.astro';
+import '../styles/sheet-text.css';
+import type { Tutoring } from '../data/site';
+
+interface Props {
+  tutoring: Tutoring;
+  base: string;
+  label: string;
+}
+const { tutoring: t, base, label } = Astro.props;
+const tabs = [
+  { id: 'teach', label: 'What I teach' },
+  { id: 'how', label: 'How I teach' },
+];
+---
+
+<SheetTabs base={base} label={label} tabs={tabs}>
+  <Fragment slot="teach">
+    <div class="st-lead">
+      <p class="st-say">{t.teach.statement}</p>
+      <dl class="st-figs st-figs--words">
+        {
+          t.teach.subjects.map((f) => (
+            <div>
+              <dt>{f.label}</dt>
+              <dd>{f.name}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+    <div class="st-who st-who--even">
+      <section class="st-panel">
+        <h5 class="st-h">{t.teach.students.title}</h5>
+        <ul class="st-kinds st-kinds--two">
+          {
+            t.teach.students.kinds.map((k) => (
+              <li>
+                <b>{k.title}</b>
+                <span>{k.line}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+      <section class="st-panel">
+        <h5 class="st-h">{t.teach.math.title}</h5>
+        <ul class="st-chips">
+          {t.teach.math.topics.map((m) => <li class="chip">{m}</li>)}
+        </ul>
+      </section>
+    </div>
+  </Fragment>
+
+  <Fragment slot="how">
+    <p class="st-say st-say--alone">{t.how.statement}</p>
+    <ul class="st-ways" data-stagger>
+      {
+        t.how.ways.map((w) => (
+          <li>
+            <b>{w.title}</b>
+            <span>{w.line}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Fragment>
+</SheetTabs>

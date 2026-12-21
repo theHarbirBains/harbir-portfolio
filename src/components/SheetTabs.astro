@@ -217,7 +217,8 @@ const parts = await Promise.all(tabs.map((t) => Astro.slots.render(t.id)));
     const scroller = root.closest<HTMLElement>('[data-sheet-panel]');
     const closeButton = sheet?.querySelector<HTMLElement>('[data-close]');
     const bringUp = () => {
-      if (!scroller) return;
+      // (Where all of it's in view already, there's nothing to bring up.)
+      if (!scroller || scroller.scrollHeight <= scroller.clientHeight + 1) return;
       const view = scroller.getBoundingClientRect();
       const at = bar.getBoundingClientRect();
       const x = closeButton?.getBoundingClientRect();

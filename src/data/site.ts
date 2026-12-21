@@ -926,6 +926,8 @@ export type Story = {
   icon?: 'waves' | 'life-buoy' | 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball';
   /** Personal training's own tabs in its sheet (CoachingTabs.astro), his photo whole beside them. */
   coaching?: Coaching;
+  /** Tutor's, the same way (TutoringTabs.astro). */
+  tutoring?: Tutoring;
   draft?: boolean;
 };
 
@@ -954,6 +956,17 @@ export type Coaching = {
     /** What Progresso does for them, beside its logo. */
     app: { title: string; line: string };
   };
+};
+
+export type Tutoring = {
+  teach: {
+    statement: string;
+    /** What he teaches, each set large with what it is under it. */
+    subjects: { name: string; label: string }[];
+    students: { title: string; kinds: { title: string; line: string }[] };
+    math: { title: string; topics: string[] };
+  };
+  how: { statement: string; ways: { title: string; line: string }[] };
 };
 
 /** A job goes by its place (its `org`), anything else by its title. */
@@ -1217,13 +1230,44 @@ const coaching: Coaching = {
   },
 };
 
+// Tutor's tabs (2026-12-20, his notes, put in Personal training's style: high school to university,
+// mostly math, MCAT and NDHCE prep, and teaching how to study, not only the material). The math
+// topics are the books in his picture.
+const tutoring: Tutoring = {
+  teach: {
+    statement: 'I tutor students from high school through university, mostly in math.',
+    subjects: [
+      { name: 'Math', label: 'what I teach most' },
+      { name: 'MCAT', label: 'prep for the medical school entrance exam' },
+      { name: 'NDHCE', label: 'prep for the national dental hygiene exam' },
+    ],
+    students: {
+      title: 'Who I teach',
+      kinds: [
+        { title: 'High school', line: 'Math, at whatever level a student is at.' },
+        { title: 'University', line: 'Math courses, and prep for the exams that come after them.' },
+      ],
+    },
+    math: { title: 'The math', topics: ['Calculus', 'Linear algebra', 'Statistics'] },
+  },
+  how: {
+    statement: 'It isn’t always about the material. Often it’s about learning how to study.',
+    ways: [
+      { title: 'How to study, first', line: 'I help students find a way of studying that works for them, so it’s something they can use in any course.' },
+      { title: 'Then the material', line: 'When the math itself is what’s holding them back, I work through it with them.' },
+      { title: 'The same for big exams', line: 'For the MCAT and the NDHCE, knowing how to prepare matters as much as what’s on the test.' },
+    ],
+  },
+};
+
 export const hustles: Story[] = [
   hustle('training', 'Personal training', 'Coaching people through a change I’ve made myself.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 50%' }, coaching }),
   hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 16%' } }),
   // (His picture, 2026-12-20; what he tutors is what it says.)
-  hustle('tutor', 'Tutor', 'Math and MCAT prep.', {
+  hustle('tutor', 'Tutor', 'Math, exam prep and learning how to study.', {
     icon: 'cap',
     photo: { src: tutorPhoto, tall: { ratio: 1, focus: '50% 50%' }, words: { share: 0.64, middle: 0.508, alt: 'Tutor: math and MCAT prep' } },
+    tutoring,
   }),
   // His lift (2026-12-20): 3s to 15s of his video, TikTok's mark taken out, no sound.
   hustle('athlete', 'Athlete', 'Basketball and running.', {

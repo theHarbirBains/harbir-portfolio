@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import Film from './Film.astro';
 import Reel from './Reel.astro';
 import SheetTabs from './SheetTabs.astro';
+import '../styles/sheet-text.css';
 import progressoMark from '../assets/progresso-p.png';
 import type { Coaching } from '../data/site';
 
@@ -24,7 +25,7 @@ const tabs = [
 
 <SheetTabs base={base} label={label} tabs={tabs}>
   <Fragment slot="credentials">
-    <p class="say">{c.credentials.statement}</p>
+    <p class="st-say">{c.credentials.statement}</p>
     <div class="creds">
       <Film film={c.credentials.film} />
       <Reel items={c.credentials.more} />
@@ -32,9 +33,9 @@ const tabs = [
   </Fragment>
 
   <Fragment slot="method">
-    <div class="lead">
-      <p class="say">{c.method.statement}</p>
-      <dl class="figs">
+    <div class="st-lead">
+      <p class="st-say">{c.method.statement}</p>
+      <dl class="st-figs">
         {
           c.method.figures.map((f) => (
             <div>
@@ -46,7 +47,7 @@ const tabs = [
       </dl>
     </div>
 
-    <ul class="ways" data-stagger>
+    <ul class="st-ways" data-stagger>
       {
         c.method.ways.map((w) => (
           <li>
@@ -57,10 +58,10 @@ const tabs = [
       }
     </ul>
 
-    <div class="who">
-      <section class="who__clients">
-        <h5 class="who__h">{c.method.clients.statement}</h5>
-        <ul class="who__kinds">
+    <div class="st-who">
+      <section class="st-panel">
+        <h5 class="st-h">{c.method.clients.statement}</h5>
+        <ul class="st-kinds">
           {
             c.method.clients.kinds.map((k) => (
               <li>
@@ -70,13 +71,13 @@ const tabs = [
             ))
           }
         </ul>
-        <p class="who__result">{c.method.clients.result}</p>
+        <p class="st-result">{c.method.clients.result}</p>
       </section>
-      <section class="who__app">
-        <span class="who__logo">
+      <section class="st-panel st-panel--amber">
+        <span class="st-logo">
           <Image src={progressoMark} alt="" widths={[120]} sizes="60px" loading="lazy" />
         </span>
-        <h5 class="who__h">{c.method.app.title}</h5>
+        <h5 class="st-h">{c.method.app.title}</h5>
         <p>{c.method.app.line}</p>
       </section>
     </div>
@@ -84,16 +85,6 @@ const tabs = [
 </SheetTabs>
 
 <style>
-  .say {
-    max-width: 40ch;
-    margin-bottom: clamp(22px, 2.6vw, 30px);
-    font-size: clamp(1.25rem, 1.8vw, 1.5625rem);
-    font-weight: 620;
-    letter-spacing: -0.015em;
-    line-height: 1.35;
-    text-wrap: pretty;
-  }
-
   /* His film, then the reel under it; side by side where there's room for both. */
   .creds {
     display: grid;
@@ -103,178 +94,10 @@ const tabs = [
     min-width: 0;
   }
   @container words (min-width: 780px) {
-    .say {
-      max-width: none;
-    }
     .creds {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
       gap: clamp(28px, 4cqi, 52px);
       align-items: center;
-    }
-  }
-
-  /* His figures, large, between hairlines. */
-  .figs {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0 18px;
-    margin: 0;
-    padding: 20px 0;
-    border-block: 1px solid rgb(243 242 238 / 0.1);
-  }
-  .figs div {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-  .figs dt {
-    color: var(--ink-2);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-  .figs dd {
-    margin: 0;
-    font-size: clamp(1.875rem, 7.5cqi, 3rem);
-    font-weight: 820;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  /* How he goes about it, a column each where there's room, else on hairlines. */
-  .ways {
-    display: grid;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .ways li {
-    display: grid;
-    align-content: start;
-    gap: 6px;
-    padding: 20px 0;
-    border-bottom: 1px solid rgb(243 242 238 / 0.08);
-  }
-  .ways li:last-child {
-    border-bottom: 0;
-  }
-  .ways b,
-  .who__kinds b {
-    font-size: 1.0625rem;
-    font-weight: 720;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-  }
-  .ways span,
-  .who__kinds span {
-    color: var(--ink-2);
-    line-height: 1.55;
-  }
-
-  /* Who they are, in a panel lit from its top corner, and Progresso beside it in its amber. */
-  .who {
-    display: grid;
-    gap: clamp(12px, 1.4vw, 16px);
-    margin-top: 10px;
-  }
-  .who__clients,
-  .who__app {
-    padding: clamp(20px, 2.2vw, 28px);
-    border-radius: 22px;
-    background:
-      radial-gradient(90% 120% at 0% 0%, rgb(var(--glow, var(--moon-rgb)) / 0.1), transparent 62%),
-      rgb(243 242 238 / 0.035);
-    box-shadow:
-      inset 0 0 0 1px rgb(243 242 238 / 0.08),
-      inset 0 1px 0 rgb(243 242 238 / 0.1);
-  }
-  .who__h {
-    font-size: 1.25rem;
-    font-weight: 760;
-    letter-spacing: -0.02em;
-    line-height: 1.2;
-  }
-  .who__kinds {
-    display: grid;
-    gap: 14px 28px;
-    margin: 16px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  .who__kinds li {
-    display: grid;
-    align-content: start;
-    gap: 4px;
-  }
-  .who__result {
-    margin-top: 18px;
-    padding-top: 16px;
-    border-top: 1px solid rgb(243 242 238 / 0.1);
-    font-weight: 560;
-    line-height: 1.5;
-  }
-  .who__app {
-    --glow: var(--amber-rgb);
-    display: grid;
-    align-content: start;
-    gap: 8px;
-  }
-  .who__app p {
-    color: var(--ink-2);
-    line-height: 1.55;
-  }
-  .who__logo {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 6px;
-    border-radius: 13px;
-    background: var(--progresso);
-    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.16);
-  }
-  .who__logo :global(img) {
-    display: block;
-    width: 70%;
-    height: auto;
-  }
-
-  @container words (min-width: 560px) {
-    .who__kinds {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-  }
-  @container words (min-width: 780px) {
-    /* What he says beside his figures. */
-    .lead {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
-      gap: clamp(28px, 4cqi, 56px);
-      align-items: center;
-    }
-    .lead .say {
-      margin: 0;
-      font-size: clamp(1.375rem, 2.3cqi, 1.75rem);
-    }
-    .figs {
-      gap: 0 28px;
-      padding: 4px 0;
-      border: 0;
-    }
-    .ways {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0 clamp(24px, 3.4cqi, 44px);
-      margin-top: 26px;
-      border-top: 1px solid rgb(243 242 238 / 0.1);
-    }
-    .ways li {
-      border: 0;
-      padding: 22px 0 20px;
-    }
-    .who {
-      grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
-      margin-top: 6px;
     }
   }
 </style>

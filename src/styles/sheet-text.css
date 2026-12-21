@@ -1,0 +1,234 @@
+/* What a hustle's sheet says in its tabs (Personal training's, Tutor's), laid out by the room its
+   words have (the `words` container: HustleSheet.astro): a statement, figures set large, how he goes
+   about it in columns, and panels lit from a corner. */
+
+.st-say {
+  max-width: 40ch;
+  margin-bottom: clamp(22px, 2.6vw, 30px);
+  font-size: clamp(1.25rem, 1.8vw, 1.5625rem);
+  font-weight: 620;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+@container words (min-width: 780px) {
+  .st-say {
+    max-width: none;
+  }
+}
+
+/* His figures, large, between hairlines. */
+.st-figs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 18px;
+  margin: 0;
+  padding: 20px 0;
+  border-block: 1px solid rgb(243 242 238 / 0.1);
+}
+.st-figs div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.st-figs dt {
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+.st-figs dd {
+  margin: 0;
+  font-size: clamp(1.875rem, 7.5cqi, 3rem);
+  font-weight: 820;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* How he goes about it, a column each where there's room, else on hairlines. */
+.st-ways {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.st-ways li {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 20px 0;
+  border-bottom: 1px solid rgb(243 242 238 / 0.08);
+}
+.st-ways li:last-child {
+  border-bottom: 0;
+}
+.st-ways b,
+.st-kinds b {
+  font-size: 1.0625rem;
+  font-weight: 720;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+.st-ways span,
+.st-kinds span {
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+
+/* Who they are, in a panel lit from its top corner, and Progresso beside it in its amber. */
+.st-who {
+  display: grid;
+  gap: clamp(12px, 1.4vw, 16px);
+  margin-top: 10px;
+}
+.st-panel {
+  padding: clamp(20px, 2.2vw, 28px);
+  border-radius: 22px;
+  background:
+    radial-gradient(90% 120% at 0% 0%, rgb(var(--glow, var(--moon-rgb)) / 0.1), transparent 62%),
+    rgb(243 242 238 / 0.035);
+  box-shadow:
+    inset 0 0 0 1px rgb(243 242 238 / 0.08),
+    inset 0 1px 0 rgb(243 242 238 / 0.1);
+}
+.st-h {
+  font-size: 1.25rem;
+  font-weight: 760;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.st-kinds {
+  display: grid;
+  gap: 14px 28px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.st-kinds li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+.st-result {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgb(243 242 238 / 0.1);
+  font-weight: 560;
+  line-height: 1.5;
+}
+.st-panel--amber {
+  --glow: var(--amber-rgb);
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.st-panel--amber p {
+  color: var(--ink-2);
+  line-height: 1.55;
+}
+.st-logo {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 6px;
+  border-radius: 13px;
+  background: var(--progresso);
+  box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.16);
+}
+.st-logo img {
+  display: block;
+  width: 70%;
+  height: auto;
+}
+
+@container words (min-width: 560px) {
+  .st-kinds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container words (min-width: 780px) {
+  /* What he says beside his figures. */
+  .st-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: clamp(28px, 4cqi, 56px);
+    align-items: center;
+  }
+  .st-lead .st-say {
+    margin: 0;
+    font-size: clamp(1.375rem, 2.3cqi, 1.75rem);
+  }
+  .st-figs {
+    gap: 0 28px;
+    padding: 4px 0;
+    border: 0;
+  }
+  .st-ways {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(24px, 3.4cqi, 44px);
+    margin-top: 26px;
+    border-top: 1px solid rgb(243 242 238 / 0.1);
+  }
+  .st-ways li {
+    border: 0;
+    padding: 22px 0 20px;
+  }
+  .st-who {
+    grid-template-columns: minmax(0, 2.4fr) minmax(0, 1fr);
+    margin-top: 6px;
+  }
+}
+
+/* A list of things in a panel, as chips. */
+.st-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* Panels sharing a row evenly. */
+.st-who--even {
+  gap: 12px;
+  margin-top: 12px;
+}
+.st-who--even .st-panel {
+  padding: 18px 22px 20px;
+}
+.st-who--even .st-kinds,
+.st-who--even .st-chips {
+  margin-top: 12px;
+}
+@container words (min-width: 780px) {
+  .st-who--even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 28px;
+  }
+}
+/* A statement that stands alone over its columns. */
+.st-say--alone {
+  max-width: 24ch;
+  font-size: clamp(1.625rem, 3.4cqi, 2.5rem);
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1.14;
+}
+/* Words set where the figures would be, sized so the longest fits its third. */
+.st-figs--words dd {
+  font-size: clamp(1.25rem, 6.4cqi, 2.625rem);
+}
+@container words (min-width: 780px) {
+  .st-figs--words dd {
+    font-size: clamp(1.75rem, 3.4cqi, 2.75rem);
+  }
+}
+/* Two in a panel. */
+@container words (min-width: 560px) {
+  .st-kinds--two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
