@@ -289,6 +289,10 @@ const words: Sport[] = [by.gym, by.running, by.basketball, by.swimming];
     stroke-dasharray: 0.09 0.91;
     filter: none;
   }
+  /* (On a phone, what's left of the screen under its figures.) */
+  .ath__see--run {
+    height: clamp(280px, calc(100svh - 440px), 112vw);
+  }
   .ath__see :global(.ath__photo--run) {
     width: min(48cqw, 38cqh);
     height: auto;
