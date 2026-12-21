@@ -935,13 +935,11 @@ export type FilmData = {
   label: string;
   stages: { at: number; name: string; line: string }[];
 };
-/** One of his other credentials (Reel.astro): a photo, or a film with a few looping seconds of it
- *  for its tile. */
+/** One of his other credentials (Reel.astro): a photo, or a silent loop. */
 export type ReelItem = {
   alt: string;
-  title?: string;
   photo?: ImageMetadata;
-  film?: { src: string; tile: string; poster: string };
+  film?: { src: string; poster: string };
 };
 export type Coaching = {
   credentials: { statement: string; film: FilmData; more: ReelItem[] };
@@ -1151,8 +1149,7 @@ const hustle = (id: string, title: string, summary: string, extra: Partial<Story
 // from the film's own captions), then his photos and clips; and How I train my clients, his own
 // notes on it, put more formally. The figures are his: 10+ clients, 2 to 3 days a week, 75%.
 const clip = (name: string) => ({
-  src: `/media/training-${name}.mp4`,
-  tile: `/media/training-${name}-tile.mp4`,
+  src: `/media/training-${name}-tile.mp4`,
   poster: `/media/training-${name}-tile.jpg`,
 });
 const coaching: Coaching = {
@@ -1170,12 +1167,12 @@ const coaching: Coaching = {
       ],
     },
     more: [
-      { film: clip('deadlift'), title: 'Deadlift', alt: 'Harbir deadlifting a loaded barbell at the gym' },
+      { film: clip('deadlift'), alt: 'Harbir deadlifting a loaded barbell at the gym' },
       { photo: physiqueFront, alt: 'Harbir’s physique from the front, in a mirror' },
-      { film: clip('press'), title: 'Dumbbell press', alt: 'Harbir pressing dumbbells on a bench' },
+      { film: clip('press'), alt: 'Harbir pressing dumbbells on a bench' },
       { photo: physiqueBack, alt: 'Harbir’s back, in a mirror' },
       { photo: physiqueHoodie, alt: 'Harbir’s physique under an open hoodie, in a mirror' },
-      { film: clip('edit'), title: 'In the gym', alt: 'Harbir training: presses, curls and rows, cut together' },
+      { film: clip('edit'), alt: 'Harbir training: presses, curls and rows, cut together' },
       { photo: physiqueLegs, alt: 'Harbir’s legs, in a mirror' },
       { photo: physiqueArm, alt: 'Harbir’s side and arm, in a mirror' },
     ],

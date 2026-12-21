@@ -240,32 +240,23 @@ import { projects } from '../data/site';
   import { prefersReducedMotion } from '../scripts/frame';
   import { closeSheet, openSheet, wireSheet } from '../scripts/sheet';
 
-  // A tile opens its project's sheet, growing out of the tile and shrinking back into it. Anything
-  // else on the page can open one the same way, out of itself, by asking (`project:open`, with the
-  // project's place in the list and what it opens from: the TV on his desk, SetupTv.astro).
+  // A tile opens its project's sheet, growing out of the tile and shrinking back into it.
   document.querySelectorAll<HTMLElement>('[data-projects]').forEach((root) => {
     const reduce = prefersReducedMotion();
     const tiles = Array.from(root.querySelectorAll<HTMLElement>('[data-ptile]'));
     const sheets = Array.from(root.querySelectorAll<HTMLDialogElement>('[data-psheet]'));
     let open = -1;
-    let from: HTMLElement | null = null;
     const close = () => {
-      if (open !== -1) closeSheet(sheets[open], (from ?? tiles[open]).getBoundingClientRect(), reduce);
-    };
-    const show = (i: number, out: HTMLElement) => {
-      if (open !== -1 || !sheets[i]) return;
-      open = i;
-      from = out;
-      openSheet(sheets[i], out.getBoundingClientRect(), reduce);
+      if (open !== -1) closeSheet(sheets[open], tiles[open].getBoundingClientRect(), reduce);
     };
     sheets.forEach((sheet) => wireSheet(sheet, close, () => (open = -1)));
     tiles.forEach((t, i) =>
-      t.querySelector('[data-pshow]')?.addEventListener('click', () => show(i, t)),
+      t.querySelector('[data-pshow]')?.addEventListener('click', () => {
+        if (open !== -1 || !sheets[i]) return;
+        open = i;
+        openSheet(sheets[i], t.getBoundingClientRect(), reduce);
+      }),
     );
-    document.addEventListener('project:open', (e) => {
-      const { index, from: out } = (e as CustomEvent<{ index: number; from: HTMLElement }>).detail;
-      show(index, out);
-    });
   });
 
   // StockFlow's sketch, alive: every few seconds an order goes out and a count drops, a count

@@ -1,8 +1,7 @@
 ---
-// What a picture opens in, over its sheet, the sheet dimmed behind it: the picture whole (or a
-// film, with its own controls, silent until it's turned up), where it is in the set, its title and
-// line where it has them, arrows either side (under it on phones) and a close button.
-// scripts/viewer.ts works it; a project's gallery and Personal training's clips each have one.
+// What a picture opens in, over its sheet, the sheet dimmed behind it: the picture whole, where it is
+// in the set, its title and line where it has them, arrows either side (under it on phones) and a
+// close button. scripts/viewer.ts works it; each project's gallery has one.
 import Icon from './Icon.astro';
 
 interface Props {
@@ -17,7 +16,6 @@ const { label, phone = false } = Astro.props;
 <div class:list={['viewer', { 'viewer--phone': phone }]} data-viewer hidden role="dialog" aria-modal="true" aria-label={label}>
   <figure class="viewer__fig">
     <img class="viewer__img" data-viewer-img alt="" />
-    <video class="viewer__img" data-viewer-video hidden controls muted loop playsinline preload="none"></video>
     <figcaption class="viewer__cap">
       <span class="viewer__head">
         <span class="viewer__count tnum" data-viewer-count></span>
@@ -71,9 +69,6 @@ const { label, phone = false } = Astro.props;
     box-shadow: 0 40px 90px -40px rgb(0 0 0 / 0.95);
     user-select: none;
     -webkit-user-drag: none;
-  }
-  .viewer__img[hidden] {
-    display: none;
   }
   .viewer--phone .viewer__img {
     border-radius: 26px;

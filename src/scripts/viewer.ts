@@ -1,7 +1,7 @@
 // The viewer a set of pictures opens in (Viewer.astro), over their sheet. Each item is a link to its
-// picture: data-full (or data-video, a film), data-alt, data-title, data-line. The arrows, the arrow
+// picture: data-full, data-alt, data-title, data-line. The arrows, the arrow
 // keys or a swipe step through; Escape, its close button or a click round it shuts it, the sheet
-// staying open. A film plays as it's come to and stops as it's left.
+// staying open.
 
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,7 +15,6 @@ interface Options {
 export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, onShut }: Options = {}) {
   const part = <T extends HTMLElement>(name: string) => viewer.querySelector<T>(`[data-viewer-${name}]`)!;
   const img = part<HTMLImageElement>('img');
-  const film = part<HTMLVideoElement>('video');
   const count = part('count');
   const title = part('title');
   const line = part('line');
@@ -30,44 +29,28 @@ export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, o
     loaded.add(url);
     new Image().src = url;
   };
-  const stopFilm = () => {
-    if (!film.src) return;
-    film.pause();
-    film.removeAttribute('src');
-    film.load();
-  };
   const show = (i: number, dir = 0) => {
     at = (i + items.length) % items.length;
     const item = items[at];
-    const { full = '', video, alt = '' } = item.dataset;
+    const { full = '', alt = '' } = item.dataset;
     const want = at;
-    stopFilm();
-    img.hidden = !!video;
-    film.hidden = !video;
-    if (video) {
-      film.poster = item.querySelector('video')?.poster ?? '';
-      film.src = video;
-      film.setAttribute('aria-label', alt);
-      if (!reduce()) film.play().catch(() => undefined);
-    } else {
-      // The picture already on the page at once, then the full one once it's here.
-      img.src = item.querySelector('img')?.currentSrc || full;
-      img.alt = alt;
-      const hi = new Image();
-      hi.src = full;
-      hi.decode()
-        .catch(() => undefined)
-        .then(() => {
-          if (at === want) img.src = full;
-        });
-    }
+    // The picture already on the page at once, then the full one once it's here.
+    img.src = item.querySelector('img')?.currentSrc || full;
+    img.alt = alt;
+    const hi = new Image();
+    hi.src = full;
+    hi.decode()
+      .catch(() => undefined)
+      .then(() => {
+        if (at === want) img.src = full;
+      });
     count.textContent = `${at + 1} / ${items.length}`;
     title.textContent = item.dataset.title ?? '';
     line.textContent = item.dataset.line ?? '';
     load(at + 1);
     load(at - 1);
     if (dir && !reduce()) {
-      (video ? film : img).animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], {
+      img.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], {
         duration: 340,
         easing: EASE,
       });
@@ -81,7 +64,7 @@ export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, o
     part('close').focus({ preventScroll: true });
     if (reduce()) return;
     viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
-    (img.hidden ? film : img).animate([{ opacity: 0, transform: 'scale(0.94) translateY(12px)' }, { opacity: 1, transform: 'none' }], {
+    img.animate([{ opacity: 0, transform: 'scale(0.94) translateY(12px)' }, { opacity: 1, transform: 'none' }], {
       duration: 420,
       easing: EASE,
     });
@@ -91,7 +74,6 @@ export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, o
     const back = items[at];
     at = -1;
     viewer.hidden = true;
-    stopFilm();
     if (onShut) onShut(back);
     else back.focus({ preventScroll: true });
   };
@@ -107,19 +89,19 @@ export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, o
     if (t === viewer || t.classList.contains('viewer__fig')) shut();
   });
   viewer.addEventListener('keydown', (e) => {
-    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && e.target !== film) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
       e.preventDefault();
       step(e.key === 'ArrowRight' ? 1 : -1);
     } else if (e.key === 'Tab') {
-      const stops = Array.from(viewer.querySelectorAll<HTMLElement>('button, video:not([hidden])'));
+      const stops = Array.from(viewer.querySelectorAll<HTMLElement>('button'));
       const k = stops.indexOf(document.activeElement as HTMLElement);
       e.preventDefault();
       stops[e.shiftKey ? (k <= 0 ? stops.length - 1 : k - 1) : (k + 1) % stops.length].focus();
     }
   });
-  // A swipe across it (not along a film's own controls).
+  // A swipe across it.
   let x0: number | null = null;
-  viewer.addEventListener('pointerdown', (e) => (x0 = e.isPrimary && e.target !== film ? e.clientX : null));
+  viewer.addEventListener('pointerdown', (e) => (x0 = e.isPrimary ? e.clientX : null));
   viewer.addEventListener('pointerup', (e) => {
     if (x0 === null) return;
     const dx = e.clientX - x0;
@@ -143,7 +125,6 @@ export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, o
   sheet?.addEventListener('close', () => {
     at = -1;
     viewer.hidden = true;
-    stopFilm();
   });
 
   return { open, isOpen: () => at !== -1 };

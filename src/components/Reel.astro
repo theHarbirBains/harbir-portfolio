@@ -1,12 +1,9 @@
 ---
-// His other credentials, small and together: photos and films in one low row that slides sideways
-// where there isn't room for them all, or four by two beside his own film where there is. A film's
-// tile plays a few seconds of it on a loop, silent, while it's in view (PursuitArt.astro's rule).
-// A film opens in the viewer (Viewer.astro), whole, with its sound to turn up; a photo stays the
-// size it is and opens nothing (his call).
+// His other credentials, small and together: photos and clips in one low row that slides sideways
+// where there isn't room for them all, or four by two beside his own film where there is. The clips
+// loop, silent, while they're in view (PursuitArt.astro's rule). Nothing here opens or can be
+// pressed (his calls).
 import { Image } from 'astro:assets';
-import Icon from './Icon.astro';
-import Viewer from './Viewer.astro';
 import type { ReelItem } from '../data/site';
 
 interface Props {
@@ -15,28 +12,22 @@ interface Props {
 const { items } = Astro.props;
 ---
 
-<div class="reel" data-reel>
+<div class="reel">
   <ul class="reel__row">
     {
       items.map((m) => (
         <li>
-          {m.film ? (
-            <a class="reel__tile reel__tile--film" href={m.film.src} aria-label={`Play: ${m.alt}`} data-reel-film data-video={m.film.src} data-alt={m.alt} data-title={m.title}>
-              <video src={m.film.tile} poster={m.film.poster} muted loop playsinline preload="none" disablepictureinpicture data-part-video />
-              <Icon name="play" class="reel__play" />
-            </a>
-          ) : (
-            m.photo && (
-              <div class="reel__tile">
-                <Image src={m.photo} alt={m.alt} widths={[240, 360]} sizes="180px" loading="lazy" draggable="false" />
-              </div>
-            )
-          )}
+          <div class="reel__tile">
+            {m.film ? (
+              <video src={m.film.src} poster={m.film.poster} aria-label={m.alt} muted loop playsinline preload="none" disablepictureinpicture data-part-video />
+            ) : (
+              m.photo && <Image src={m.photo} alt={m.alt} widths={[240, 360]} sizes="180px" loading="lazy" draggable="false" />
+            )}
+          </div>
         </li>
       ))
     }
   </ul>
-  <Viewer label="My training clips" />
 </div>
 
 <style>
@@ -72,10 +63,6 @@ const { items } = Astro.props;
     border-radius: 14px;
     background: #111216;
   }
-  .reel__tile--film {
-    transition: translate 0.35s var(--ease-spring);
-    -webkit-tap-highlight-color: transparent;
-  }
   .reel__tile :global(img),
   .reel__tile video {
     display: block;
@@ -83,8 +70,8 @@ const { items } = Astro.props;
     height: 100%;
     object-fit: cover;
   }
-  .reel__tile--film video {
-    transition: scale 0.6s var(--ease-out);
+  .reel__tile video {
+    pointer-events: none;
   }
   .reel__tile::after {
     content: '';
@@ -92,28 +79,6 @@ const { items } = Astro.props;
     inset: 0;
     border-radius: inherit;
     box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.12);
-  }
-  .reel__tile :global(.reel__play) {
-    position: absolute;
-    left: 10px;
-    bottom: 10px;
-    width: 18px;
-    height: 18px;
-    fill: var(--ink);
-    color: var(--ink);
-    filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.8));
-  }
-  .reel__tile--film:focus-visible {
-    outline: 2px solid var(--select);
-    outline-offset: 2px;
-  }
-  @media (hover: hover) {
-    .reel__tile--film:hover {
-      translate: 0 -3px;
-    }
-    .reel__tile--film:hover video {
-      scale: 1.05;
-    }
   }
   @container words (min-width: 780px) {
     .reel__row {
@@ -125,27 +90,4 @@ const { items } = Astro.props;
       overflow: visible;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .reel__tile--film,
-    .reel__tile--film video {
-      transition: none;
-    }
-  }
 </style>
-
-<script>
-  import { wireViewer } from '../scripts/viewer';
-
-  document.querySelectorAll<HTMLElement>('[data-reel]').forEach((reel) => {
-    const items = Array.from(reel.querySelectorAll<HTMLElement>('[data-reel-film]'));
-    const el = reel.querySelector<HTMLElement>('[data-viewer]');
-    if (!el || !items.length) return;
-    const viewer = wireViewer(el, items, { sheet: reel.closest('dialog') });
-    items.forEach((item, i) =>
-      item.addEventListener('click', (e) => {
-        e.preventDefault();
-        viewer.open(i);
-      }),
-    );
-  });
-</script>
