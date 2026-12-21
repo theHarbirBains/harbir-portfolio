@@ -694,6 +694,29 @@ export const projects: Project[] = [
     role: 'Designer & developer',
     status: 'Live',
     facts: ['Built with AI-assisted development'],
+    // His screenshots of the site (2026-12-20), shown together in browser windows.
+    pictures: [
+      {
+        file: '01-home',
+        title: 'Home',
+        line: 'Film photography and Super 8 videography, its sessions and a way to inquire about a date, all on the first screen.',
+      },
+      {
+        file: '02-selected-works',
+        title: 'Selected works',
+        line: 'The studio’s work shown large, in a calm grid on a dark ground.',
+      },
+      {
+        file: '03-services',
+        title: 'Services',
+        line: 'Weddings, engagements, maternity and lifestyle sessions, each with a line on what it’s like.',
+      },
+      {
+        file: '04-inquiry',
+        title: 'Inquiry form',
+        line: 'The date, the session and the couple’s vision, gathered so the studio can follow up personally.',
+      },
+    ],
     objective:
       'Establish a professional online presence for Rahim Studios that showcases its services, creative work and brand, and turns visitors into potential clients.',
     motivation: [
