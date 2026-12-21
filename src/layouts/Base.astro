@@ -1,6 +1,5 @@
 ---
 import '../styles/global.css';
-import Selection from '../components/Selection.astro';
 import PillNav from '../components/PillNav.astro';
 import NightSky from '../components/NightSky.astro';
 
@@ -17,8 +16,8 @@ interface Props {
   about?: Record<string, unknown>;
 }
 const { title, description, share = { title, line: description }, themeColor = '#1b1b1d', hidden = false, about } = Astro.props;
-// The picture sent with a link: his opening screen, no words on it (his call).
-const shareImage = new URL('/share.jpg', Astro.site).href;
+// The picture sent with a link: his opening screen (his call).
+const shareImage = new URL('/share-hero.jpg', Astro.site).href;
 // The page's one address, whichever it's opened at (www, or the vercel.app one).
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 ---
@@ -43,7 +42,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <meta property="og:image" content={shareImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Harbir Bains, arms crossed, looking out over mountains at sunset" />
+    <meta property="og:image:alt" content="Harbir Bains. Developer. Creator. Designer. Him, arms crossed, looking out over mountains at sunset" />
     <meta name="twitter:card" content="summary_large_image" />
     {about && <script is:inline type="application/ld+json" set:html={JSON.stringify(about)} />}
 
@@ -56,7 +55,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <NightSky />
     <slot />
     <PillNav />
-    <Selection />
 
     <script>
       import '../scripts/motion';

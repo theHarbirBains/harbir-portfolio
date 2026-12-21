@@ -32,7 +32,6 @@ const n = jobs.length;
           class="job"
           data-job={i}
           data-pos={i === 0 ? 'active' : i === 1 ? 'next' : i === n - 1 ? 'prev' : 'away'}
-          data-layer={j.org}
           aria-roledescription="slide"
           aria-label={`${i + 1} of ${n}: ${j.org}`}
         >

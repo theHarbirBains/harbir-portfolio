@@ -3,7 +3,7 @@
 // picture (PursuitArt.astro: his own video or photo where he's sent one, else its glyph drawn
 // large) and its name over its foot (no glyph tile, his call; its line is in its sheet). A card
 // opens the hustle's sheet (HustleSheet.astro), growing out of the card and back into it. Pointed
-// at, the picture eases in a little and the page's selection frame comes round it.
+// at, the picture eases in a little.
 // Three cards side by side, as tall as each other: the first two (his photos, both upright) the
 // shape of their photos so all of him shows, the last in what's left, all sized so they fit the
 // screen under the title at once. On a phone, two across: the first tall, the other two beside it.
@@ -23,7 +23,7 @@ const { items } = Astro.props;
     {
       items.map((h, i) => (
         <li class:list={['pursuit', { 'pursuit--first': i === 0 }]} data-pursuit={i}>
-          <button class="pursuit__card" type="button" data-pursuit-open={i} aria-haspopup="dialog" data-layer={h.title}>
+          <button class="pursuit__card" type="button" data-pursuit-open={i} aria-haspopup="dialog">
             <PursuitArt photo={h.photo} sizes={i === 1 ? '(min-width: 760px) 600px, 50vw' : '(min-width: 980px) 460px, 50vw'} />
             <span class="pursuit__body">
               <span class="pursuit__name">{h.title}</span>

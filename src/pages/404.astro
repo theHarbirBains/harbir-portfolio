@@ -1,14 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
-import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
 ---
 
 <Base title="Page not found — Harbir Bains" description="This page isn’t here." hidden>
   <main id="main" class="nf wrap">
-    <Frame tag="Nothing selected" class="nf__frame">
-      <h1 class="nf__h1">404</h1>
-    </Frame>
+    <h1 class="nf__h1">404</h1>
     <p class="lede nf__lede">This page isn’t here. It may have moved, or the link has a typo.</p>
     <a class="pill pill--primary" href="/"><Icon name="arrow-left" />Back to the home page</a>
   </main>
@@ -22,10 +19,6 @@ import Icon from '../components/Icon.astro';
     justify-items: start;
     gap: 32px;
     padding-block: 80px 140px;
-  }
-  .nf__frame {
-    width: fit-content;
-    margin: 20px 0 0 14px;
   }
   .nf__h1 {
     font-size: clamp(6rem, 24vw, 18rem);

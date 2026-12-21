@@ -42,7 +42,7 @@ const links = [
       </div>
 
       <div class="ccard__mail">
-        <a class="ccard__email" href={`mailto:${person.email}`} data-layer="Email">
+        <a class="ccard__email" href={`mailto:${person.email}`}>
           <Icon name="mail" class="ccard__mailmark" />
           <span>{person.email}</span>
         </a>
@@ -59,7 +59,7 @@ const links = [
       {
         links.map((l) => (
           <li>
-            <a class="clink" href={l.href} target="_blank" rel="noopener" style={`--brand: ${l.brand}`} data-layer={l.name}>
+            <a class="clink" href={l.href} target="_blank" rel="noopener" style={`--brand: ${l.brand}`}>
               <Icon name={l.mark} class="clink__mark" />
               <span class="clink__name">{l.name}</span>
               <span class="clink__detail">{handle(l.href)}</span>
@@ -69,7 +69,7 @@ const links = [
         ))
       }
       <li>
-        <a class="clink" href={person.resume} download aria-haspopup="dialog" data-resume-open style="--brand: var(--yellow)" data-layer="Resume">
+        <a class="clink" href={person.resume} download aria-haspopup="dialog" data-resume-open style="--brand: var(--yellow)">
           <Icon name="file" class="clink__mark" />
           <span class="clink__name">Resume</span>
           <span class="clink__detail">One page</span>

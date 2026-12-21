@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
@@ -137,9 +136,7 @@ const facts = [
   <main id="main">
     <section class="cs-hero wrap" aria-labelledby="cs-title">
       <div class="cs-hero__title">
-        <Frame dims class="cs-frame">
-          <h1 class="cs-h1" id="cs-title">Progresso</h1>
-        </Frame>
+        <h1 class="cs-h1" id="cs-title">Progresso</h1>
       </div>
       <div class="cs-hero__body">
         <p class="lede cs-lede">
@@ -209,8 +206,8 @@ const facts = [
               {g.name}
             </h3>
             <ul class="group__items" data-scroll-select>
-              {g.items.map((it, j) => (
-                <li class="item" data-pad="0" data-layer={`${g.name} · ${String(j + 1).padStart(2, '0')}`}>
+              {g.items.map((it) => (
+                <li class="item">
                   <h4 class="item__title">{it.title}</h4>
                   <p class="item__why">{it.why}</p>
                 </li>
@@ -228,7 +225,7 @@ const facts = [
           <ul class="hood" data-scroll-select>
             {
               hood.map((h) => (
-                <li class="hood__row" data-pad="0" data-layer={h.title}>
+                <li class="hood__row">
                   <h3 class="hood__title">{h.title}</h3>
                   <p class="hood__text">{h.text}</p>
                 </li>
@@ -271,10 +268,6 @@ const facts = [
   }
   .cs-hero__title {
     padding: 30px 0 0 14px;
-  }
-  .cs-frame {
-    width: fit-content;
-    max-width: 100%;
   }
   .cs-h1 {
     /* On a phone, as large as fits the screen. */
@@ -400,9 +393,6 @@ const facts = [
     color: var(--ink-2);
     transition: color 0.3s ease;
   }
-  .item:global(.is-selected) .item__why {
-    color: var(--ink);
-  }
 
   .hood {
     margin-bottom: 32px;
@@ -437,5 +427,4 @@ const facts = [
     flex-wrap: wrap;
     gap: 8px;
   }
-
 </style>
