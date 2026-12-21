@@ -3,17 +3,17 @@
 // The photo's left as he took it but for what's on its screens, each laid into its own in the photo's own
 // perspective: the TV on the wall has his projects from the start, a carousel (SetupTv.astro; its
 // own wallpaper is painted out of the photo, his call), and the three monitors change from their
-// wallpapers to his photos (a portrait, his degree, his guitar; nothing from the gym, his call) a moment after they come into view. Pointed at (or tapped, or focused), a
+// wallpapers to Progresso and his photos (his degree, his guitar; nothing from the gym, his call) a moment after they come into view. Pointed at (or tapped, or focused), a
 // monitor's photo opens out of it, whole. It's laid out in the photo's own pixels and scaled as one,
 // the desk kept in view on any screen, the picture melting into the night above and below it.
 // On a phone, where that doesn't fit, four frames stand together on one screen instead (his ask):
-// his three photos by themselves, and the whole desk across under them, his projects on its TV.
+// the three pictures by themselves, and the whole desk across under them, working as it does wider.
 import { Image } from 'astro:assets';
 import SetupTv from './SetupTv.astro';
 import degreePhoto from '../assets/harbir-degree.jpg';
 import guitarPhoto from '../assets/harbir-guitar.jpg';
 import setupPhoto from '../assets/harbir-setup.jpg';
-import turtleneckPhoto from '../assets/harbir-turtleneck.jpg';
+import progressoPoster from '../assets/progresso-poster.jpg';
 
 type Point = [number, number];
 type Corners = [Point, Point, Point, Point];
@@ -28,12 +28,12 @@ const tv: Corners = [[912.5, 94], [1453.3, 60.8], [1438.5, 387], [911.7, 369.3]]
 // photo above the picture).
 const monitors = [
   {
-    id: 'turtleneck',
-    photo: turtleneckPhoto,
-    alt: 'Harbir with his arms crossed, in a navy turtleneck',
-    name: 'Harbir in a turtleneck',
+    id: 'progresso',
+    photo: progressoPoster,
+    alt: 'Progresso, the fitness app I’m building: its logo and name over three of its screens',
+    name: 'Progresso',
     at: [[702, 419], [945.3, 411.5], [936.6, 545], [699.5, 565]] as Corners,
-    focus: 0.05,
+    focus: 0.03,
     // His chair, standing in front of its corner.
     behind: [[702, 419], [945.3, 411.5], [936.6, 545], [723.5, 563.5], [720, 558], [715.5, 550], [708.7, 541.3], [700, 534.5]] as Point[],
   },
@@ -94,7 +94,7 @@ const clip = (at: Corners, points: Point[]) => {
 ---
 
 <!-- On a phone: his photos by themselves, over the desk. -->
-<ul class="frames wrap" aria-label="Harbir, with his degree and with his guitar">
+<ul class="frames wrap" aria-label="Progresso, and Harbir with his degree and with his guitar">
   {
     monitors.map((m, i) => (
       <li class={`frames__one frames__one--${m.id}`} data-reveal style={`--d: ${i * 90}ms`}>
@@ -116,7 +116,7 @@ const clip = (at: Corners, points: Point[]) => {
               class="setup__screen setup__monitor"
               type="button"
               style={`transform: ${matrix(m.at)}${m.behind ? `; clip-path: ${clip(m.at, m.behind)}` : ''}`}
-              aria-label={`Open the photo of ${m.name}`}
+              aria-label={`Open the picture of ${m.name}`}
               aria-expanded="false"
               aria-controls={`setup-photo-${i}`}
               data-setup-monitor
@@ -147,7 +147,7 @@ const clip = (at: Corners, points: Point[]) => {
 
 <style>
   /* ---------- A phone's four frames ----------
-     The portrait tall beside the degree and the guitar, then the whole desk across under them (.setup,
+     Progresso tall beside the degree and the guitar, then the whole desk across under them (.setup,
      below), as tall together as the screen leaves over the menu. */
   .frames {
     display: none;
@@ -209,6 +209,8 @@ const clip = (at: Corners, points: Point[]) => {
     transform: scale(tan(atan2(var(--px), 1px))) translateX(calc(var(--middle) * -1));
   }
   .setup__scene :global(.setup__photo) {
+    /* (Lifted a touch: the room's dark reads as black on most screens.) */
+    filter: brightness(1.18);
     display: block;
     width: 100%;
     height: 100%;
@@ -368,7 +370,7 @@ const clip = (at: Corners, points: Point[]) => {
     .frames {
       position: relative;
       display: grid;
-      grid-template: 'turtleneck degree' 1fr 'turtleneck guitar' 1fr / 1.22fr 1fr;
+      grid-template: 'progresso degree' 1fr 'progresso guitar' 1fr / 1.22fr 1fr;
       gap: var(--gap);
       height: calc(clamp(400px, 100svh - 150px, 142vw) - var(--desk) - var(--gap));
       margin-top: 44px;
@@ -387,7 +389,7 @@ const clip = (at: Corners, points: Point[]) => {
       pointer-events: none;
     }
     .frames__one,
-    .setup {
+    .setup__view {
       overflow: hidden;
       border-radius: 20px;
       box-shadow:
@@ -399,9 +401,9 @@ const clip = (at: Corners, points: Point[]) => {
       min-width: 0;
       min-height: 0;
     }
-    .frames__one--turtleneck {
-      grid-area: turtleneck;
-      --at: 52% 40%;
+    .frames__one--progresso {
+      grid-area: progresso;
+      --at: 50% 0%;
     }
     .frames__one--degree {
       grid-area: degree;
@@ -420,16 +422,22 @@ const clip = (at: Corners, points: Point[]) => {
       object-fit: cover;
       object-position: var(--at);
     }
-    /* The desk, still and whole, its own wallpapers on its monitors. */
+    /* The desk, still and whole, its dark corners lifted so a small one reads. A picture opens out
+       of its monitor, up over the frames. */
     .setup {
       --middle: 991.5px;
       height: var(--desk);
       margin: var(--gap) var(--gutter) 0;
     }
-    .setup::before,
-    .setup__monitor,
-    .setup__open {
+    .setup::before {
       display: none;
+    }
+    .setup__scene :global(.setup__photo) {
+      filter: brightness(1.75) contrast(0.96) saturate(1.04);
+    }
+    .setup__open {
+      --tall: min(56svh, 400px);
+      bottom: 46%;
     }
     .setup__view {
       -webkit-mask-image: none;
@@ -465,6 +473,7 @@ const clip = (at: Corners, points: Point[]) => {
     const cam = root.querySelector<HTMLElement>('[data-setup-cam]');
     const monitors = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-setup-monitor]'));
     const photos = Array.from(root.querySelectorAll<HTMLElement>('[data-setup-open]'));
+    const phone = matchMedia('(max-width: 639px)');
     let open = -1;
     let timer = 0;
 
@@ -535,6 +544,15 @@ const clip = (at: Corners, points: Point[]) => {
         if (!byKey && pointer === 'mouse') return show(i);
         show(open === i ? -1 : i);
       });
+    });
+    // On a phone the monitors are small: a tap anywhere on the desk is the nearest one's.
+    root.addEventListener('click', (e) => {
+      if (!phone.matches || (e.target as Element).closest('[data-setup-monitor], [data-setup-open]')) return;
+      const far = (m: HTMLElement) => {
+        const r = m.getBoundingClientRect();
+        return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2);
+      };
+      monitors.reduce((a, b) => (far(b) < far(a) ? b : a)).click();
     });
     document.addEventListener('pointerdown', (e) => {
       if (open === -1 || (e.target as Element).closest?.('[data-setup-monitor]')) return;
