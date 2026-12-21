@@ -3,8 +3,7 @@
 // keys or a swipe step through; Escape, its close button or a click round it shuts it, the sheet
 // staying open.
 
-const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+import { EASE_OUT, prefersReducedMotion as reduce } from './frame';
 
 interface Options {
   sheet?: HTMLDialogElement | null;
@@ -52,7 +51,7 @@ export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, o
     if (dir && !reduce()) {
       img.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: 'none' }], {
         duration: 340,
-        easing: EASE,
+        easing: EASE_OUT,
       });
     }
   };
@@ -66,7 +65,7 @@ export function wireViewer(viewer: HTMLElement, items: HTMLElement[], { sheet, o
     viewer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' });
     img.animate([{ opacity: 0, transform: 'scale(0.94) translateY(12px)' }, { opacity: 1, transform: 'none' }], {
       duration: 420,
-      easing: EASE,
+      easing: EASE_OUT,
     });
   };
   const shut = () => {

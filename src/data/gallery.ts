@@ -1,42 +1,30 @@
-// A project's pictures, straight from its folder: src/assets/projects/<its id>/ (progresso,
-// sdm, stockflow, rahimstudios-site). Drop the images in and they show in its Gallery tab, in the
-// order of their file names (01-…, 02-…, numbers sorted as numbers), each captioned from its name:
-// "03-workout-history.png" reads "Workout history", unless the project's `pictures` (site.ts) give
-// it a title, a line and its place. One named cover.* is its cover instead: the picture on its tile
-// and across the top of its sheet, in place of the drawing.
+// A project's pictures: the files are its folder's (src/assets/projects/<its id>/), the words and the order
+// its own `pictures` list's (projects/). To add one, drop the file in and add it to the list; a name in
+// the list with no file stops the build.
+import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
+import type { Project } from './types';
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/projects/*/*.{png,jpg,jpeg,webp,avif}', {
   eager: true,
 });
 
-/** A picture: its file, its name without the extension (`name`, what a project's `pictures` list
- *  matches it by) and the caption read from that name. */
-export type Shot = { src: ImageMetadata; name: string; caption: string };
+/** One of a project's pictures, by its file's name (without the extension). */
+export function pictureFile(project: string, name: string): ImageMetadata {
+  const path = Object.keys(files).find((p) => p.includes(`/projects/${project}/${name}.`));
+  if (!path) throw new Error(`src/assets/projects/${project} has no picture called "${name}"`);
+  return files[path].default;
+}
 
-const fileName = (path: string) => path.split('/').pop() ?? '';
-const isCover = (path: string) => /^cover\./i.test(fileName(path));
+/** A picture as its gallery shows it: `full` is what the viewer opens. */
+export type Picture = { src: ImageMetadata; full: string; title: string; line: string; alt: string; featured: boolean };
 
-// "03-workout-history.png" → "Workout history"; a name that's only a number has no caption.
-const captionOf = (path: string) => {
-  const words = fileName(path)
-    .replace(/\.[^.]+$/, '')
-    .replace(/^\d+[\s._-]*/, '')
-    .replace(/[-_]+/g, ' ')
-    .trim();
-  return words ? words[0].toUpperCase() + words.slice(1) : '';
-};
-
-const inFolder = (id: string) =>
-  Object.entries(files)
-    .filter(([path]) => path.includes(`/projects/${id}/`))
-    .sort(([a], [b]) => fileName(a).localeCompare(fileName(b), undefined, { numeric: true }));
-
-/** Its gallery's pictures, in order. */
-export const shotsFor = (id: string): Shot[] =>
-  inFolder(id)
-    .filter(([path]) => !isCover(path))
-    .map(([path, mod]) => ({ src: mod.default, name: fileName(path).replace(/\.[^.]+$/, ''), caption: captionOf(path) }));
-
-/** Its cover, if its folder has one. */
-export const coverFor = (id: string): ImageMetadata | undefined => inFolder(id).find(([path]) => isCover(path))?.[1].default;
+/** All of a project's, in the order it lists them. */
+export const picturesOf = (project: Project): Promise<Picture[]> =>
+  Promise.all(
+    project.pictures.map(async ({ file, title, line, featured = false }) => {
+      const src = pictureFile(project.id, file);
+      const full = await getImage({ src, width: Math.min(src.width, 2000), format: 'webp' });
+      return { src, full: full.src, title, line, alt: `${project.name}: ${title}`, featured };
+    }),
+  );

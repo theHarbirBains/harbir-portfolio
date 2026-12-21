@@ -8,7 +8,6 @@ import HeroLinks from './HeroLinks.astro';
 import Portrait from './Portrait.astro';
 import sunsetPhoto from '../assets/hero-mountains.jpg';
 import sunsetFlow from '../assets/hero-mountains-flow.png';
-import { hero } from '../data/site';
 
 // Fireflies drifting over the sunset: where each starts (%), how far it drifts (px), its pace (s).
 const motes = [
@@ -29,7 +28,7 @@ const nameStart = nameWords.map((_, wi) => nameWords.slice(0, wi).join('').lengt
 ---
 
 <!-- ============ Hero: him before his sunset, his name and who he is on the left ============ -->
-<section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
+<section class="hero hero--cutout" id="top" data-hero aria-labelledby="hero-name">
   <div class="hero__stage" data-stage>
     <!-- The sunset behind him, its clouds moving, and fireflies over it; at the foot it melts into
          the night behind the page. -->
@@ -66,7 +65,7 @@ const nameStart = nameWords.map((_, wi) => nameWords.slice(0, wi).join('').lengt
 
     <div class="hero__me" data-me>
       <div class="hero__rise">
-        <Portrait variant={hero.photo} />
+        <Portrait />
       </div>
     </div>
 
@@ -303,10 +302,6 @@ const nameStart = nameWords.map((_, wi) => nameWords.slice(0, wi).join('').lengt
     .hero__shade {
       background: linear-gradient(90deg, rgb(8 9 12 / 0.6), rgb(8 9 12 / 0.32) 34%, transparent 60%);
     }
-  }
-  .hero--photo .hero__me {
-    --me-hw: 1.1897;
-    aspect-ratio: 928 / 1104;
   }
   .hero__h1 {
     font-size: var(--ns);

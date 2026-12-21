@@ -1,24 +1,14 @@
 ---
-// A project's Gallery tab: every picture in its folder (gallery.ts), with the words its project
-// gives each (site.ts `pictures`). The ones it features lead, large: phones fanned on a stage, the
-// one in front sharp and the others swung out behind it, beside a list of their titles and lines;
-// choosing a title (or a phone behind) swings that one round to the front, and they go round by
-// themselves every few seconds, the chosen title's bar filling, until the first real click (resting
-// while pointed at or out of view, never under Reduce Motion). The stage leans toward the pointer.
-// A project shown on the `stage` (site.ts `display`) has every picture there instead, each a browser
-// window: one in front, the ones either side turned away behind it in 3D, its title and line under
-// it and all of them in a dock below; a window, the dock, the arrow keys or a swipe go round.
-// Otherwise the rest are tiles, their line rising over them when pointed at, their title under them, easing
-// in one after another as the tab shows. The phone in front, or a tile, opens the viewer over the
-// sheet: the picture whole, where it is in the set, its title and line; the arrows, the arrow keys
-// or a swipe step through; Escape, its close button or a click round it go back (the sheet stays
-// open). Without script each one is a link to its picture. With no pictures yet, the grid's shape
-// is drawn in empty frames under a "to fill in" spot.
-import { Image, getImage } from 'astro:assets';
-import Icon from './Icon.astro';
-import ToFill from './ToFill.astro';
+// A project's Gallery tab: every picture it lists (data/gallery.ts). The ones it features lead, large
+// (ProjectShow.astro), going round by themselves until the first real click; the rest are tiles,
+// phone screens or browser windows, their title under them, easing in one after another as the tab
+// shows. The picture in front, or a tile, opens the viewer over the sheet (Viewer.astro). Worked by
+// scripts/gallery.ts; without it each one is a link to its picture.
+import { Image } from 'astro:assets';
+import BrowserWindow from './BrowserWindow.astro';
+import ProjectShow from './ProjectShow.astro';
 import Viewer from './Viewer.astro';
-import { shotsFor } from '../data/gallery';
+import { picturesOf } from '../data/gallery';
 import type { Project } from '../data/site';
 
 interface Props {
@@ -26,639 +16,78 @@ interface Props {
 }
 const { project: p } = Astro.props;
 const phone = p.shape === 'phone';
-const words = new Map((p.pictures ?? []).map((m, i) => [m.file, { ...m, order: i }]));
-const shots = await Promise.all(
-  shotsFor(p.id)
-    .map((s) => ({ ...s, meta: words.get(s.name) }))
-    // Its project's order first; any not in it after, by file name.
-    .sort((a, b) => (a.meta?.order ?? Infinity) - (b.meta?.order ?? Infinity))
-    .map(async (s) => {
-      const title = s.meta?.title ?? s.caption;
-      return {
-        src: s.src,
-        title,
-        line: s.meta?.line ?? '',
-        featured: !!s.meta?.featured,
-        alt: title ? `${p.name}: ${title}` : p.name,
-        full: (await getImage({ src: s.src, width: Math.min(s.src.width, 2000), format: 'webp' })).src,
-      };
-    }),
-);
+const pictures = await picturesOf(p);
 // A project shown on the stage has every picture there; the rest lead with the ones they feature.
 const stage = p.display === 'stage';
-const featured = stage ? shots : shots.filter((s) => s.featured);
-const rest = stage ? [] : shots.filter((s) => !s.featured);
-const total = shots.length;
-// Where each featured phone stands to start: the first in front, the next behind it on the right,
-// the last on the left, the rest out of sight behind (on the stage, one more shows on each side).
-const posOf = (i: number, n: number) =>
-  i === 0 ? 'front' : i === 1 ? 'next' : i === n - 1 ? 'prev' : stage && i === 2 ? 'next2' : stage && i === n - 2 ? 'prev2' : 'back';
-const ghosts = Array.from({ length: phone ? 10 : 6 }, (_, i) => i + 1);
+const featured = stage ? pictures : pictures.filter((s) => s.featured);
+const rest = pictures.filter((s) => !featured.includes(s));
 // A website's pictures sit in browser windows, its address in their bar (or its name, with none).
 const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
 ---
 
 <div class:list={['gal', `gal--${p.shape}`]} data-gallery>
-  {
-    total ? (
-      <>
-        {featured.length > 0 && (
-          <div
-            class:list={['show', { 'show--stage': stage }]}
-            data-show
-            style={p.accent ? `--glow: ${p.accent}; --n: ${featured.length}` : undefined}
-          >
-            <div class="show__stage" data-show-stage>
-              <div class="show__deck" data-show-deck>
-                {featured.map((s, i) => (
-                  <a
-                    class="show__phone"
-                    href={s.full}
-                    data-gal-item
-                    data-show-phone={i}
-                    data-pos={posOf(i, featured.length)}
-                    data-full={s.full}
-                    data-title={s.title}
-                    data-line={s.line}
-                    data-alt={s.alt}
-                    tabindex={i === 0 ? 0 : -1}
-                    draggable="false"
-                    aria-label={`${s.title}: see it full size`}
-                  >
-                    {stage ? (
-                      <>
-                        <span class="gal__bar" aria-hidden="true">
-                          <i />
-                          <i />
-                          <i />
-                          <span class="gal__url">{domain}</span>
-                        </span>
-                        <span class="gal__shot">
-                          <Image src={s.src} alt="" widths={[640, 960, 1440]} sizes="(min-width: 700px) 720px, 84vw" loading="lazy" draggable="false" />
-                        </span>
-                      </>
-                    ) : (
-                      <span class="show__screen">
-                        <Image src={s.src} alt="" widths={[300, 600]} sizes="300px" loading="lazy" draggable="false" />
-                      </span>
-                    )}
-                  </a>
-                ))}
-              </div>
-            </div>
-            {stage && (
-              <>
-                <div class="show__caps">
-                  {featured.map((s, i) => (
-                    <p class:list={['show__cap', { 'is-on': i === 0 }]} data-show-cap>
-                      <b class="show__title">{s.title}</b>
-                      <span class="show__line">{s.line}</span>
-                    </p>
-                  ))}
-                </div>
-                <ol class="show__dock">
-                  {featured.map((s, i) => (
-                    <li>
-                      <button
-                        class:list={['show__thumb', { 'is-on': i === 0 }]}
-                        type="button"
-                        data-show-pick={i}
-                        aria-pressed={i === 0 ? 'true' : 'false'}
-                        aria-label={s.title}
-                        title={s.title}
-                      >
-                        <Image src={s.src} alt="" widths={[120, 240]} sizes="100px" loading="lazy" />
-                        <span class="show__bar" aria-hidden="true">
-                          <i />
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ol>
-              </>
-            )}
-            {!stage && <ol class="show__list">
-              {featured.map((s, i) => (
-                <li>
-                  <button
-                    class:list={['show__item', { 'is-on': i === 0 }]}
-                    type="button"
-                    data-show-pick={i}
-                    aria-pressed={i === 0 ? 'true' : 'false'}
-                  >
-                    <span class="show__title">{s.title}</span>
-                    {s.line && <span class="show__line">{s.line}</span>}
-                    <span class="show__bar" aria-hidden="true">
-                      <i />
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ol>}
-          </div>
-        )}
+  {featured.length > 0 && <ProjectShow pictures={featured} stage={stage} glow={p.accent} domain={domain} />}
 
-        {rest.length > 0 && (
-          <div class="gal__rest">
-            {featured.length > 0 ? (
-              <h5 class="gal__more">More screens</h5>
+  {rest.length > 0 && (
+    <div class="gal__rest">
+      {featured.length > 0 ? (
+        <h5 class="gal__more">More screens</h5>
+      ) : (
+        <p class="gal__count">
+          <span class="tnum">{pictures.length}</span> pictures
+        </p>
+      )}
+      <ul class="gal__grid" data-gal-grid>
+        {rest.map((s) => (
+          <li class="gal__cell">
+            {phone ? (
+              <a
+                class="gal__tile"
+                href={s.full}
+                data-gal-item
+                data-full={s.full}
+                data-title={s.title}
+                data-line={s.line}
+                data-alt={s.alt}
+                aria-label={`${s.title}: see it full size`}
+              >
+                <Image src={s.src} alt="" widths={[200, 400]} sizes="(min-width: 900px) 140px, 33vw" loading="lazy" />
+                <span class="gal__peek" aria-hidden="true">{s.line}</span>
+              </a>
             ) : (
-              <p class="gal__count">
-                <span class="tnum">{total}</span> {total === 1 ? 'picture' : 'pictures'}
-              </p>
+              <a
+                class="gal__tile gal__tile--browser"
+                href={s.full}
+                data-gal-item
+                data-tilt
+                data-full={s.full}
+                data-title={s.title}
+                data-line={s.line}
+                data-alt={s.alt}
+                aria-label={`${s.title}: see it full size`}
+              >
+                <BrowserWindow address={domain}>
+                  <Image src={s.src} alt="" widths={[560, 900, 1300]} sizes="(min-width: 900px) 540px, 92vw" loading="lazy" />
+                </BrowserWindow>
+              </a>
             )}
-            <ul class="gal__grid" data-gal-grid>
-              {rest.map((s, i) => (
-                <li class="gal__cell">
-                  {phone ? (
-                    <a
-                      class="gal__tile"
-                      href={s.full}
-                      data-gal-item
-                      data-full={s.full}
-                      data-title={s.title}
-                      data-line={s.line}
-                      data-alt={s.alt}
-                      aria-label={`${s.title || `Picture ${featured.length + i + 1}`}: see it full size`}
-                    >
-                      <Image src={s.src} alt="" widths={[200, 400]} sizes="(min-width: 900px) 140px, 33vw" loading="lazy" />
-                      {s.line && <span class="gal__peek" aria-hidden="true">{s.line}</span>}
-                    </a>
-                  ) : (
-                    <a
-                      class="gal__tile gal__tile--browser"
-                      href={s.full}
-                      data-gal-item
-                      data-tilt
-                      data-full={s.full}
-                      data-title={s.title}
-                      data-line={s.line}
-                      data-alt={s.alt}
-                      aria-label={`${s.title || `Picture ${featured.length + i + 1}`}: see it full size`}
-                    >
-                      <span class="gal__bar" aria-hidden="true">
-                        <i />
-                        <i />
-                        <i />
-                        {domain && <span class="gal__url">{domain}</span>}
-                      </span>
-                      <span class="gal__shot">
-                        <Image src={s.src} alt="" widths={[560, 900, 1300]} sizes="(min-width: 900px) 540px, 92vw" loading="lazy" />
-                      </span>
-                    </a>
-                  )}
-                  {s.title && <span class="gal__cap">{s.title}</span>}
-                  {!phone && s.line && <span class="gal__line">{s.line}</span>}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+            <span class="gal__cap">{s.title}</span>
+            {!phone && <span class="gal__line">{s.line}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )}
 
-        <Viewer label={`${p.name}’s pictures`} phone={phone} />
-      </>
-    ) : (
-      <>
-        <ToFill label={`Your ${p.name} pictures (twenty or so is plenty), in the order you want them shown, and a line on any that needs one`} />
-        <ul class="gal__grid gal__grid--ghost" aria-hidden="true">
-          {ghosts.map((n) => (
-            <li class="gal__ghost">
-              <Icon name="image" />
-              <span>Picture {n}</span>
-            </li>
-          ))}
-        </ul>
-      </>
-    )
-  }
+  <Viewer label={`${p.name}’s pictures`} phone={phone} />
 </div>
 
 <style>
-  /* ---------- The featured ones: phones fanned on a stage, their titles beside them. ---------- */
-  .show {
-    display: grid;
-    gap: clamp(20px, 3.4vw, 48px);
-    align-items: center;
-  }
-  @media (min-width: 900px) {
-    .show {
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    }
-  }
-  .show__stage {
-    --pw: clamp(168px, 20vw, 262px);
-    --spread: 50%;
-    position: relative;
-    height: calc(var(--pw) * 2796 / 1290 + 56px);
-    perspective: 1400px;
-  }
-  /* The project's own glow under them (Progresso's amber). */
-  .show__stage::before {
-    content: '';
-    position: absolute;
-    inset: 6% 4%;
-    background: radial-gradient(closest-side, rgb(var(--amber-rgb) / 0.2), transparent);
-    pointer-events: none;
-  }
-  @media (max-width: 599px) {
-    .show__stage {
-      --pw: clamp(150px, 46vw, 200px);
-      --spread: 40%;
-      overflow: hidden;
-      margin-inline: -8px;
-    }
-  }
-  .show__deck {
-    position: absolute;
-    inset: 0;
-    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
-    transform-style: preserve-3d;
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  /* A phone: a dark rounded body with light catching its rim, the screen set into it. */
-  .show__phone {
-    --t: scale(1);
-    text-decoration: none;
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: var(--pw);
-    aspect-ratio: 1290 / 2796;
-    padding: calc(var(--pw) * 0.026);
-    border-radius: calc(var(--pw) * 0.165);
-    background: linear-gradient(150deg, #4a4a52, #1a1a1e 38%, #2b2b31 80%, #3a3a41);
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.12),
-      inset 0 1px 0 rgb(255 255 255 / 0.22),
-      0 0 0 1px rgb(0 0 0 / 0.55),
-      0 50px 90px -40px rgb(0 0 0 / 0.95);
-    transform: translate(-50%, -50%) var(--t);
-    transition:
-      transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 0.6s ease;
-    cursor: pointer;
-  }
-  /* The ones behind, dimmed. */
-  .show__phone::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: rgb(8 8 10 / 0.55);
-    opacity: var(--dim, 0);
-    transition: opacity 0.6s ease;
-    pointer-events: none;
-  }
-  .show__screen {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    border-radius: calc(var(--pw) * 0.14);
-    background: #111;
-  }
-  .show__screen :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  /* A sheen that sweeps across the screen in front when it's pointed at. */
-  .show__screen::after {
-    content: '';
-    position: absolute;
-    inset: -20% -60%;
-    background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.12) 50%, transparent 60%);
-    transform: translateX(-60%);
-    opacity: 0;
-    pointer-events: none;
-  }
-  @media (hover: hover) {
-    .show__phone[data-pos='front']:hover .show__screen::after {
-      opacity: 1;
-      transform: translateX(60%);
-      transition:
-        transform 1s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.2s ease;
-    }
-  }
-  .show__phone[data-pos='front'] {
-    z-index: 3;
-    cursor: zoom-in;
-  }
-  .show__phone[data-pos='next'] {
-    --t: translateX(var(--spread)) rotate(7deg) scale(0.82);
-    --dim: 1;
-    z-index: 2;
-  }
-  .show__phone[data-pos='prev'] {
-    --t: translateX(calc(var(--spread) * -1)) rotate(-7deg) scale(0.82);
-    --dim: 1;
-    z-index: 2;
-  }
-  .show__phone[data-pos='back'] {
-    --t: scale(0.7);
-    --dim: 1;
-    z-index: 1;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .show__phone:focus-visible {
-    outline: 2px solid var(--select);
-    outline-offset: 4px;
-  }
-  /* ---------- The stage: every picture a browser window, one in front, the ones either side of it
-     turned away behind in 3D, its title and line under it, and all of them in a dock below. ---------- */
-  .show--stage {
-    display: block;
-  }
-  .show--stage .show__stage {
-    display: grid;
-    height: auto;
-    margin-inline: calc(clamp(20px, 4vw, 56px) * -1);
-    padding: 14px 0 22px;
-    overflow: visible;
-    overflow-x: clip;
-    perspective: 1500px;
-    touch-action: pan-y;
-  }
-  .show--stage .show__stage::before {
-    inset: 0 14%;
-    background: radial-gradient(closest-side, rgb(var(--glow, var(--amber-rgb)) / 0.24), transparent);
-  }
-  .show--stage .show__deck {
-    position: relative;
-    inset: auto;
-    display: grid;
-    justify-items: center;
-  }
-  /* As wide as leaves its words and the dock in view under it. */
-  .show--stage .show__phone {
-    position: relative;
-    left: auto;
-    top: auto;
-    grid-area: 1 / 1;
-    display: grid;
-    width: min(58%, max(320px, calc((100svh - 410px) * 1.78)));
-    aspect-ratio: auto;
-    padding: 0;
-    overflow: hidden;
-    border-radius: 14px;
-    background: #1d1e23;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 0 0 1px rgb(243 242 238 / 0.12),
-      0 40px 80px -36px rgb(0 0 0 / 0.95);
-    transform: var(--t);
-  }
-  .show--stage .gal__shot {
-    aspect-ratio: 1917 / 1077;
-  }
-  .show--stage .gal__shot :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: 50% 0;
-  }
-  .show--stage .show__phone[data-pos='next'] {
-    --t: translateX(44%) translateZ(-200px) rotateY(-26deg);
-  }
-  .show--stage .show__phone[data-pos='prev'] {
-    --t: translateX(-44%) translateZ(-200px) rotateY(26deg);
-  }
-  .show--stage .show__phone[data-pos='next2'],
-  .show--stage .show__phone[data-pos='prev2'] {
-    --dim: 1;
-    z-index: 1;
-    opacity: 0.55;
-  }
-  .show--stage .show__phone[data-pos='next2'] {
-    --t: translateX(74%) translateZ(-420px) rotateY(-32deg);
-  }
-  .show--stage .show__phone[data-pos='prev2'] {
-    --t: translateX(-74%) translateZ(-420px) rotateY(32deg);
-  }
-  .show--stage .show__phone[data-pos='back'] {
-    --t: translateZ(-600px);
-    z-index: 0;
-  }
-  @media (max-width: 699px) {
-    .show--stage .show__phone {
-      width: 84%;
-    }
-  }
-  @media (hover: hover) {
-    .show--stage .show__phone[data-pos='front']:hover .gal__shot::after {
-      opacity: 1;
-      transform: translateX(60%);
-      transition:
-        transform 1.1s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.2s ease;
-    }
-  }
-  /* Its words, all in one place, only the one in front's showing. */
-  .show__caps {
-    display: grid;
-    text-align: center;
-  }
-  .show__cap {
-    display: grid;
-    align-content: start;
-    justify-items: center;
-    gap: 4px;
-    grid-area: 1 / 1;
-    max-width: none;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(8px);
-    transition:
-      opacity 0.2s ease,
-      transform 0.2s ease,
-      visibility 0s 0.2s;
-  }
-  .show__cap.is-on {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-    transition:
-      opacity 0.45s ease 0.12s,
-      transform 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
-  }
-  .show__cap .show__title {
-    color: var(--ink);
-  }
-  .show__cap .show__line {
-    max-width: 62ch;
-    color: var(--ink-2);
-    text-wrap: balance;
-  }
-  /* The dock: all of them small, the one in front ringed. */
-  .show__dock {
-    display: grid;
-    gap: 10px;
-    grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr));
-    margin: 18px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-  @media (max-width: 699px) {
-    .show__dock {
-      gap: 8px;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  .show__thumb {
-    position: relative;
-    display: block;
-    width: 100%;
-    aspect-ratio: 1917 / 1077;
-    padding: 0;
-    border: 0;
-    border-radius: 8px;
-    background: #111;
-    box-shadow: 0 0 0 1px rgb(243 242 238 / 0.12);
-    cursor: pointer;
-    transition: translate 0.35s var(--ease-spring);
-  }
-  .show__thumb :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    object-fit: cover;
-    object-position: 50% 0;
-    opacity: 0.5;
-    transition: opacity 0.3s ease;
-  }
-  .show__thumb.is-on {
-    box-shadow:
-      0 0 0 2px #26272d,
-      0 0 0 4px var(--select);
-  }
-  .show__thumb.is-on :global(img) {
-    opacity: 1;
-  }
-  @media (hover: hover) {
-    .show__thumb:hover {
-      translate: 0 -4px;
-    }
-    .show__thumb:hover :global(img) {
-      opacity: 1;
-    }
-  }
-  .show__thumb:focus-visible {
-    outline: 2px solid var(--select);
-    outline-offset: 5px;
-  }
-  .show__thumb .show__bar {
-    left: 6px;
-    right: 6px;
-    bottom: 5px;
-    background: rgb(0 0 0 / 0.5);
-  }
-  .show__thumb.is-on .show__bar {
-    opacity: 1;
-  }
-  .show--stage .show__bar i {
-    background: rgb(var(--glow, var(--amber-rgb)));
-  }
-
-  /* As the tab shows, they come up together and fan out, the front one first. */
-  .show__deck:global(.is-gathered) .show__phone {
-    --t: translateY(36px) scale(0.9);
-    opacity: 0;
-    transition: none;
-  }
-  .show__deck:global(.is-fanning) .show__phone {
-    transition-delay: calc(var(--d, 0) * 110ms);
-  }
-
-  .show__list {
-    display: grid;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .show__item {
-    position: relative;
-    display: grid;
-    gap: 6px;
-    width: 100%;
-    padding: 16px 18px 20px;
-    border: 0;
-    border-radius: 18px;
-    background: transparent;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-  .show__item:hover {
-    background: rgb(243 242 238 / 0.035);
-  }
-  .show__item.is-on {
-    background: rgb(243 242 238 / 0.06);
-    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.08);
-  }
-  .show__item:focus-visible {
-    outline: 2px solid var(--select);
-    outline-offset: 2px;
-  }
-  .show__title {
-    color: var(--ink-2);
-    font-size: clamp(1.125rem, 1.5vw, 1.3125rem);
-    font-weight: 740;
-    letter-spacing: -0.015em;
-    line-height: 1.2;
-    transition: color 0.3s ease;
-  }
-  .show__line {
-    color: var(--ink-3);
-    line-height: 1.5;
-    transition: color 0.3s ease;
-  }
-  .show__item.is-on .show__title {
-    color: var(--ink);
-  }
-  .show__item.is-on .show__line {
-    color: var(--ink-2);
-  }
-  /* How long until the next one comes round. */
-  .show__bar {
-    position: absolute;
-    left: 18px;
-    right: 18px;
-    bottom: 9px;
-    height: 2px;
-    overflow: hidden;
-    border-radius: 2px;
-    background: rgb(243 242 238 / 0.08);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-  }
-  .show__item.is-on .show__bar {
-    opacity: 1;
-  }
-  .show__bar i {
-    display: block;
-    height: 100%;
-    background: rgb(var(--amber-rgb));
-    transform: scaleX(var(--p, 0));
-    transform-origin: left;
-  }
-  .show:global(.is-still) .show__bar {
-    display: none;
-  }
-
   /* ---------- The rest: tiles. ---------- */
   .gal__rest {
     margin-top: clamp(32px, 4vw, 52px);
   }
-  .show + .gal__rest {
+  :global(.show) + .gal__rest {
     padding-top: clamp(28px, 3.4vw, 40px);
     border-top: 1px solid rgb(243 242 238 / 0.08);
   }
@@ -718,55 +147,8 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
   .gal__tile--browser::after {
     display: none;
   }
-  .gal__bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 30px;
-    padding: 0 12px;
-    background: linear-gradient(180deg, #2a2b31, #222328);
-    border-bottom: 1px solid rgb(0 0 0 / 0.4);
-  }
-  .gal__bar i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: rgb(243 242 238 / 0.18);
-  }
-  .gal__url {
-    flex: 0 1 auto;
-    min-width: 0;
-    margin: 0 auto;
-    padding: 3px 14px;
-    overflow: hidden;
-    border-radius: 999px;
-    background: rgb(0 0 0 / 0.28);
-    color: var(--ink-3);
-    font-size: 0.75rem;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .gal__shot {
-    position: relative;
-    display: block;
-    aspect-ratio: 2556 / 1232;
-    overflow: hidden;
-    background: #111;
-  }
-  .gal__shot :global(img) {
-    object-position: 50% 0;
-  }
-  .gal__shot::after {
-    content: '';
-    position: absolute;
-    inset: -20% -60%;
-    background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.1) 50%, transparent 60%);
-    transform: translateX(-60%);
-    opacity: 0;
-    pointer-events: none;
-  }
   @media (hover: hover) {
-    .gal__tile--browser:hover .gal__shot::after {
+    .gal__tile--browser:hover :global(.gal__shot::after) {
       opacity: 1;
       transform: translateX(60%);
       transition:
@@ -809,13 +191,11 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
     cursor: zoom-in;
     transition: translate 0.35s var(--ease-spring);
   }
-  .gal--phone .gal__tile,
-  .gal--phone .gal__ghost {
+  .gal--phone .gal__tile {
     aspect-ratio: 1290 / 2796;
     border-radius: 16px;
   }
-  .gal--wide .gal__tile,
-  .gal--wide .gal__ghost {
+  .gal--wide .gal__tile {
     aspect-ratio: 16 / 10;
   }
   .gal__tile :global(img) {
@@ -870,255 +250,15 @@ const domain = p.link ? new URL(p.link).host.replace(/^www\./, '') : p.name;
     transform: none;
   }
 
-  /* Before the pictures come: the grid's shape in empty, dashed frames. */
-  .gal__ghost {
-    display: grid;
-    place-content: center;
-    justify-items: center;
-    gap: 8px;
-    border: 1px dashed rgb(243 242 238 / 0.16);
-    border-radius: 14px;
-    color: var(--ink-ghost);
-    font-size: 0.8125rem;
-    text-align: center;
-  }
-  .gal__ghost :global(svg) {
-    width: 22px;
-    height: 22px;
-    opacity: 0.7;
-  }
-  .gal--phone .gal__grid--ghost {
-    grid-template-columns: repeat(auto-fill, minmax(clamp(92px, 10vw, 128px), 1fr));
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .show__cap,
-    .show__cap.is-on,
-    .show__thumb,
-    .show__deck,
-    .show__phone,
-    .show__phone::after,
     .gal__tile,
     .gal__tile :global(img),
     .gal__peek {
       transition: none;
     }
   }
-
-  /* On a phone, everything stands in the middle (his ask). */
-  @media (max-width: 639px) {
-    .show__item {
-      text-align: center;
-    }
-  }
 </style>
 
 <script>
-  import { wireViewer } from '../scripts/viewer';
-
-  // Each gallery: its featured phones (swung round by a title, a phone behind, or by themselves
-  // every DWELL until the first real click), its tiles (easing in as they show), and the viewer
-  // every picture opens in, in the order they're shown.
-  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
-  const DWELL = 6000;
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((gal) => {
-    const items = Array.from(gal.querySelectorAll<HTMLAnchorElement>('[data-gal-item]'));
-    const viewerEl = gal.querySelector<HTMLElement>('[data-viewer]');
-    if (!viewerEl || !items.length) return;
-    const sheet = gal.closest('dialog');
-    const viewer = wireViewer(viewerEl, items, {
-      sheet,
-      onShut: (back) => {
-        // The one just looked at stays in front; back to what opened it (the phone in front, if it
-        // was a featured one).
-        if (back.dataset.showPhone !== undefined) choose(Number(back.dataset.showPhone));
-        (back.hasAttribute('data-show-phone') ? gal.querySelector<HTMLElement>('[data-pos="front"]') : back)?.focus({
-          preventScroll: true,
-        });
-      },
-    });
-
-    // ---------- The featured phones ----------
-    const showEl = gal.querySelector<HTMLElement>('[data-show]');
-    const deck = gal.querySelector<HTMLElement>('[data-show-deck]');
-    const phones = Array.from(gal.querySelectorAll<HTMLElement>('[data-show-phone]'));
-    const picks = Array.from(gal.querySelectorAll<HTMLButtonElement>('[data-show-pick]'));
-    const caps = Array.from(gal.querySelectorAll<HTMLElement>('[data-show-cap]'));
-    const onStage = !!showEl?.classList.contains('show--stage');
-    let front = 0;
-    let still = reduce();
-    let elapsed = 0;
-    let seen = false;
-    let hovering = false;
-    let dragged = false;
-    let raf = 0;
-    let last = 0;
-
-    const posOf = (i: number) => {
-      const n = phones.length;
-      const o = (i - front + n) % n;
-      if (o === 0) return 'front';
-      if (o === 1) return 'next';
-      if (o === n - 1) return 'prev';
-      if (onStage && o === 2) return 'next2';
-      return onStage && o === n - 2 ? 'prev2' : 'back';
-    };
-    const paint = () =>
-      picks.forEach((b, k) =>
-        b.querySelector<HTMLElement>('.show__bar i')?.style.setProperty('--p', k === front ? String(Math.min(1, elapsed / DWELL)) : '0'),
-      );
-    const choose = (i: number) => {
-      front = (i + phones.length) % phones.length;
-      phones.forEach((ph, k) => {
-        ph.dataset.pos = posOf(k);
-        ph.tabIndex = k === front ? 0 : -1;
-      });
-      picks.forEach((b, k) => {
-        b.classList.toggle('is-on', k === front);
-        b.setAttribute('aria-pressed', String(k === front));
-      });
-      caps.forEach((c, k) => c.classList.toggle('is-on', k === front));
-      elapsed = 0;
-      paint();
-    };
-    // The first real choice stops them going round by themselves, for good.
-    const stop = () => {
-      still = true;
-      showEl?.classList.add('is-still');
-      cancelAnimationFrame(raf);
-      raf = 0;
-    };
-    const tick = (now: number) => {
-      raf = 0;
-      if (still || !seen) return;
-      const dt = last ? Math.min(100, now - last) : 0;
-      last = now;
-      const resting = hovering || viewer.isOpen() || document.hidden || !!showEl?.contains(document.activeElement);
-      if (!resting) {
-        elapsed += dt;
-        if (elapsed >= DWELL) choose(front + 1);
-        else paint();
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    const run = () => {
-      if (still || raf) return;
-      last = 0;
-      raf = requestAnimationFrame(tick);
-    };
-
-    if (showEl && deck && phones.length) {
-      if (still) showEl.classList.add('is-still');
-      picks.forEach((b, i) =>
-        b.addEventListener('click', (e) => {
-          if (e.isTrusted) stop();
-          choose(i);
-        }),
-      );
-      showEl.addEventListener('pointerenter', () => (hovering = true));
-      showEl.addEventListener('pointerleave', () => {
-        hovering = false;
-        deck.style.setProperty('--rx', '0deg');
-        deck.style.setProperty('--ry', '0deg');
-      });
-      // On the stage the arrow keys go round too, and so does a swipe across it.
-      const stage = deck.parentElement;
-      if (onStage && stage) {
-        showEl.addEventListener('keydown', (e) => {
-          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-          e.preventDefault();
-          stop();
-          const docked = picks.includes(document.activeElement as HTMLButtonElement);
-          choose(front + (e.key === 'ArrowRight' ? 1 : -1));
-          (docked ? picks : phones)[front].focus({ preventScroll: true });
-        });
-        let from: number | null = null;
-        stage.addEventListener('pointerdown', (e) => (from = e.isPrimary ? e.clientX : null));
-        stage.addEventListener('pointercancel', () => (from = null));
-        stage.addEventListener('pointerup', (e) => {
-          if (from === null) return;
-          const dx = e.clientX - from;
-          from = null;
-          if (Math.abs(dx) < 40) return;
-          dragged = true;
-          setTimeout(() => (dragged = false), 60);
-          stop();
-          choose(front + (dx < 0 ? 1 : -1));
-        });
-      }
-      // The stage leans toward the pointer.
-      if (stage && matchMedia('(hover: hover) and (pointer: fine)').matches && !reduce()) {
-        let pending = 0;
-        stage.addEventListener('pointermove', (e) => {
-          if (pending) return;
-          pending = requestAnimationFrame(() => {
-            pending = 0;
-            const r = stage.getBoundingClientRect();
-            const x = (e.clientX - r.left) / r.width - 0.5;
-            const y = (e.clientY - r.top) / r.height - 0.5;
-            deck.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`);
-            deck.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`);
-          });
-        });
-      }
-      // Each time they come into view (the tab chosen, the sheet opened), they come up together
-      // and fan out, the one in front first.
-      new IntersectionObserver(
-        ([e]) => {
-          const was = seen;
-          seen = e.isIntersecting;
-          if (!seen || was) return;
-          if (!reduce()) {
-            phones.forEach((ph) => ph.style.setProperty('--d', ph.dataset.pos === 'front' ? '0' : '1'));
-            deck.classList.add('is-gathered');
-            void deck.offsetWidth;
-            deck.classList.remove('is-gathered');
-            deck.classList.add('is-fanning');
-            setTimeout(() => deck.classList.remove('is-fanning'), 1200);
-          }
-          run();
-        },
-        { threshold: 0.25 },
-      ).observe(deck);
-      sheet?.addEventListener('close', () => choose(0));
-    }
-
-    // ---------- Every picture opens the viewer; a phone behind comes round first ----------
-    items.forEach((item, i) =>
-      item.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (dragged) return;
-        const k = item.dataset.showPhone;
-        if (k !== undefined && Number(k) !== front) {
-          if (e.isTrusted) stop();
-          return choose(Number(k));
-        }
-        viewer.open(i);
-      }),
-    );
-
-    // ---------- The tiles ease in, one after another, as they come into view ----------
-    const grid = gal.querySelector<HTMLElement>('[data-gal-grid]');
-    if (grid) {
-      let shown = false;
-      new IntersectionObserver(
-        ([e]) => {
-          const was = shown;
-          shown = e.isIntersecting;
-          if (!shown || was || reduce()) return;
-          Array.from(grid.children).forEach((cell, k) =>
-            (cell as HTMLElement).animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], {
-              duration: 520,
-              delay: k * 45,
-              easing: EASE,
-              fill: 'backwards',
-            }),
-          );
-        },
-        { threshold: 0.15 },
-      ).observe(grid);
-    }
-  });
+  import '../scripts/gallery';
 </script>

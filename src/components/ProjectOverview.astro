@@ -1,0 +1,225 @@
+---
+// A project's Overview tab (ProjectSheet.astro): its objective, the problem it took on and how it solved it
+// where it has them, then why he built it, the reason he leads with set large and the rest under it.
+import Icon from './Icon.astro';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+const [lead, ...reasons] = p.motivation;
+---
+
+<div class="pov">
+  <article class="pov__card">
+    <div class="pov__top">
+      <span class="pov__icon"><Icon name="target" /></span>
+      <h5 class="pov__h">Objective</h5>
+    </div>
+    <p class="pov__statement">{p.objective}</p>
+  </article>
+  {
+    p.problem?.length && p.solution?.length ? (
+      <article class="pov__card">
+        <div class="pov__top">
+          <span class="pov__icon"><Icon name="lightbulb" /></span>
+          <h5 class="pov__h">Problem &amp; solution</h5>
+        </div>
+        <div class="pps">
+          <div class="pps__side">
+            <h6 class="pps__h">The problem</h6>
+            <ul class="dash-list pps__list">
+              {p.problem.map((x) => (
+                <li>{x}</li>
+              ))}
+            </ul>
+          </div>
+          <div class="pps__side pps__side--solve">
+            <h6 class="pps__h">The solution</h6>
+            <ul class="pps__list pps__list--solve">
+              {p.solution.map((x) => (
+                <li>
+                  <Icon name="check" />
+                  {x}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </article>
+    ) : null
+  }
+  <article class="pov__card">
+    <div class="pov__top">
+      <span class="pov__icon"><Icon name="heart" /></span>
+      <h5 class="pov__h">Why I built it</h5>
+    </div>
+    <p class="pov__statement">
+      <b>{lead.title}.</b> {lead.line}
+    </p>
+    {
+      reasons.length > 0 && (
+        <ul class="pov__reasons">
+          {reasons.map((r) => (
+            <li>
+              <b>{r.title}</b>
+              <span>{r.line}</span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </article>
+</div>
+
+<style>
+
+  /* Overview: its objective, then why he built it, each in a panel lit faintly from its top
+     corner (the transferable skills' kind), its glyph in a rounded tile beside its name; each
+     opens on a statement set large, and why he built it lists the rest of his reasons under it,
+     two across. */
+  .pov {
+    display: grid;
+    gap: clamp(12px, 1.6vw, 18px);
+  }
+  .pov__card {
+    display: grid;
+    align-content: start;
+    gap: clamp(14px, 1.8vw, 20px);
+    padding: clamp(20px, 2.8vw, 36px);
+    border-radius: 22px;
+    background:
+      radial-gradient(90% 120% at 0% 0%, rgb(var(--moon-rgb) / 0.1), transparent 62%),
+      rgb(243 242 238 / 0.035);
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.08),
+      inset 0 1px 0 rgb(243 242 238 / 0.1);
+  }
+  .pov__top {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pov__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgb(243 242 238 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.08);
+    color: var(--ink);
+  }
+  .pov__icon :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .pov__h {
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 780;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+  }
+  .pov__statement {
+    max-width: 62ch;
+    color: var(--ink-2);
+    font-size: clamp(1.1875rem, 1.7vw, 1.5rem);
+    letter-spacing: -0.01em;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  .pov__statement b {
+    color: var(--ink);
+    font-weight: 720;
+  }
+  .pov__reasons {
+    display: grid;
+    gap: 0 clamp(32px, 4vw, 56px);
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pov__reasons li {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 16px 0;
+    border-top: 1px solid rgb(243 242 238 / 0.1);
+  }
+  .pov__reasons b {
+    font-size: 1.0625rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .pov__reasons span {
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  @media (min-width: 760px) {
+    .pov__reasons {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* An odd one out at the end runs across both. */
+    .pov__reasons li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* Problem & solution: side by side from 760px, the solution's points each with a check. */
+  .pps {
+    display: grid;
+    gap: 24px clamp(32px, 4vw, 56px);
+  }
+  @media (min-width: 760px) {
+    .pps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .pps__h {
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: 720;
+    line-height: 1.3;
+  }
+  .pps__list {
+    margin-top: 12px;
+    line-height: 1.5;
+  }
+  .pps__list--solve {
+    display: grid;
+    gap: 10px;
+    padding: 0;
+    list-style: none;
+    color: var(--ink-2);
+  }
+  .pps__list--solve li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 10px;
+    align-items: start;
+  }
+  .pps__list--solve :global(svg) {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    color: var(--ink);
+  }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .pov__top {
+      flex-direction: column;
+    }
+    .pov__statement {
+      text-wrap: pretty;
+    }
+    .pps__list--solve li {
+      grid-template-columns: 1fr;
+      justify-items: center;
+    }
+  }
+</style>
+

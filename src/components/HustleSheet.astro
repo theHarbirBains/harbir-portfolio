@@ -1,166 +1,65 @@
 ---
 // A side hustle's sheet: what its card opens (a Sheet, growing out of the card and back into it:
-// PursuitCards.astro). His photo, or his video, stands down its left the full height of it, all of
-// it in view (his ask; one too wide to stand there shows its best part, site.ts `tall`), and beside
-// it its name and line (no glyph, his call), then what he does and what it's taught him, and its
-// links where it has any. On a narrow screen the photo comes first, whole. Personal training's and
-// Tutor's have tabs instead (CoachingTabs.astro, TutoringTabs.astro), and any sheet with tabs has
-// its photo tuck away once they're being looked through (a tab chosen, or the words scrolled),
-// leaving them the whole sheet, and comes back at the top. Guitar's
-// is a scene of its own, its photo and his videos together (GuitarScene.astro). One with only a glyph
-// has it across the top. A part Harbir hasn't sent yet is a marked "to fill in"
-// spot, never made-up text.
+// PursuitCards.astro). His photo stands down its left the full height of it, all of it in view (his
+// ask; one too wide to stand there shows its best part, hustles.ts `tall`), and beside it its name,
+// its line and its tabs (CoachingTabs.astro, TutoringTabs.astro). The photo tucks away once they're
+// being looked through (a tab chosen, or the words scrolled), leaving them the whole sheet, and
+// comes back at the top. On a narrow screen the photo comes first, whole. Guitar's is a scene of its
+// own instead, his photo and his videos together (GuitarScene.astro).
 import { Image } from 'astro:assets';
 import CoachingTabs from './CoachingTabs.astro';
 import Graphic from './Graphic.astro';
 import GuitarScene from './GuitarScene.astro';
-import Icon from './Icon.astro';
-import PursuitArt from './PursuitArt.astro';
 import Sheet from './Sheet.astro';
-import ToFill from './ToFill.astro';
 import TutoringTabs from './TutoringTabs.astro';
-import type { Story } from '../data/site';
+import type { Hustle } from '../data/site';
 
 interface Props {
-  story: Story;
+  story: Hustle;
   index: number;
 }
 const { story: s, index } = Astro.props;
+const { photo } = s;
 const titleId = `hsheet-${s.id}-title`;
-const { photo, video } = s;
-const tabbed = !!(s.coaching || s.tutoring);
-const side = !!(photo || video);
+const tabs = { base: `hsheet-${s.id}`, label: `${s.title}: what to see` };
 // Its picture's shape, and the shape it stands in beside the words.
-const whole = video?.ratio ?? (photo ? photo.src.width / photo.src.height : 1);
-const stands = photo?.tall?.ratio ?? whole;
-// As wide as the picture at the sheet's full height, and room for the words beside it (the sheet's
-// margins: Sheet.astro); tabs want more.
-const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 32px)) * ${stands.toFixed(4)} + 540px)` : '920px';
+const whole = photo.src.width / photo.src.height;
+const stands = photo.tall?.ratio ?? whole;
 ---
 
 {
   s.scene ? (
     <Sheet data-hsheet={index} aria-labelledby={titleId} width="1360px" class="hsheet--scene" inline>
-      <GuitarScene story={s} titleId={titleId} />
+      <GuitarScene story={s} scene={s.scene} titleId={titleId} />
     </Sheet>
   ) : (
-    <Sheet data-hsheet={index} aria-labelledby={titleId} width={width} class={side ? `hsheet--side ${tabbed ? 'hsheet--tabbed' : 'hsheet--short'}` : undefined} inline>
-      {
-        side ? (
-          <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck={tabbed ? true : undefined}>
-            <div class="hsheet__pic">
-              {video ? (
-                <>
-                  <img src={video.poster} alt="" class="hsheet__ground" loading="lazy" />
-                  <video class="hsheet__whole" src={video.src} poster={video.poster} aria-label={`Harbir: ${s.title.toLowerCase()}`} muted loop playsinline preload="none" disablepictureinpicture data-part-video />
-                </>
-              ) : photo?.words ? (
-                <Graphic src={photo.src} alt={photo.words.alt} share={photo.words.share} middle={photo.words.middle} sizes="(min-width: 860px) 90vw, 100vw" />
-              ) : (
-                photo && (
-                  <>
-                    <Image src={photo.src} alt="" widths={[200]} class="hsheet__ground" />
-                    <Image
-                      src={photo.src}
-                      alt={`Harbir: ${s.title.toLowerCase()}`}
-                      widths={photo.tall ? [800, 1200, 1670] : [400, 600]}
-                      sizes={photo.tall ? '(min-width: 860px) 170svh, 100vw' : '(min-width: 860px) 60vw, 100vw'}
-                      class:list={['hsheet__whole', { 'hsheet__whole--part': photo.tall }]}
-                      style={photo.tall && `object-position: ${photo.tall.focus}`}
-                    />
-                  </>
-                )
-              )}
-            </div>
-          </div>
-        ) : (
-          <div class="hsheet__art">
-            <PursuitArt story={s} sizes="(min-width: 980px) 920px, 96vw" />
-          </div>
-        )
-      }
+    <Sheet data-hsheet={index} aria-labelledby={titleId} width="1320px" class="hsheet--side hsheet--tabbed" inline>
+      <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck>
+        <div class="hsheet__pic">
+          {photo.words ? (
+            <Graphic src={photo.src} alt={photo.words.alt} share={photo.words.share} middle={photo.words.middle} sizes="(min-width: 860px) 90vw, 100vw" />
+          ) : (
+            <>
+              <Image src={photo.src} alt="" widths={[200]} class="hsheet__ground" />
+              <Image src={photo.src} alt={`Harbir: ${s.title.toLowerCase()}`} widths={[400, 600]} sizes="(min-width: 860px) 60vw, 100vw" class="hsheet__whole" />
+            </>
+          )}
+        </div>
+      </div>
 
       <div class="hsheet__content" data-sheet-content>
         <header class="hsheet__head">
           <h3 class="hsheet__name" id={titleId}>{s.title}</h3>
           <p class="hsheet__line">{s.summary}</p>
         </header>
-
-        {
-          s.coaching ? (
-            <CoachingTabs coaching={s.coaching} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
-          ) : s.tutoring ? (
-            <TutoringTabs tutoring={s.tutoring} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
-          ) : (
-            <div class="hsheet__cols">
-              <section>
-                <h4 class="hsheet__h">What I do</h4>
-                {
-                  s.did.length ? (
-                    <ul class="dash-list hsheet__list">
-                      {s.did.map((d) => (
-                        <li>{d}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <ToFill label={`What you do for ${s.title.toLowerCase()}`} />
-                  )
-                }
-              </section>
-              <section>
-                <h4 class="hsheet__h">What I’ve learned</h4>
-                {
-                  s.learned.length ? (
-                    <ul class="dash-list hsheet__list">
-                      {s.learned.map((d) => (
-                        <li>{d}</li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <ToFill label={`What ${s.title.toLowerCase()} has taught you`} />
-                  )
-                }
-              </section>
-            </div>
-          )
-        }
-
-        {
-          s.links && s.links.length > 0 && (
-            <ul class="hsheet__links">
-              {s.links.map((l) => (
-                <li>
-                  <a class="arrow-link" href={l.href} rel="noopener" target="_blank">
-                    {l.label}
-                    <Icon name="arrow-up-right" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          )
-        }
-        {s.links && s.links.length === 0 && <div class="hsheet__links"><ToFill label={`Links for ${s.title.toLowerCase()}: pages, socials or sites`} /></div>}
+        {s.coaching && <CoachingTabs coaching={s.coaching} {...tabs} />}
+        {s.tutoring && <TutoringTabs tutoring={s.tutoring} {...tabs} />}
       </div>
     </Sheet>
   )
 }
 
 <style>
-  /* Its picture across the top, settling into the sheet. */
-  .hsheet__art {
-    position: relative;
-    height: clamp(180px, 32vh, 300px);
-    overflow: hidden;
-    border-radius: 26px 26px 0 0;
-  }
-  .hsheet__art::after {
-    content: '';
-    position: absolute;
-    inset: auto 0 0;
-    height: 46%;
-    background: linear-gradient(180deg, transparent, rgb(36 37 43 / 0.94));
-    pointer-events: none;
-  }
   .hsheet__content {
     --words-pad: clamp(20px, 4vw, 48px);
     container: words / inline-size;
@@ -182,37 +81,6 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
     color: var(--ink-2);
     font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
     font-weight: 520;
-  }
-  .hsheet__cols {
-    display: grid;
-    gap: 28px 40px;
-    margin-top: clamp(26px, 3.4vw, 40px);
-    padding-top: clamp(24px, 3vw, 36px);
-    border-top: 1px solid rgb(243 242 238 / 0.08);
-  }
-  .hsheet__h {
-    margin-bottom: 14px;
-    font-size: 1.1875rem;
-    font-weight: 760;
-    letter-spacing: -0.01em;
-  }
-  .hsheet__list {
-    gap: 10px;
-    color: var(--ink-2);
-  }
-  .hsheet__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 24px;
-    margin: clamp(24px, 3vw, 36px) 0 0;
-    padding: clamp(22px, 2.6vw, 30px) 0 0;
-    border-top: 1px solid rgb(243 242 238 / 0.08);
-    list-style: none;
-  }
-  @container words (min-width: 620px) {
-    .hsheet__cols {
-      grid-template-columns: 1fr 1fr;
-    }
   }
 
   /* His photo whole, down the left the full height of the sheet, staying put while its words
@@ -246,9 +114,6 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
   }
   .hsheet__photo :global(.hsheet__whole) {
     object-fit: contain;
-  }
-  .hsheet__photo :global(.hsheet__whole--part) {
-    object-fit: cover;
   }
   @media (min-width: 860px) {
     :global(html.js) .hsheet--side :global(.sheet__frame),
@@ -302,12 +167,6 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
     .hsheet--side .hsheet__content {
       --words-pad: clamp(26px, 3vw, 46px);
     }
-    /* The short ones stand in the middle of the sheet's height, beside the photo. */
-    :global(html.js) .hsheet--short .hsheet__content {
-      display: grid;
-      align-content: safe center;
-      min-height: 100cqh;
-    }
     /* Clear of the close button. */
     .hsheet--side .hsheet__head {
       padding-right: 40px;
@@ -328,81 +187,9 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
     .hsheet__head {
       justify-items: center;
     }
-    .hsheet__links {
-      justify-content: center;
-    }
   }
 </style>
 
 <script>
-  // His photo tucks away as its sheet's tabs are looked through: a tab chosen, or the words
-  // scrolled. The words take the whole sheet, gliding over to where the photo was; back at the top
-  // of the sheet, scrolled up to, it returns. Each time the sheet opens it's there again.
-  document.querySelectorAll<HTMLElement>('[data-tuck]').forEach((photo) => {
-    const sheet = photo.closest('dialog');
-    const panel = sheet?.querySelector<HTMLElement>('[data-sheet-panel]');
-    const words = sheet?.querySelector<HTMLElement>('[data-sheet-content]');
-    const tabs = sheet?.querySelector<HTMLElement>('[data-ptabs]');
-    if (!sheet || !panel || !words) return;
-    // Beside the words only from here up (the styles); on a narrow screen it scrolls away by itself.
-    const beside = matchMedia('(min-width: 860px)');
-    let tucked = false;
-    let changed = 0;
-    let last = 0;
-
-    const tuck = (on: boolean) => {
-      if (on === tucked || (on && !beside.matches)) return;
-      const from = words.getBoundingClientRect().left;
-      tucked = on;
-      changed = performance.now();
-      // Always something to scroll, so there's a way back up to the photo.
-      if (on && tabs) tabs.style.minHeight = `${panel.clientHeight - 60}px`;
-      sheet.classList.toggle('is-tucked', on);
-      const dx = from - words.getBoundingClientRect().left;
-      last = panel.scrollTop;
-      if (!dx || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      words.animate(
-        [
-          { transform: `translateX(${dx}px)`, opacity: 0 },
-          { opacity: 1, offset: 0.7 },
-          { transform: 'none', opacity: 1 },
-        ],
-        { duration: 620, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
-      );
-    };
-
-    // Before the tab itself answers (SheetTabs.astro), so it measures the sheet as it will be.
-    tabs?.addEventListener(
-      'click',
-      (e) => {
-        if ((e.target as Element).closest('[data-ptab]')) tuck(true);
-      },
-      { capture: true },
-    );
-    tabs?.addEventListener(
-      'keydown',
-      (e) => {
-        if ((e.target as Element).closest('[data-ptab]') && /^(Arrow(Left|Right)|Home|End)$/.test(e.key)) tuck(true);
-      },
-      { capture: true },
-    );
-    panel.addEventListener(
-      'scroll',
-      () => {
-        const y = panel.scrollTop;
-        const up = y < last;
-        last = y;
-        if (performance.now() - changed < 700) return;
-        if (!tucked && y > 48) tuck(true);
-        else if (tucked && up && y < 4) tuck(false);
-      },
-      { passive: true },
-    );
-    beside.addEventListener('change', () => tuck(false));
-    sheet.addEventListener('close', () => {
-      tucked = false;
-      last = 0;
-      sheet.classList.remove('is-tucked');
-    });
-  });
+  import '../scripts/tuck';
 </script>

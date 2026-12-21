@@ -4,93 +4,67 @@
 // The job's picture across its top, its mark, the place, the role, when and where and its line;
 // then his responsibilities, then the skills he used on that job (chips); then, in a panel of
 // their own so they never read as more of the list, his transferable skills: each a card with its
-// glyph, its name and how it helps him bring someone's vision to life through tech. A part Harbir
-// hasn't sent yet is a marked "to fill in" spot.
-import { orgName, type Story } from '../data/site';
+// glyph, its name and how it helps him bring someone's vision to life through tech.
+import type { Job } from '../data/site';
 import Sheet from './Sheet.astro';
-import ToFill from './ToFill.astro';
 import Icon from './Icon.astro';
 import JobArt from './JobArt.astro';
 import JobMark from './JobMark.astro';
 import JobMeta from './JobMeta.astro';
 
 interface Props {
-  job: Story;
+  job: Job;
   index: number;
-  kind: string;
 }
-const { job: j, index, kind } = Astro.props;
-const name = orgName(j);
+const { job: j, index } = Astro.props;
 const titleId = `sheet-${j.id}-title`;
 const carryId = `sheet-${j.id}-carry`;
 ---
 
 <Sheet data-sheet={index} aria-labelledby={titleId} inline>
   <div class="sheet__art">
-    <JobArt kind={kind} photo={j.photo} />
+    <JobArt photo={j.photo} />
   </div>
 
   <div class="sheet__content" data-sheet-content>
     <header class="sheet__head">
-      <JobMark kind={kind} class="sheet__mark" />
-      <h3 class="sheet__name" id={titleId}>{name}</h3>
+      <JobMark job={j.id} class="sheet__mark" />
+      <h3 class="sheet__name" id={titleId}>{j.org}</h3>
       <p class="sheet__role">{j.title}</p>
-      {j.dates ? <JobMeta dates={j.dates} place={j.place} /> : <ToFill inline label={`When you were at ${name}, and where`} />}
+      <JobMeta dates={j.dates} place={j.place} />
       <p class="sheet__summary">{j.summary}</p>
     </header>
 
     <section class="sheet__part">
       <h4 class="sheet__h">Responsibilities</h4>
-      {
-        j.did.length ? (
-          <ul class="dash-list sheet__list">
-            {j.did.map((d) => (
-              <li>{d}</li>
-            ))}
-          </ul>
-        ) : (
-          <ToFill label={`Your responsibilities at ${name}`} />
-        )
-      }
+      <ul class="dash-list sheet__list">
+        {j.did.map((d) => <li>{d}</li>)}
+      </ul>
     </section>
 
     <section class="sheet__part">
       <h4 class="sheet__h">Skills</h4>
-      {
-        j.skills && j.skills.length ? (
-          <ul class="sheet__chips">
-            {j.skills.map((s) => (
-              <li class="chip">{s}</li>
-            ))}
-          </ul>
-        ) : (
-          <ToFill label={`The skills you used at ${name}`} />
-        )
-      }
+      <ul class="sheet__chips">
+        {j.skills.map((s) => <li class="chip">{s}</li>)}
+      </ul>
     </section>
 
     <section class="carry" aria-labelledby={carryId}>
       <h4 class="sheet__h" id={carryId}>Transferable skills</h4>
       <p class="carry__sub">And how each helps me bring someone’s vision to life through tech.</p>
-      {
-        j.transferable && j.transferable.length ? (
-          <ul class="carry__grid">
-            {j.transferable.map((t) => (
-              <li class="carry__card">
-                <span class="carry__icon">
-                  <Icon name={t.icon} />
-                </span>
-                <b class="carry__name">{t.skill}</b>
-                <span class="carry__how">{t.how}</span>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <ToFill
-            label={`What carries over from ${name}, and how each skill helps bring someone’s vision to life through tech`}
-          />
-        )
-      }
+      <ul class="carry__grid">
+        {
+          j.transferable.map((t) => (
+            <li class="carry__card">
+              <span class="carry__icon">
+                <Icon name={t.icon} />
+              </span>
+              <b class="carry__name">{t.skill}</b>
+              <span class="carry__how">{t.how}</span>
+            </li>
+          ))
+        }
+      </ul>
     </section>
   </div>
 </Sheet>

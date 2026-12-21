@@ -46,8 +46,6 @@
   --line: #38383d;
   /* Floating controls (the menu pill) sit one step above the tiles */
   --float: #2c2c30;
-  --float-hover: #36363b;
-  --float-line: #404046;
   /* Ink */
   --ink: #f3f2ee;
   --ink-2: #b0b0b9;
@@ -58,26 +56,15 @@
   --select-fill-hover: #4d68f2;
   /* The blue lit from above: the top of a primary button's gradient. */
   --select-fill-top: #5a74f6;
-  /* Film grain, laid over gradients so they don't read flat and digital. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* The floating material: the pill nav and the glass buttons. */
   --glass: rgb(44 44 48 / 0.72);
   --glass-hover: rgb(60 60 66 / 0.78);
   /* Highlighter */
   --yellow: #f2d64b;
-  --on-yellow: #141411;
   /* Progresso's own ground and amber, for its card, sticker and picture */
   --progresso: #12110f;
-  --progresso-tile: #1a1815;
   --amber-rgb: 232 160 72;
-  /* Faint figures: still 4.5:1 on a tile */
-  --ink-ghost: #8e8e98;
-  /* Strong rules inside sketches */
-  --rule-strong: #4a4a52;
-  --win: #333a6c;
   /* Paper, and the ink on it */
-  --paper-3: #f6f1e6;
-  --paper-ink: #26241f;
   /* A light blue for tints (a count that changes flashes in it) */
   --blueprint-ink-rgb: 150 172 255;
   /* Moonlight: the hero's night scene and the light it puts on him. */
@@ -89,7 +76,6 @@
   --gutter: clamp(20px, 4vw, 56px);
   --max: 1440px;
   --r-tile: 22px;
-  --r-field: 12px;
   /* Motion: entrances settle, state changes ease both ways; springs only for small confirmations */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -97,7 +83,6 @@
   --ease-liquid: cubic-bezier(0.45, 0, 0.1, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --d-enter: 0.75s;
-  --d-state: 0.4s;
   --d-press: 0.1s;
 
   color-scheme: dark;
@@ -450,7 +435,6 @@ a {
   right: -5px;
   bottom: -5px;
 }
-.layer-tag,
 .frame__tag,
 .sel__tag {
   padding: 3px 7px 4px;
@@ -545,26 +529,6 @@ a {
   width: 7px;
   height: 1.5px;
   background: var(--ink-3);
-}
-
-.arrow-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45em;
-  color: var(--select);
-  font-weight: 620;
-  text-decoration: none;
-}
-.arrow-link svg {
-  width: 1em;
-  height: 1em;
-  transition: transform 0.35s var(--ease-spring);
-}
-.arrow-link:hover svg {
-  transform: translateX(4px);
-}
-.arrow-link:hover {
-  text-decoration: underline;
 }
 
 /* A sliding highlight that stretches as it goes (scripts/pill.ts sets its edges and timing). */

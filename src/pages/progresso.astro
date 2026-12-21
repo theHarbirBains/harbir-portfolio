@@ -5,7 +5,7 @@ import Frame from '../components/Frame.astro';
 import Icon from '../components/Icon.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import pMark from '../assets/progresso-p.png';
-import { person, progresso } from '../data/site';
+import { person, progressoFacts } from '../data/site';
 
 // Each decision is one Progresso ships, and the reason it was made.
 const groups = [
@@ -117,8 +117,8 @@ const hood = [
 const facts = [
   { k: 'Role', v: 'Founder & developer' },
   { k: 'Platforms', v: 'iPhone and Android' },
-  { k: 'Status', v: `${progresso.status}, in TestFlight` },
-  { k: 'Timeline', v: progresso.since },
+  { k: 'Status', v: `${progressoFacts.status}, in TestFlight` },
+  { k: 'Timeline', v: progressoFacts.since },
 ];
 ---
 
@@ -236,7 +236,7 @@ const facts = [
             }
           </ul>
           <ul class="stack" aria-label="Built with">
-            {progresso.stack.map((s) => <li class="chip">{s}</li>)}
+            {progressoFacts.stack.map((s) => <li class="chip">{s}</li>)}
           </ul>
         </div>
       </div>

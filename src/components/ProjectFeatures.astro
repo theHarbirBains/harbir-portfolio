@@ -1,0 +1,207 @@
+---
+// A project's Features tab (ProjectSheet.astro): its key features as cards, then more it does and what's
+// next for it, where it has them.
+import Icon from './Icon.astro';
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+---
+
+<ul class="pfeat" data-stagger>
+  {
+    p.features.map((f) => (
+      <li class="pfeat__card">
+        <span class="pfeat__mark" aria-hidden="true">
+          <Icon name={f.icon} />
+        </span>
+        <div class="pfeat__top">
+          <span class="pfeat__icon">
+            <Icon name={f.icon} />
+          </span>
+          <h5 class="pfeat__name">{f.name}</h5>
+        </div>
+        <ul class="pfeat__points">
+          {f.points.map((pt) => (
+            <li>{pt}</li>
+          ))}
+        </ul>
+      </li>
+    ))
+  }
+</ul>
+{
+  p.more && p.more.length > 0 && (
+    <div class="pmore">
+      <h5 class="pmore__h">More in {p.name}</h5>
+      <ul class="pmore__list">
+        {p.more.map((m) => (
+          <li class="chip">{m}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+{
+  p.next && p.next.length > 0 && (
+    <div class="pmore">
+      <h5 class="pmore__h">What’s next</h5>
+      <ul class="pmore__list">
+        {p.next.map((m) => (
+          <li class="chip">{m}</li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+<style>
+
+  /* Features: a card for each key feature, two across, each in a panel lit faintly from its top
+     corner with its glyph in a rounded tile beside its name, its glyph again large and faint in
+     its corner, and its points under it, each with a short amber stroke (Progresso's). */
+  .pfeat {
+    display: grid;
+    gap: clamp(12px, 1.6vw, 18px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .pfeat {
+      grid-template-columns: 1fr 1fr;
+    }
+    /* An odd one out at the end runs across both. */
+    .pfeat__card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  .pfeat__card {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    overflow: hidden;
+    padding: clamp(20px, 2.6vw, 30px);
+    border-radius: 22px;
+    background:
+      radial-gradient(90% 120% at 0% 0%, rgb(var(--moon-rgb) / 0.1), transparent 62%),
+      rgb(243 242 238 / 0.035);
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.08),
+      inset 0 1px 0 rgb(243 242 238 / 0.1);
+  }
+  .pfeat__mark {
+    position: absolute;
+    right: -30px;
+    bottom: -36px;
+    width: 150px;
+    height: 150px;
+    color: rgb(var(--amber-rgb) / 0.06);
+    transform: rotate(-12deg);
+    pointer-events: none;
+  }
+  .pfeat__mark :global(svg) {
+    width: 100%;
+    height: 100%;
+    stroke-width: 1.25;
+  }
+  .pfeat__top {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pfeat__icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: rgb(var(--amber-rgb) / 0.12);
+    box-shadow: inset 0 0 0 1px rgb(var(--amber-rgb) / 0.22);
+    color: rgb(var(--amber-rgb));
+  }
+  .pfeat__icon :global(svg) {
+    width: 22px;
+    height: 22px;
+  }
+  .pfeat__name {
+    font-size: clamp(1.1875rem, 1.7vw, 1.4375rem);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .pfeat__points {
+    position: relative;
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pfeat__points li {
+    position: relative;
+    padding-left: 20px;
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .pfeat__points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.72em;
+    width: 9px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgb(var(--amber-rgb));
+  }
+
+  /* More it does: chips under the cards. */
+  .pmore {
+    margin-top: clamp(28px, 3.4vw, 40px);
+  }
+  .pmore__h {
+    font-size: clamp(1.1875rem, 1.6vw, 1.375rem);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .pmore__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .pmore__list {
+    margin-top: 14px;
+  }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .pmore__list {
+      justify-content: center;
+    }
+    .pfeat__top {
+      flex-direction: column;
+    }
+    .pfeat__points li {
+      padding-left: 0;
+    }
+    .pfeat__points li::before {
+      position: static;
+      display: block;
+      width: 18px;
+      margin: 0 auto 10px;
+    }
+    .pfeat__points li:first-child::before {
+      display: none;
+    }
+  }
+</style>
+

@@ -1,0 +1,70 @@
+---
+// A website's picture in a browser window: its three dots, its address, and the picture (the slot).
+interface Props {
+  address: string;
+}
+const { address } = Astro.props;
+---
+
+<span class="gal__bar" aria-hidden="true">
+  <i></i>
+  <i></i>
+  <i></i>
+  <span class="gal__url">{address}</span>
+</span>
+<span class="gal__shot"><slot /></span>
+
+<style>
+  .gal__bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    background: linear-gradient(180deg, #2a2b31, #222328);
+    border-bottom: 1px solid rgb(0 0 0 / 0.4);
+  }
+
+  .gal__bar i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgb(243 242 238 / 0.18);
+  }
+
+  .gal__url {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 3px 14px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.28);
+    color: var(--ink-3);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .gal__shot {
+    position: relative;
+    display: block;
+    aspect-ratio: 2556 / 1232;
+    overflow: hidden;
+    background: #111;
+  }
+
+  .gal__shot :global(img) {
+    object-position: 50% 0;
+  }
+
+  .gal__shot::after {
+    content: '';
+    position: absolute;
+    inset: -20% -60%;
+    background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.1) 50%, transparent 60%);
+    transform: translateX(-60%);
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>

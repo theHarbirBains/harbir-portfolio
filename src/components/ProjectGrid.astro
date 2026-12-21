@@ -241,54 +241,10 @@ import { projects } from '../data/site';
 </style>
 
 <script>
-  import { prefersReducedMotion } from '../scripts/frame';
-  import { closeSheet, openSheet, wireSheet } from '../scripts/sheet';
+  import { cardsOpenSheets } from '../scripts/sheet';
 
-  // A tile opens its project's sheet, growing out of the tile and shrinking back into it.
-  document.querySelectorAll<HTMLElement>('[data-projects]').forEach((root) => {
-    const reduce = prefersReducedMotion();
-    const tiles = Array.from(root.querySelectorAll<HTMLElement>('[data-ptile]'));
-    const sheets = Array.from(root.querySelectorAll<HTMLDialogElement>('[data-psheet]'));
-    let open = -1;
-    const close = () => {
-      if (open !== -1) closeSheet(sheets[open], tiles[open].getBoundingClientRect(), reduce);
-    };
-    sheets.forEach((sheet) => wireSheet(sheet, close, () => (open = -1)));
-    tiles.forEach((t, i) =>
-      // (The whole tile, not only its name, which the button's own click reaches too.)
-      t.addEventListener('click', () => {
-        if (open !== -1 || !sheets[i]) return;
-        open = i;
-        openSheet(sheets[i], t.getBoundingClientRect(), reduce);
-      }),
-    );
-  });
-
-  // StockFlow's sketch, alive: every few seconds an order goes out and a count drops, a count
-  // under its line is marked Low, and a low one is restocked a little later. Sample data only
-  // (its sheet says so). Only while it's on screen, and never under Reduce Motion.
-  document.querySelectorAll<HTMLElement>('[data-stock]').forEach((stock) => {
-    if (prefersReducedMotion()) return;
-    const rows = Array.from(stock.querySelectorAll<HTMLElement>('[data-item]'));
-    let seen = false;
-    new IntersectionObserver(([e]) => (seen = e.isIntersecting), { threshold: 0.4 }).observe(stock);
-    const set = (row: HTMLElement, n: number) => {
-      const b = row.querySelector('b');
-      if (!b) return;
-      b.textContent = String(n);
-      row.classList.toggle('is-low', n < Number(row.dataset.low));
-      row.classList.remove('is-tick');
-      void row.offsetWidth;
-      row.classList.add('is-tick');
-      setTimeout(() => row.classList.remove('is-tick'), 380);
-    };
-    setInterval(() => {
-      if (!seen || document.hidden || stock.offsetParent === null) return;
-      const low = rows.find((r) => r.classList.contains('is-low') && Math.random() < 0.35);
-      if (low) return set(low, Number(low.dataset.restock));
-      const row = rows[Math.floor(Math.random() * rows.length)];
-      const n = Number(row.querySelector('b')?.textContent ?? 0);
-      set(row, Math.max(0, n - 1 - Math.floor(Math.random() * 3)));
-    }, 2600);
-  });
+  // (The whole tile opens its sheet, not only its name, which the button's own click reaches too.)
+  document.querySelectorAll<HTMLElement>('[data-projects]').forEach((root) =>
+    cardsOpenSheets(Array.from(root.querySelectorAll<HTMLElement>('[data-ptile]')), Array.from(root.querySelectorAll<HTMLDialogElement>('[data-psheet]'))),
+  );
 </script>

@@ -6,7 +6,8 @@
 // Its parts: [data-sheet-frame] grows, [data-sheet-content] holds its words, [data-sheet-panel]
 // scrolls, [data-close] closes it.
 
-const GROW = 'cubic-bezier(0.16, 1, 0.3, 1)';
+import { EASE_OUT, prefersReducedMotion } from './frame';
+
 const SHRINK = 'cubic-bezier(0.65, 0, 0.35, 1)';
 const SHRINK_MS = 380;
 
@@ -28,12 +29,12 @@ export function openSheet(sheet: HTMLDialogElement, from: DOMRect, reduce: boole
   if (reduce || !frame) return;
   frame.animate([{ transform: onto(frame.getBoundingClientRect(), from), opacity: 0.5 }, { transform: 'none', opacity: 1 }], {
     duration: 560,
-    easing: GROW,
+    easing: EASE_OUT,
   });
   part(sheet, 'content')?.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], {
     duration: 420,
     delay: 220,
-    easing: GROW,
+    easing: EASE_OUT,
     fill: 'backwards',
   });
 }
@@ -88,4 +89,22 @@ export function wireSheet(sheet: HTMLDialogElement, close: () => void, onClosed?
     document.documentElement.classList.remove('has-sheet');
     onClosed?.();
   });
+}
+
+/** Cards that each open their own sheet (the first card the first sheet, and so on), growing out of
+ *  the card and shrinking back into it. */
+export function cardsOpenSheets(cards: HTMLElement[], sheets: HTMLDialogElement[]) {
+  const reduce = prefersReducedMotion();
+  let open = -1;
+  const close = () => {
+    if (open !== -1) closeSheet(sheets[open], cards[open].getBoundingClientRect(), reduce);
+  };
+  sheets.forEach((sheet) => wireSheet(sheet, close, () => (open = -1)));
+  cards.forEach((card, i) =>
+    card.addEventListener('click', () => {
+      if (open !== -1 || !sheets[i]) return;
+      open = i;
+      openSheet(sheets[i], card.getBoundingClientRect(), reduce);
+    }),
+  );
 }

@@ -1,31 +1,27 @@
 ---
 // His jobs as a carousel: the job in front, the ones either side turned away in depth behind it.
-// Each card is a picture of the job (its photo, or a drawing of the work: JobArt.astro), a small
+// Each card is a picture of the job (its photo: JobArt.astro), a small
 // mark of it, the place, the role, when and where, and one line on it. Choosing a card (a click or tap,
 // or, from the keyboard, its unseen open button) opens its sheet over the whole screen, growing out of the card (JobSheet.astro):
 // his responsibilities there, and the skills he used and gained. They go round by themselves
 // every 6s (the dot in front filling as the next comes), resting while you point at them, tab
 // through them, have one open, or have them off screen; the dots, a swipe or the arrow keys bring
-// another to the front any time (scripts/carousel.ts). A part Harbir hasn't sent yet is a marked
-// "to fill in" spot, never made-up text.
+// another to the front any time (scripts/carousel.ts).
 //
 // Motion: the cards glide round as one (0.7s, easing out), and the picture in front moves gently
 // while it's on screen. Only transforms and opacity move; under Reduce Motion they change places
 // at once and the pictures rest.
-import { orgName as name, type Story } from '../data/site';
-import ToFill from './ToFill.astro';
+import type { Job } from '../data/site';
 import JobArt from './JobArt.astro';
 import JobMark from './JobMark.astro';
 import JobMeta from './JobMeta.astro';
 import JobSheet from './JobSheet.astro';
 
 interface Props {
-  jobs: Story[];
+  jobs: Job[];
 }
 const { jobs } = Astro.props;
 const n = jobs.length;
-// The drawing (and mark) for each job, by what the work was; a job without one of its own gets stars.
-const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.id) ? j.id : 'stars');
 ---
 
 <div class="jobs" data-carousel aria-roledescription="carousel" aria-label="Jobs">
@@ -36,21 +32,21 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
           class="job"
           data-job={i}
           data-pos={i === 0 ? 'active' : i === 1 ? 'next' : i === n - 1 ? 'prev' : 'away'}
-          data-layer={name(j)}
+          data-layer={j.org}
           aria-roledescription="slide"
-          aria-label={`${i + 1} of ${n}: ${name(j)}`}
+          aria-label={`${i + 1} of ${n}: ${j.org}`}
         >
           <div class="job__art">
-            <JobArt kind={kind(j)} photo={j.photo} />
+            <JobArt photo={j.photo} />
           </div>
 
           <div class="job__body">
-            <JobMark kind={kind(j)} class="job__mark" />
-            <h3 class="job__name">{name(j)}</h3>
+            <JobMark job={j.id} class="job__mark" />
+            <h3 class="job__name">{j.org}</h3>
             <p class="job__role">{j.title}</p>
-            {j.dates ? <JobMeta dates={j.dates} place={j.place} size="card" /> : <ToFill inline label={`When you were at ${name(j)}, and where`} />}
+            <JobMeta dates={j.dates} place={j.place} size="card" />
             <p class="job__summary">{j.summary}</p>
-            <button class="job__open" type="button" data-open={i} aria-label={`Open ${name(j)}: responsibilities and skills`} />
+            <button class="job__open" type="button" data-open={i} aria-label={`Open ${j.org}: responsibilities and skills`} />
           </div>
         </article>
       ))
@@ -65,7 +61,7 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
             class="jobs__dot"
             type="button"
             data-go={i}
-            aria-label={`Show ${name(j)}`}
+            aria-label={`Show ${j.org}`}
             aria-current={i === 0 ? 'true' : undefined}
           />
         ))
@@ -74,7 +70,7 @@ const kind = (j: Story) => (['inetcom', 'rahimstudios', 'shoppers'].includes(j.i
   </div>
   <p class="visually-hidden" aria-live="polite" data-status></p>
 
-  {jobs.map((j, i) => <JobSheet job={j} index={i} kind={kind(j)} />)}
+  {jobs.map((j, i) => <JobSheet job={j} index={i} />)}
 </div>
 
 <script>

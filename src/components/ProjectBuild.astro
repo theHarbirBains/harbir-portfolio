@@ -1,0 +1,235 @@
+---
+// A project's Build tab (ProjectSheet.astro): what it's built with, in groups, how it came together and
+// its challenges where it has them, and what he learned.
+import type { Project } from '../data/site';
+
+interface Props {
+  project: Project;
+}
+const { project: p } = Astro.props;
+---
+
+<section class="pbuild">
+  <h5 class="pbuild__h">Built with</h5>
+  <dl class="pstack">
+    {
+      p.stack.map((g) => (
+        <div class="pstack__row">
+          <dt>{g.group}</dt>
+          <dd>
+            <ul class="pstack__chips">
+              {g.items.map((it) => (
+                <li class="chip">{it}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+{
+  p.process && p.process.length > 0 && (
+    <section class="pbuild pbuild--next">
+      <h5 class="pbuild__h">Process</h5>
+      <ol class="pproc" data-stagger>
+        {p.process.map((st, k) => (
+          <li>
+            <span class="pproc__n tnum" aria-hidden="true">
+              {String(k + 1).padStart(2, '0')}
+            </span>
+            <b class="pproc__step">{st.step}</b>
+            <ul class="dash-list pproc__points">
+              {st.points.map((pt) => (
+                <li>{pt}</li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+{
+  p.challenges && p.challenges.length > 0 && (
+    <section class="pbuild pbuild--next">
+      <h5 class="pbuild__h">Challenges</h5>
+      <ul class="dash-list pchal">
+        {p.challenges.map((c) => (
+          <li>{c}</li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+<section class="pbuild pbuild--next">
+  <h5 class="pbuild__h">What I learned</h5>
+  <ul class="plearn" data-stagger>
+    {
+      p.learned.map((l) => (
+        <li>
+          <b>{l.title}</b>
+          <span>{l.line}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+
+  .pbuild__h {
+    font-size: clamp(1.1875rem, 1.6vw, 1.375rem);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .pstack__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Build: what it's built with, a row a group on hairlines, its name beside its chips (above
+     them on phones); then what he learned, two across. */
+  .pbuild--next {
+    margin-top: clamp(32px, 4vw, 52px);
+  }
+
+  /* Challenges: two columns from 760px. */
+  .pchal {
+    gap: 10px clamp(32px, 4vw, 56px);
+    margin-top: 14px;
+    font-size: 1.0625rem;
+  }
+  @media (min-width: 760px) {
+    .pchal {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Process: its steps in order along a line, a light at each, four across from 1000px. */
+  .pproc {
+    display: grid;
+    gap: 28px clamp(20px, 2.6vw, 36px);
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 640px) {
+    .pproc {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 1000px) {
+    .pproc {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+  .pproc > li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding-top: 22px;
+    border-top: 1px solid rgb(243 242 238 / 0.14);
+  }
+  .pproc > li::before {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--ink);
+    box-shadow: 0 0 0 4px rgb(243 242 238 / 0.08);
+  }
+  .pproc__n {
+    color: var(--ink-3);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .pproc__step {
+    font-size: 1.0625rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .pproc__points {
+    gap: 8px;
+    margin-top: 4px;
+    font-size: 0.9375rem;
+  }
+  .pstack {
+    margin: 14px 0 0;
+  }
+  .pstack__row {
+    display: grid;
+    gap: 10px clamp(20px, 3vw, 40px);
+    padding: 14px 0;
+    border-top: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .pstack__row:last-child {
+    border-bottom: 1px solid rgb(243 242 238 / 0.08);
+  }
+  @media (min-width: 640px) {
+    .pstack__row {
+      grid-template-columns: 130px 1fr;
+      align-items: center;
+    }
+  }
+  .pstack dt {
+    color: var(--ink);
+    font-weight: 680;
+  }
+  .pstack dd {
+    margin: 0;
+  }
+  .plearn {
+    display: grid;
+    gap: 0 clamp(32px, 4vw, 56px);
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  @media (min-width: 760px) {
+    .plearn {
+      grid-template-columns: 1fr 1fr;
+    }
+    .plearn li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
+  .plearn li {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 16px 0;
+    border-top: 1px solid rgb(243 242 238 / 0.1);
+  }
+  .plearn b {
+    font-size: 1.0625rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .plearn span {
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  /* On a phone, everything stands in the middle (his ask). */
+  @media (max-width: 639px) {
+    .pstack__chips {
+      justify-content: center;
+    }
+    .pproc > li::before {
+      left: calc(50% - 4.5px);
+    }
+  }
+</style>
+

@@ -10,10 +10,10 @@
 // Without the script, the sheets sit open under the cards.
 import HustleSheet from './HustleSheet.astro';
 import PursuitArt from './PursuitArt.astro';
-import type { Story } from '../data/site';
+import type { Hustle } from '../data/site';
 
 interface Props {
-  items: Story[];
+  items: Hustle[];
 }
 const { items } = Astro.props;
 ---
@@ -24,7 +24,7 @@ const { items } = Astro.props;
       items.map((h, i) => (
         <li class:list={['pursuit', { 'pursuit--first': i === 0 }]} data-pursuit={i}>
           <button class="pursuit__card" type="button" data-pursuit-open={i} aria-haspopup="dialog" data-layer={h.title}>
-            <PursuitArt story={h} sizes={i === 1 ? '(min-width: 760px) 600px, 50vw' : '(min-width: 980px) 460px, 50vw'} />
+            <PursuitArt photo={h.photo} sizes={i === 1 ? '(min-width: 760px) 600px, 50vw' : '(min-width: 980px) 460px, 50vw'} />
             <span class="pursuit__body">
               <span class="pursuit__name">{h.title}</span>
             </span>
@@ -131,9 +131,6 @@ const { items } = Astro.props;
     .pursuit__card:hover :global(.part__photo) {
       transform: scale(1.05);
     }
-    .pursuit__card:hover :global(.part__glyph) {
-      transform: rotate(-6deg) scale(1.06);
-    }
   }
   .pursuit__card:active {
     translate: 0 0;
@@ -189,25 +186,9 @@ const { items } = Astro.props;
 </style>
 
 <script>
-  import { prefersReducedMotion } from '../scripts/frame';
-  import { closeSheet, openSheet, wireSheet } from '../scripts/sheet';
+  import { cardsOpenSheets } from '../scripts/sheet';
 
-  // A card opens its hustle's sheet, growing out of the card and shrinking back into it.
-  document.querySelectorAll<HTMLElement>('[data-pursuits]').forEach((root) => {
-    const reduce = prefersReducedMotion();
-    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-pursuit-open]'));
-    const sheets = Array.from(root.querySelectorAll<HTMLDialogElement>('[data-hsheet]'));
-    let open = -1;
-    const close = () => {
-      if (open !== -1) closeSheet(sheets[open], cards[open].getBoundingClientRect(), reduce);
-    };
-    sheets.forEach((sheet) => wireSheet(sheet, close, () => (open = -1)));
-    cards.forEach((card, i) =>
-      card.addEventListener('click', () => {
-        if (open !== -1 || !sheets[i]) return;
-        open = i;
-        openSheet(sheets[i], card.getBoundingClientRect(), reduce);
-      }),
-    );
-  });
+  document.querySelectorAll<HTMLElement>('[data-pursuits]').forEach((root) =>
+    cardsOpenSheets(Array.from(root.querySelectorAll<HTMLElement>('[data-pursuit-open]')), Array.from(root.querySelectorAll<HTMLDialogElement>('[data-hsheet]'))),
+  );
 </script>

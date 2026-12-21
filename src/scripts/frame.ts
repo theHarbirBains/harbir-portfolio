@@ -1,6 +1,9 @@
 // Shared helpers for the page's moving parts: one requestAnimationFrame per frame, at most,
 // however many scroll, resize or font events arrive, and loops that run only while they should.
 
+/** The site's ease for things arriving (--ease-out), for animations made in a script. */
+export const EASE_OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
