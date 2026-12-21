@@ -1,18 +1,13 @@
 ---
 // The opening page: his sunset (its clouds moving), he on the right, his name and who he is on
 // the left, and in the bottom left his LinkedIn, GitHub, Linktree and resume (HeroLinks.astro;
-// its Resume opens the resume's sheet, ContactBlock.astro); then, as you scroll, his name in the
-// middle with his statement and the prints of the gym, his degree and his guitar
-// (scripts/hero.ts, scripts/clouds.ts).
+// its Resume opens the resume's sheet, ContactBlock.astro). As you scroll they fade, each at its
+// own depth, the night behind the page coming through (scripts/hero.ts, scripts/clouds.ts).
 import { Image } from 'astro:assets';
-import Frame from './Frame.astro';
 import HeroLinks from './HeroLinks.astro';
 import Portrait from './Portrait.astro';
-import degreePhoto from '../assets/harbir-degree.jpg';
 import sunsetPhoto from '../assets/hero-mountains.jpg';
 import sunsetFlow from '../assets/hero-mountains-flow.png';
-import gymPhoto from '../assets/harbir-gym.jpg';
-import guitarPhoto from '../assets/harbir-guitar.jpg';
 import { hero } from '../data/site';
 
 // Fireflies drifting over the sunset: where each starts (%), how far it drifts (px), its pace (s).
@@ -31,62 +26,42 @@ const motes = [
 // the name, from the first, sets when).
 const nameWords = ['Harbir', 'Bains'];
 const nameStart = nameWords.map((_, wi) => nameWords.slice(0, wi).join('').length);
-// Prints that take his place once he's gone, a centred row above his name, his degree in the
-// middle; pointed at, one grows for a better look.
-const prints = [
-  {
-    img: gymPhoto,
-    alt: 'Harbir curling dumbbells at the gym',
-    title: 'Personal trainer',
-    tilt: -3,
-  },
-  {
-    img: degreePhoto,
-    alt: 'Harbir holding his Bachelor of Science degree from Wilfrid Laurier University',
-    title: 'BSc Computer Science',
-    note: 'Laurier · 2026',
-    tilt: 0,
-  },
-  {
-    img: guitarPhoto,
-    alt: 'Harbir playing an acoustic guitar on a picnic bench',
-    title: 'Guitarist',
-    tilt: 3,
-  },
-];
 ---
 
-<!-- ============ Hero: him on the night, his name under his feet; scroll, and his words arrive below ============ -->
+<!-- ============ Hero: him before his sunset, his name and who he is on the left ============ -->
 <section class:list={['hero', `hero--${hero.photo}`]} id="top" data-hero aria-labelledby="hero-name">
   <div class="hero__stage" data-stage>
-    <!-- The sunset behind him, its clouds moving. -->
-    <div class="hero__bg" data-bg aria-hidden="true">
-      <div class="hero__bg-in">
-        <Image
-          src={sunsetPhoto}
-          alt=""
-          widths={[1200, 1774]}
-          sizes="100vw"
-          class="hero__bg-img"
-          loading="eager"
-          fetchpriority="high"
-          data-sunset
-        />
-        <!-- Its clouds, moving (scripts/clouds.ts): drawn over the picture once it can be. -->
-        <canvas class="hero__clouds" data-clouds data-flow={sunsetFlow.src}></canvas>
-        <!-- A shade on his words' side, so they read over the sky. -->
-        <span class="hero__shade" aria-hidden="true"></span>
-      </div>
-    </div>
-    <div class="motes" data-motes aria-hidden="true">
-      {
-        motes.map(([x, y, dx, dy, dur, delay, size]) => (
-          <i
-            class="mote"
-            style={`left:${x}%;top:${y}%;--dx:${dx}px;--dy:${dy}px;--dur:${dur}s;--delay:${delay}s;--s:${size}px`}
+    <!-- The sunset behind him, its clouds moving, and fireflies over it; at the foot it melts into
+         the night behind the page. -->
+    <div class="hero__sky" aria-hidden="true">
+      <div class="hero__bg" data-bg>
+        <div class="hero__bg-in">
+          <Image
+            src={sunsetPhoto}
+            alt=""
+            widths={[1200, 1774]}
+            sizes="100vw"
+            class="hero__bg-img"
+            loading="eager"
+            fetchpriority="high"
+            data-sunset
           />
-        ))
-      }
+          <!-- Its clouds, moving (scripts/clouds.ts): drawn over the picture once it can be. -->
+          <canvas class="hero__clouds" data-clouds data-flow={sunsetFlow.src}></canvas>
+          <!-- A shade on his words' side, so they read over the sky. -->
+          <span class="hero__shade" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="motes" data-motes>
+        {
+          motes.map(([x, y, dx, dy, dur, delay, size]) => (
+            <i
+              class="mote"
+              style={`left:${x}%;top:${y}%;--dx:${dx}px;--dy:${dy}px;--dur:${dur}s;--delay:${delay}s;--s:${size}px`}
+            />
+          ))
+        }
+      </div>
     </div>
 
     <div class="hero__me" data-me>
@@ -95,116 +70,67 @@ const prints = [
       </div>
     </div>
 
-    <!-- Before you scroll: under his name (which starts here, scripts/hero.ts), who he is. -->
+    <!-- His name, and under it who he is. -->
     <div class="hero__intro" data-intro>
+      <h1 class="hero__h1" id="hero-name">
+        <span class="visually-hidden">Harbir Bains</span>
+        <span aria-hidden="true">
+          {
+            nameWords.map((w, wi) => (
+              <>
+                {wi > 0 && ' '}
+                <span class="hero__word">
+                  {[...w].map((c, ci) => (
+                    <span class="hero__ch" style={`--i: ${nameStart[wi] + ci}`}>
+                      {c}
+                    </span>
+                  ))}
+                </span>
+              </>
+            ))
+          }
+        </span>
+      </h1>
       <p class="hero__who">Developer. Creator. Designer.</p>
     </div>
 
     <!-- In the bottom left, his LinkedIn, GitHub and resume. -->
     <HeroLinks />
-
-    <!-- The ground: the land fades into the page, over the leaves and under the words. -->
-    <div class="hero__fog" data-fog aria-hidden="true"></div>
-
-    <div class="hero__words" data-words>
-      <div class="hero__name" data-name>
-        <Frame dims class="name-frame">
-          <h1 class="hero__h1" id="hero-name">
-            <span class="visually-hidden">Harbir Bains</span>
-            <span aria-hidden="true">
-              {
-                nameWords.map((w, wi) => (
-                  <>
-                    {wi > 0 && ' '}
-                    <span class="hero__word">
-                      {[...w].map((c, ci) => (
-                        <span class="hero__ch" style={`--i: ${nameStart[wi] + ci}`}>
-                          {c}
-                        </span>
-                      ))}
-                    </span>
-                  </>
-                ))
-              }
-            </span>
-          </h1>
-        </Frame>
-      </div>
-
-      <!-- His statement, a line at a time, each rising in after the last (scripts/hero.ts). -->
-      <div class="hero__caption">
-        <p class="hero__statement">
-          <span class="hero__line" data-cap>Computer Science graduate.</span>
-          <span class="hero__line" data-cap>An entrepreneurial mindset.</span>
-          <span class="hero__line" data-cap>A passion for design.</span>
-          <span class="hero__line" data-cap>A drive to turn ideas into <span class="blue">something real.</span></span>
-        </p>
-      </div>
-    </div>
-
-    <!-- Prints (the gym, his degree, his guitar): once he's gone, they take his place. -->
-    <div class="prints">
-      {
-        prints.map((p) => (
-          <figure class="print" data-cap style={`--tilt: ${p.tilt}deg`}>
-            <Image
-              src={p.img}
-              alt={p.alt}
-              widths={[300, 600, 900]}
-              sizes="(min-width: 980px) 400px, 30vw"
-              class="print__photo"
-              loading="eager"
-            />
-            <figcaption class="print__cap">
-              <b>{p.title}</b>
-              {p.note && <span>{p.note}</span>}
-            </figcaption>
-          </figure>
-        ))
-      }
-    </div>
-
   </div>
 </section>
 
 <style>
-  /* A stage held in place through a runway of scroll (scripts/hero.ts drives it): his sunset, he
-     on the right and his name on the left first; as you scroll he fades, his name glides into the
-     middle, and his words and the prints arrive; then it all fades as you leave. Without scripts,
-     it's simply laid out. */
+  /* One screen, its parts fading at their own depths as it scrolls away (scripts/hero.ts). */
   .hero {
-    --runway: 110svh;
     position: relative;
-    height: calc(100svh + var(--runway));
-  }
-  :global(html:not(.js)) .hero {
-    height: auto;
   }
   .hero__stage {
-    /* Where his words start, and how much of the top a bar takes (the nav, or the top bar). */
-    --words-top: 49svh;
-    --clear: 64px;
-    /* How far up his links sit (HeroLinks.astro), and their height. */
+    /* How far up his links sit (HeroLinks.astro), and their height (on a phone they're two lines). */
     --links-y: max(16px, 2.6svh);
     --links-h: 44px;
-    /* (On a phone they're two lines: HeroLinks.astro.) */
-    /* His name's size in its place over his words (before you scroll it's in the left column,
-       scaled to fit it: scripts/hero.ts). */
-    --ns: min(15vw, 9.5svh);
-    position: sticky;
-    top: 0;
+    /* His name, as wide as its column allows (it's 5.76 times as wide as its size). */
+    --ns: min(calc((100vw - 2 * var(--gutter)) / 5.76), 10.4svh);
+    position: relative;
     height: 100svh;
     min-height: 560px;
     overflow: hidden;
-  }  @media (max-width: 479px) {
+  }
+  @media (max-width: 479px) {
     .hero__stage {
       --links-h: 88px;
     }
   }
+  .hero__sky {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(180deg, #000 84%, transparent);
+    mask-image: linear-gradient(180deg, #000 84%, transparent);
+  }
 
-  /* Before you scroll: his sunset over the mountains fills the stage, a little larger than the
-     stage so it can drift with the cursor. It arrives as the page does, and fades away as you
-     scroll. */
+  /* His sunset over the mountains fills the stage, a little larger than it so it can drift with the
+     cursor. It arrives as the page does, and fades away as you scroll. */
   .hero__bg {
     position: absolute;
     inset: -3%;
@@ -303,7 +229,7 @@ const prints = [
     }
   }
 
-  /* Before you scroll he stands on the right, the sun behind him, from just under the bar to the
+  /* He stands on the right, the sun behind him, from just under the bar to the
      foot of the screen (his picture fades out there). On a narrow screen he's in its top right,
      over his words. */
   .hero__me {
@@ -324,9 +250,14 @@ const prints = [
       bottom: 0;
       height: min(88%, calc(100% - 92px));
     }
+    /* At the foot of the screen he goes with the sunset, a little before it does. */
+    .hero__rise {
+      -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 97%);
+      mask-image: linear-gradient(180deg, #000 78%, transparent 97%);
+    }
   }
 
-  /* Who he is, under his name, on the left (at the foot on a narrow screen). */
+  /* His name and who he is, on the left (at the foot on a narrow screen). */
   .hero__intro {
     position: absolute;
     z-index: 4;
@@ -337,6 +268,7 @@ const prints = [
     will-change: transform, opacity;
   }
   .hero__who {
+    margin-top: max(10px, 1.6svh);
     color: var(--ink);
     font-size: clamp(1.25rem, 2.1vw, 1.75rem);
     font-weight: 620;
@@ -349,7 +281,15 @@ const prints = [
       right: auto;
       top: 58%;
       bottom: auto;
-      max-width: min(46vw, 640px);
+    }
+    /* The words under his name start there; the name stands on them. */
+    .hero__h1 {
+      position: absolute;
+      left: 0;
+      bottom: 100%;
+    }
+    .hero__who {
+      margin-top: 0;
     }
   }
   /* The shade on his words' side: the left on a wide screen, the foot on a narrow one. */
@@ -367,39 +307,6 @@ const prints = [
   .hero--photo .hero__me {
     --me-hw: 1.1897;
     aspect-ratio: 928 / 1104;
-  }
-  .hero__fog {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 3;
-    height: 14%;
-    background: linear-gradient(180deg, rgb(27 27 29 / 0), var(--canvas));
-    pointer-events: none;
-  }
-
-  .hero__words {
-    position: absolute;
-    z-index: 4;
-    left: 0;
-    right: 0;
-    top: var(--words-top);
-    display: grid;
-    justify-items: center;
-    padding-inline: var(--gutter);
-    text-align: center;
-  }
-  /* It starts in the left column, then glides into its place here as you scroll (scripts/hero.ts). */
-  .hero__name {
-    transform-origin: 0 0;
-    will-change: transform;
-  }
-  .hero__name :global(.name-frame) {
-    width: fit-content;
-    --frame-pad: clamp(8px, 1vw, 14px);
-  }
-  /* The selection frame draws round his name once it's all there. */
-  .hero__name :global(.frame__box) {
-    opacity: var(--frame-o, 1);
   }
   .hero__h1 {
     font-size: var(--ns);
@@ -423,116 +330,6 @@ const prints = [
     filter: blur(12px);
     translate: 0 0.32em;
   }
-  /* Until the script takes over, his words wait out of sight (without it, they show). */
-  :global(.js) [data-cap] {
-    opacity: 0;
-  }
-
-  /* Clear of the frame's size tag, which hangs centred under the name. */
-  .hero__caption {
-    display: grid;
-    gap: 22px;
-    justify-items: center;
-    margin-top: 38px;
-  }
-  /* His statement under his name, in four large lines, its close in Selection Blue (the statement
-     line). */
-  .hero__statement {
-    display: grid;
-    gap: 0.12em;
-    max-width: 22ch;
-    margin-inline: auto;
-    color: var(--ink);
-    font-size: clamp(1.25rem, 6vw, 1.75rem);
-    font-weight: 720;
-    line-height: 1.12;
-    letter-spacing: -0.028em;
-    text-wrap: balance;
-  }
-  .hero__line {
-    display: block;
-  }
-
-
-  /* The prints, once he's gone: a centred row in his place, between the top bar and his name,
-     equally spaced, each as large as the room allows. Each straightens and lifts under the
-     cursor and opens its part of the page. */
-  .prints {
-    /* Equal gaps, and tilts that mirror each other (left, straight, right), so the spacing reads even. */
-    --gap: clamp(18px, 4.6vw, 48px);
-    --w: min(
-      230px,
-      calc((100vw - 2 * var(--gutter) - 2 * var(--gap)) / 3),
-      calc((var(--words-top) - var(--clear) - 76px) * 0.72)
-    );
-    position: absolute;
-    z-index: 4;
-    left: 0;
-    right: 0;
-    top: var(--clear);
-    bottom: calc(100% - var(--words-top) + 14px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--gap);
-    pointer-events: none;
-  }
-  .print {
-    flex: none;
-    width: var(--w);
-    margin: 0;
-    padding: clamp(5px, 0.6vw, 9px) clamp(5px, 0.6vw, 9px) 0;
-    border-radius: 4px;
-    background: var(--paper-3);
-    color: var(--paper-ink);
-    text-decoration: none;
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.5) inset,
-      0 18px 34px -16px rgba(0, 0, 0, 0.85);
-    pointer-events: auto;
-    rotate: var(--tilt);
-    /* It grows from its top edge, down over his name, so it never runs under the bar. */
-    transform-origin: 50% 0;
-    transition:
-      rotate 0.5s var(--ease-spring),
-      scale 0.55s var(--ease-out),
-      box-shadow 0.4s ease;
-  }
-  /* Pointed at, a print straightens and grows to nearly twice its size, over the others, for a
-     better look; it's not a link. (Touch screens have no pointing, so it stays as it is.) */
-  @media (hover: hover) and (pointer: fine) {
-    .print:hover {
-      z-index: 3;
-      rotate: 0deg;
-      scale: 1.7;
-      box-shadow:
-        0 1px 0 rgb(255 255 255 / 0.5) inset,
-        0 40px 70px -24px rgba(0, 0, 0, 0.9);
-    }
-  }
-  .print__photo {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-    border-radius: 2px;
-  }
-  .print__cap {
-    display: grid;
-    padding: 6px 2px 8px;
-    line-height: 1.2;
-  }
-  .print__cap b {
-    font-size: clamp(0.6875rem, 0.95vw, 0.8125rem);
-    font-weight: 720;
-    letter-spacing: -0.005em;
-  }
-  .print__cap span {
-    font-size: clamp(0.6875rem, 0.85vw, 0.75rem);
-    color: rgb(38 36 31 / 0.66);
-  }
-
   /* One authored entrance: he rises onto the hill as the page arrives. */
   .hero__rise {
     transition:
@@ -547,50 +344,16 @@ const prints = [
   @media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
     .hero__stage {
       --links-y: max(26px, 5svh);
-      --words-top: 57svh;
-      --ns: min(10.4vw, 15svh);
+      --ns: min(calc(min(46vw, 760px) / 5.756), 16.5svh);
     }
-    .hero__words {
-      width: fit-content;
-      margin-inline: auto;
-      padding-inline: 0;
-    }
-    /* Under his name, what he is, from its left edge, clear of the frame's size tag. */
-    .hero__caption {
-      margin-top: clamp(34px, 5svh, 52px);
-      justify-items: start;
-      width: 100%;
-      text-align: left;
-    }
-    /* As large as lets its longest line fit under his name (which is sized the same way). */
-    .hero__statement {
-      max-width: none;
-      margin-inline: 0;
-      font-size: clamp(1.25rem, min(2.5vw, 4svh), 2.5rem);
-      font-weight: 700;
+    .hero__h1 {
+      margin-bottom: max(10px, 1.6svh);
     }
   }
-  /* A short phone: the words start higher. */
-  @media (max-width: 979px) and (max-height: 700px) and (orientation: portrait) {
-    .hero__stage {
-      --words-top: 46svh;
-    }
-  }
-  /* A phone turned on its side (short and wide): laid out as a wide screen (he on the right, his
-     name on the left: the queries above), the stage only as tall as the screen; once you scroll,
-     his name and statement sit in the middle, without the prints (there's no room for them). */
+  /* A phone turned on its side: the stage only as tall as the screen. */
   @media (orientation: landscape) and (max-height: 520px) {
     .hero__stage {
-      --words-top: 30svh;
       min-height: 0;
-    }
-    .prints {
-      display: none;
-    }
-  }
-  @media (min-width: 1100px) {
-    .hero__stage {
-      --clear: 128px;
     }
   }
 </style>

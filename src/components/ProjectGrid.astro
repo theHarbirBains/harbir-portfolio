@@ -2,6 +2,7 @@
 // Projects: a grid of every project, its picture, name and kind, each tile opening its sheet
 // (ProjectSheet.astro), growing out of the tile and shrinking back into it. Two across, four from
 // 820px. Without the script, the sheets sit open under the grid.
+import { Image } from 'astro:assets';
 import ProjectArt from './ProjectArt.astro';
 import ProjectSheet from './ProjectSheet.astro';
 import { projects } from '../data/site';
@@ -14,7 +15,21 @@ import { projects } from '../data/site';
         <li class="ptile" data-ptile={i}>
           <div class="ptile__thumb">
             <ProjectArt project={p} />
-            {p.building && <span class="ptile__stage">In development</span>}
+            {
+              p.logo && (
+                <span class="ptile__logo" style={`background: ${p.logo.ground}`}>
+                  <Image src={p.logo.mark} alt="" widths={[80, 160]} sizes="40px" loading="lazy" />
+                </span>
+              )
+            }
+            {
+              p.badge && (
+                <span class="ptile__stage">
+                  <span class:list={{ 'ptile__long': p.badge.short }}>{p.badge.text}</span>
+                  {p.badge.short && <span class="ptile__short">{p.badge.short}</span>}
+                </span>
+              )
+            }
           </div>
           <h3 class="ptile__name">
             <button class="ptile__open" type="button" data-pshow={i} aria-haspopup="dialog">
@@ -66,12 +81,32 @@ import { projects } from '../data/site';
   }
   .ptile__thumb {
     position: relative;
+    container: ptile / inline-size;
     aspect-ratio: 16 / 11;
     margin-bottom: 12px;
     overflow: hidden;
     border-radius: 14px;
   }
-  /* One he's still building says so, over its picture's corner. */
+  /* Its own logo, as its app icon, in the picture's top corner. */
+  .ptile__logo {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: grid;
+    place-items: center;
+    width: clamp(32px, 16cqw, 46px);
+    aspect-ratio: 1;
+    border-radius: 27%;
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.16),
+      0 8px 18px -8px rgb(0 0 0 / 0.9);
+  }
+  .ptile__logo :global(img) {
+    display: block;
+    width: 72%;
+    height: auto;
+  }
+  /* One with something coming (in development, a redesign) says so, over its picture's corner. */
   .ptile__stage {
     position: absolute;
     bottom: 8px;
@@ -88,6 +123,17 @@ import { projects } from '../data/site';
     font-weight: 620;
     line-height: 1.25;
     white-space: nowrap;
+  }
+  .ptile__short {
+    display: none;
+  }
+  @container ptile (max-width: 190px) {
+    .ptile__long {
+      display: none;
+    }
+    .ptile__short {
+      display: inline;
+    }
   }
   .ptile__stage::before {
     content: '';

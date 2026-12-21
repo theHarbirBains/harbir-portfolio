@@ -1,0 +1,299 @@
+---
+// A film of his told in stages (Personal training's My credentials): the video in a phone-shaped
+// frame, and beside it its stages down a rail that fills as it plays; a stage takes the film to
+// where it starts. It plays by itself, silent, while it's in view in an open sheet (its first frame
+// until it's played under Reduce Motion), round again from the start; a tap on it, or its button,
+// pauses it, and its sound is there to turn on. It starts again from the top each time its sheet
+// opens.
+import Icon from './Icon.astro';
+import type { FilmData } from '../data/site';
+
+interface Props {
+  film: FilmData;
+}
+const { film: f } = Astro.props;
+---
+
+<div class="film" data-film>
+  <div class="film__frame">
+    <video class="film__video" src={f.src} poster={f.poster} aria-label={f.label} muted loop playsinline preload="none" disablepictureinpicture data-film-video></video>
+    <div class="film__keys">
+      <button class="film__key" type="button" aria-label="Play" data-film-play>
+        <Icon name="play" class="film__off" />
+        <Icon name="pause" class="film__on" />
+      </button>
+      <button class="film__key" type="button" aria-label="Turn the sound on" aria-pressed="false" data-film-sound>
+        <Icon name="sound-off" class="film__off" />
+        <Icon name="sound" class="film__on" />
+      </button>
+    </div>
+  </div>
+
+  <ol class="film__stages">
+    {
+      f.stages.map((s) => (
+        <li>
+          <button class="film__stage" type="button" data-film-stage={s.at}>
+            <span class="film__rail" aria-hidden="true">
+              <i data-film-fill />
+            </span>
+            <span class="film__name">{s.name}</span>
+            <span class="film__line">{s.line}</span>
+          </button>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<style>
+  .film {
+    display: grid;
+    gap: 26px;
+    justify-items: center;
+  }
+  .film__frame {
+    position: relative;
+    width: min(100%, 270px);
+    aspect-ratio: 720 / 1280;
+    padding: 6px;
+    border-radius: 30px;
+    background: #0d0e11;
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.22),
+      0 30px 60px -30px rgb(0 0 0 / 0.95);
+  }
+  .film__video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 24px;
+    background: #000;
+    object-fit: cover;
+    cursor: pointer;
+  }
+  /* Play and sound over its foot. */
+  .film__keys {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    display: flex;
+    gap: 8px;
+  }
+  .film__key {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.14);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform var(--d-press) ease-out;
+  }
+  .film__key:hover {
+    background: var(--glass-hover);
+  }
+  .film__key:active {
+    transform: scale(0.94);
+  }
+  .film__key :global(svg) {
+    grid-area: 1 / 1;
+    width: 18px;
+    height: 18px;
+  }
+  .film__key :global(.film__on),
+  .film__key:global(.is-on) :global(.film__off) {
+    display: none;
+  }
+  .film__key:global(.is-on) :global(.film__on) {
+    display: block;
+  }
+
+  /* Its stages: a light at each, the rail between them filling as it plays. */
+  .film__stages {
+    display: grid;
+    align-content: center;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .film__stage {
+    position: relative;
+    display: grid;
+    gap: 4px;
+    width: 100%;
+    padding: 0 0 26px 34px;
+    border: 0;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  li:last-child .film__stage {
+    padding-bottom: 0;
+  }
+  .film__rail {
+    position: absolute;
+    left: 7px;
+    top: 14px;
+    bottom: -14px;
+    width: 2px;
+    border-radius: 2px;
+    background: rgb(243 242 238 / 0.12);
+  }
+  li:last-child .film__rail {
+    bottom: 4px;
+  }
+  .film__rail i {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--select);
+    transform: scaleY(0);
+    transform-origin: 50% 0;
+  }
+  .film__stage::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    left: 2px;
+    top: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #33343b;
+    box-shadow: 0 0 0 4px rgb(33 33 38);
+    transition: background-color 0.3s ease;
+  }
+  .film__stage:global(.is-past)::before,
+  .film__stage:global(.is-on)::before {
+    background: var(--select);
+  }
+  .film__name {
+    color: var(--ink-3);
+    font-size: 1.25rem;
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    transition: color 0.3s ease;
+  }
+  .film__stage:hover .film__name,
+  .film__stage:global(.is-on) .film__name {
+    color: var(--ink);
+  }
+  .film__line {
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+  .film__stage:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 4px;
+    border-radius: 8px;
+  }
+  @container words (min-width: 440px) {
+    .film {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: clamp(22px, 5cqi, 40px);
+      justify-items: stretch;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach((root) => {
+    const video = root.querySelector<HTMLVideoElement>('[data-film-video]');
+    const play = root.querySelector<HTMLButtonElement>('[data-film-play]');
+    const sound = root.querySelector<HTMLButtonElement>('[data-film-sound]');
+    const stages = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-film-stage]'));
+    const fills = Array.from(root.querySelectorAll<HTMLElement>('[data-film-fill]'));
+    if (!video || !play || !sound) return;
+    const starts = stages.map((s) => Number(s.dataset.filmStage));
+    const byItself = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let wanted = byItself();
+    let inView = false;
+    let frame = 0;
+
+    // Where it's got to, on the rail.
+    const paint = () => {
+      const t = video.currentTime;
+      const at = Math.max(0, starts.findLastIndex((s) => t >= s));
+      stages.forEach((s, i) => {
+        const end = starts[i + 1] ?? (video.duration || starts[i] + 1);
+        const done = i < at ? 1 : i > at ? 0 : Math.min(1, (t - starts[i]) / (end - starts[i]));
+        fills[i].style.transform = `scaleY(${done})`;
+        s.classList.toggle('is-past', i < at);
+        s.classList.toggle('is-on', i === at);
+        if (i === at) s.setAttribute('aria-current', 'step');
+        else s.removeAttribute('aria-current');
+      });
+    };
+    const run = () => {
+      paint();
+      frame = video.paused ? 0 : requestAnimationFrame(run);
+    };
+
+    const sync = () => {
+      if (inView && wanted && !document.hidden) video.play().catch(() => (wanted = false));
+      else video.pause();
+    };
+    const toggle = () => {
+      wanted = video.paused;
+      sync();
+    };
+    const setSound = (on: boolean) => {
+      video.muted = !on;
+      sound.classList.toggle('is-on', on);
+      sound.setAttribute('aria-pressed', String(on));
+      sound.setAttribute('aria-label', on ? 'Turn the sound off' : 'Turn the sound on');
+    };
+
+    video.addEventListener('play', () => {
+      play.classList.add('is-on');
+      play.setAttribute('aria-label', 'Pause');
+      if (!frame) run();
+    });
+    video.addEventListener('pause', () => {
+      play.classList.remove('is-on');
+      play.setAttribute('aria-label', 'Play');
+    });
+    video.addEventListener('seeked', paint);
+    video.addEventListener('click', toggle);
+    play.addEventListener('click', toggle);
+    sound.addEventListener('click', () => setSound(video.muted));
+    stages.forEach((s, i) =>
+      s.addEventListener('click', () => {
+        // Just past its cut, so the stage before never flashes.
+        video.currentTime = starts[i] ? starts[i] + 0.05 : 0;
+        wanted = true;
+        paint();
+        sync();
+      }),
+    );
+    new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        sync();
+      },
+      { threshold: 0.3 },
+    ).observe(video);
+    document.addEventListener('visibilitychange', sync);
+    root.closest('dialog')?.addEventListener('close', () => {
+      video.pause();
+      video.currentTime = 0;
+      wanted = byItself();
+      setSound(false);
+      paint();
+    });
+    paint();
+  });
+</script>

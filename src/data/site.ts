@@ -6,6 +6,9 @@ import tutorPhoto from '../assets/harbir-tutor.jpg';
 import swimPhoto from '../assets/harbir-swim.jpg';
 import lifeguardPhoto from '../assets/harbir-lifeguard.jpg';
 import gymPhoto from '../assets/harbir-gym.jpg';
+import progressoMark from '../assets/progresso-p.png';
+import trainingThen from '../assets/training/then.webp';
+import trainingNow from '../assets/training/now.webp';
 import inetcomStore from '../assets/inetcom-store.jpg';
 import rahimstudiosMark from '../assets/rahimstudios-mark.jpg';
 import shoppersStore from '../assets/shoppers-store.jpg';
@@ -140,8 +143,11 @@ export type Project = {
   // so the sheet's design comes first). Until each comes, it's a "to fill in" spot.
   role?: string;
   dates?: string;
-  /** Still being built: its tile says so ("In development"). */
-  building?: boolean;
+  /** Its own logo and the ground it stands on, in its tile's top left corner. */
+  logo?: { mark: ImageMetadata; ground: string };
+  /** Said over its tile's picture, where something's coming (still in development, a redesign):
+   *  `short` where the tile is too small for it. */
+  badge?: { text: string; short?: string };
   /** Where it stands (e.g. In active development). */
   status?: string;
   /** Facts beside its status, as chips (e.g. who used it). */
@@ -192,9 +198,11 @@ export const projects: Project[] = [
     // He founded it (2026-12-20: "center the role around that").
     role: 'Founder & developer',
     dates: progresso.since,
-    building: true,
+    badge: { text: 'In development' },
     status: progresso.status,
     facts: ['In TestFlight'],
+    // His ask (2026-12-20): the logo on its tile.
+    logo: { mark: progressoMark, ground: '#12110f' },
     // Its picture: three of its own screens, in its amber.
     accent: '232 160 72',
     cover: ['exercise-guide', 'feed', 'nutrition'],
@@ -578,7 +586,7 @@ export const projects: Project[] = [
     shape: 'wide',
     role: 'Founder & full-stack developer',
     dates: 'Aug – Oct 2026',
-    building: true,
+    badge: { text: 'In development' },
     status: 'In active development',
     facts: ['Preparing for deployment', '313 automated tests passing'],
     // His screenshots (2026-12-20), the ones that say most about it first.
@@ -762,7 +770,9 @@ export const projects: Project[] = [
     link: 'https://rahimstudios.ca',
     role: 'Designer & developer',
     status: 'Live',
-    facts: ['Built with AI-assisted development'],
+    // His ask (2026-12-20): a full redesign and update is on its way.
+    badge: { text: 'Redesign coming soon', short: 'Redesign soon' },
+    facts: ['Full redesign coming soon', 'Built with AI-assisted development'],
     // Its picture: three of its own pages, in its gold.
     accent: '196 154 92',
     cover: ['01-home', '02-selected-works', '03-services'],
@@ -826,7 +836,7 @@ export const projects: Project[] = [
         points: ['Contact and inquiry functionality, so visitors can reach the studio directly'],
       },
     ],
-    next: ['More interactive experiences', 'Better portfolio filtering', 'More dynamic content', 'Performance and SEO improvements'],
+    next: ['A full redesign and update', 'More interactive experiences', 'Better portfolio filtering', 'More dynamic content', 'Performance and SEO improvements'],
     stack: [
       { group: 'Platform', items: ['Base44', 'Base44 hosting'] },
       { group: 'Development', items: ['AI-assisted development', 'Prompt engineering'] },
@@ -907,7 +917,27 @@ export type Story = {
   links?: { label: string; href: string }[];
   /** A side hustle's glyph, on its card and in the chapter's index. */
   icon?: 'waves' | 'life-buoy' | 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball';
+  /** Personal training's own tabs in its sheet (CoachingTabs.astro), his photo whole beside them. */
+  coaching?: Coaching;
   draft?: boolean;
+};
+
+/** A film of his told in stages (Film.astro): each with when it starts, in seconds. */
+export type FilmData = {
+  src: string;
+  poster: string;
+  /** What it shows, for a screen reader. */
+  label: string;
+  stages: { at: number; name: string; line: string }[];
+};
+export type Coaching = {
+  credentials: { statement: string; film: FilmData };
+  results: {
+    line: string;
+    before: { src: ImageMetadata; name: string; alt: string };
+    after: { src: ImageMetadata; name: string; alt: string };
+  };
+  method: { statement: string; figures: { figure: string; label: string }[]; rules: { title: string; line: string }[] };
 };
 
 /** A job goes by its place (its `org`), anything else by its title. */
@@ -1099,8 +1129,50 @@ const hustle = (id: string, title: string, summary: string, extra: Partial<Story
 
 // Each with its glyph; the ones he has photos or a video for (his own) show them on their cards. In his order:
 // personal training, guitar, tutoring and sport first.
+// Personal training's tabs (2026-12-20, his ask: My credentials led by his own film, then his
+// results). The stages come from the film's own captions; its pictures of then and now are frames of
+// it, never the retouched photo; the rules are his own for every program he writes (his Workout
+// Programming Philosophy, 2026-12-09).
+const coaching: Coaching = {
+  credentials: {
+    statement: 'I’ve done it myself: thin, then heavier, then leaner, then where I am now.',
+    film: {
+      src: '/media/training.mp4',
+      poster: '/media/training-poster.jpg',
+      label: 'Harbir’s own transformation: thin, then heavier, then leaner, then curling dumbbells in the gym now',
+      stages: [
+        { at: 0, name: 'Thin', line: 'A twig, by my own admission.' },
+        { at: 4.03, name: 'Heavier', line: 'Then I put the weight on.' },
+        { at: 8.03, name: 'Leaner', line: 'Then I took it back off.' },
+        { at: 11.77, name: 'Now', line: 'Where the training has brought me.' },
+      ],
+    },
+  },
+  results: {
+    line: 'Two moments from the film in My credentials. Drag the line across to go from one to the other.',
+    before: { src: trainingThen, name: 'Then', alt: 'Harbir at his heaviest, on a machine at the gym' },
+    after: { src: trainingNow, name: 'Now', alt: 'Harbir now, curling dumbbells at the gym' },
+  },
+  method: {
+    statement: 'Practical, balanced programs that can be kept up, built on good exercise selection, progressive overload and what you want out of it.',
+    figures: [
+      { figure: '3', label: 'working sets of an exercise' },
+      { figure: '8–12', label: 'reps in a set, as a rule' },
+      { figure: '2–3', label: 'alternatives to every exercise' },
+    ],
+    rules: [
+      { title: 'Stable first', line: 'Machines and steady movements wherever possible: easier to do well, and easier to add weight to.' },
+      { title: 'The whole muscle', line: 'Exercises that reach different regions and functions of each muscle group.' },
+      { title: 'Nothing repeated for the sake of it', line: 'No near-copies of an exercise within a workout, or across the week.' },
+      { title: 'Always moving up', line: 'Once the reps go past the range, the weight goes up.' },
+      { title: 'Volume spread over the week', line: 'Enough work for every muscle, and enough time for it to recover.' },
+      { title: 'Built round you', line: 'You say what to put first, what to maintain and what to leave out. Nothing is assumed.' },
+    ],
+  },
+};
+
 export const hustles: Story[] = [
-  hustle('training', 'Personal training', 'The personal training I do.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 50%' } }),
+  hustle('training', 'Personal training', 'Coaching people through a change I’ve made myself.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 50%' }, coaching }),
   hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 16%', sheetFocus: '50% 3%' } }),
   hustle('tutor', 'Tutor', 'The tutoring I do.', { icon: 'cap', photo: { src: tutorPhoto, focus: '50% 30%' } }),
   // His lift (2026-12-20): 3s to 15s of his video, TikTok's mark taken out, no sound.

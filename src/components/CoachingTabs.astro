@@ -1,0 +1,185 @@
+---
+// What Personal training's sheet says beside his photo, in tabs: My credentials (his own film,
+// told in stages, then his other images), Results (his own then and now, then the people he
+// trains) and How I train (his rules for a program, its usual figures large over them). A part he
+// hasn't sent yet is a marked "to fill in" spot.
+import Compare from './Compare.astro';
+import Film from './Film.astro';
+import SheetTabs from './SheetTabs.astro';
+import ToFill from './ToFill.astro';
+import type { Coaching } from '../data/site';
+
+interface Props {
+  coaching: Coaching;
+  base: string;
+  label: string;
+}
+const { coaching: c, base, label } = Astro.props;
+const tabs = [
+  { id: 'credentials', label: 'My credentials' },
+  { id: 'results', label: 'Results' },
+  { id: 'method', label: 'How I train' },
+];
+---
+
+<SheetTabs base={base} label={label} tabs={tabs}>
+  <Fragment slot="credentials">
+    <p class="say">{c.credentials.statement}</p>
+    <Film film={c.credentials.film} />
+    <section class="part">
+      <h5 class="part__h">More of them</h5>
+      <ToFill label="The rest of your credentials: your images are on their way" />
+    </section>
+  </Fragment>
+
+  <Fragment slot="results">
+    <section class="own">
+      <Compare before={c.results.before} after={c.results.after} at={57} />
+      <div class="own__words">
+        <h5 class="part__h">My own</h5>
+        <p>{c.results.line}</p>
+      </div>
+    </section>
+    <section class="part">
+      <h5 class="part__h">The people I train</h5>
+      <ToFill label="Their results: what each one wanted, what changed, and a photo or a few words from them if they’re happy to share it" />
+    </section>
+  </Fragment>
+
+  <Fragment slot="method">
+    <p class="say">{c.method.statement}</p>
+    <dl class="figs">
+      {
+        c.method.figures.map((f) => (
+          <div>
+            <dt>{f.label}</dt>
+            <dd class="tnum">{f.figure}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <ul class="rules" data-stagger>
+      {
+        c.method.rules.map((r) => (
+          <li>
+            <b>{r.title}</b>
+            <span>{r.line}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </Fragment>
+</SheetTabs>
+
+<style>
+  .say {
+    max-width: 40ch;
+    margin-bottom: clamp(24px, 3vw, 34px);
+    font-size: clamp(1.25rem, 1.8vw, 1.5625rem);
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    line-height: 1.35;
+    text-wrap: pretty;
+  }
+  .part {
+    margin-top: clamp(30px, 3.6vw, 44px);
+    padding-top: clamp(24px, 2.8vw, 32px);
+    border-top: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .part__h {
+    font-size: clamp(1.25rem, 1.7vw, 1.4375rem);
+    font-weight: 760;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .part :global(.tofill) {
+    margin-top: 24px;
+  }
+
+  /* His own result: the two pictures, what they are beside them. */
+  .own {
+    display: grid;
+    gap: 22px;
+    justify-items: center;
+  }
+  .own__words {
+    width: 100%;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .own__words .part__h {
+    margin-bottom: 10px;
+    color: var(--ink);
+  }
+  @container words (min-width: 500px) {
+    .own {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: clamp(24px, 5cqi, 36px);
+      align-items: center;
+      justify-items: stretch;
+    }
+  }
+
+  /* A program's usual figures, large, between hairlines. */
+  .figs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 18px;
+    margin: 0;
+    padding: 20px 0;
+    border-block: 1px solid rgb(243 242 238 / 0.1);
+  }
+  .figs div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .figs dt {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .figs dd {
+    margin: 0;
+    font-size: clamp(1.875rem, 7.5cqi, 3rem);
+    font-weight: 820;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  /* His rules, on hairlines, two across where there's room. */
+  .rules {
+    display: grid;
+    gap: 0 32px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rules li {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    padding: 20px 0;
+    border-bottom: 1px solid rgb(243 242 238 / 0.08);
+  }
+  .rules b {
+    font-size: 1.0625rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .rules span {
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  @container words (min-width: 520px) {
+    .rules {
+      grid-template-columns: 1fr 1fr;
+    }
+    .rules li:nth-last-child(-n + 2) {
+      border-bottom: 0;
+    }
+  }
+</style>

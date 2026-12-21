@@ -1,0 +1,279 @@
+---
+// A sheet's tabs (a project's, Personal training's): a glass pill bar whose Selection Blue
+// highlight slides like the top nav's, and under it the part it names, one at a time, the first
+// every time the sheet opens. Each part is the slot named by its tab's id. Without script there's
+// no bar: every part shows, one after another, each under its name.
+interface Props {
+  /** What its ids start with. */
+  base: string;
+  /** What the bar chooses between, for a screen reader. */
+  label: string;
+  tabs: { id: string; label: string; count?: number }[];
+}
+const { base, label, tabs } = Astro.props;
+const parts = await Promise.all(tabs.map((t) => Astro.slots.render(t.id)));
+---
+
+<div class="ptabs" data-ptabs>
+  <div class="ptabs__bar" role="tablist" aria-label={label}>
+    <span class="ptabs__hl liquid" aria-hidden="true"></span>
+    {
+      tabs.map((t, i) => (
+        <button
+          class:list={['ptabs__tab', { 'is-on': i === 0 }]}
+          type="button"
+          role="tab"
+          id={`${base}-tab-${t.id}`}
+          aria-controls={`${base}-panel-${t.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          data-ptab
+        >
+          {t.label}
+          {t.count && <span class="ptabs__count tnum">{t.count}</span>}
+        </button>
+      ))
+    }
+  </div>
+
+  {
+    tabs.map((t, i) => (
+      <section class="ptabs__panel" role="tabpanel" id={`${base}-panel-${t.id}`} aria-labelledby={`${base}-tab-${t.id}`} data-ppanel>
+        <h4 class="ptabs__title">{t.label}</h4>
+        <Fragment set:html={parts[i]} />
+      </section>
+    ))
+  }
+</div>
+
+<style>
+  /* The bar: the tab shown under the sliding highlight (scripts/pill.ts), its words in white. */
+  .ptabs {
+    margin-top: clamp(28px, 3.4vw, 40px);
+  }
+  .ptabs__bar {
+    position: relative;
+    display: none;
+    width: max-content;
+    max-width: 100%;
+    gap: 2px;
+    padding: 5px;
+    overflow-x: auto;
+    border-radius: 999px;
+    background: rgb(243 242 238 / 0.05);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.06),
+      inset 0 0 0 1px rgb(243 242 238 / 0.08);
+    scrollbar-width: none;
+  }
+  :global(html.js) .ptabs__bar {
+    display: flex;
+  }
+  .ptabs__hl {
+    position: absolute;
+    top: 5px;
+    height: 40px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--select-fill-top), var(--select-fill));
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  }
+  .ptabs__tab {
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-2);
+    font: inherit;
+    font-size: 0.9375rem;
+    font-weight: 620;
+    cursor: pointer;
+    transition: color 0.25s ease;
+  }
+  .ptabs__tab:hover {
+    color: var(--ink);
+  }
+  .ptabs__tab.is-on {
+    color: var(--on-select);
+  }
+  .ptabs__tab:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 2px;
+  }
+  .ptabs__count {
+    min-width: 22px;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: rgb(243 242 238 / 0.1);
+    font-size: 0.75rem;
+    font-weight: 640;
+    text-align: center;
+  }
+  .ptabs__tab.is-on .ptabs__count {
+    background: rgb(255 255 255 / 0.2);
+  }
+  /* Phones: the bar across the sheet, its tabs sharing it, the count left to the Gallery itself. */
+  @media (max-width: 479px) {
+    :global(html.js) .ptabs__bar {
+      width: 100%;
+    }
+    .ptabs__tab {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 0 8px;
+      font-size: 0.84375rem;
+    }
+    .ptabs__count {
+      display: none;
+    }
+  }
+  @media (max-width: 359px) {
+    :global(html.js) .ptabs__bar {
+      padding: 4px;
+      gap: 0;
+    }
+    .ptabs__hl {
+      top: 4px;
+    }
+    .ptabs__tab {
+      padding: 0 6px;
+      font-size: 0.78125rem;
+    }
+  }
+
+  .ptabs__panel {
+    margin-top: clamp(22px, 2.6vw, 32px);
+  }
+  /* A tab's name: seen only without script (the bar says it otherwise), always to screen readers. */
+  .ptabs__title {
+    margin-bottom: 18px;
+    line-height: 1.1;
+    font-size: clamp(1.375rem, 2vw, 1.75rem);
+    font-weight: 780;
+    letter-spacing: -0.025em;
+  }
+  :global(html.js) .ptabs__title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :global(html:not(.js)) .ptabs__panel + .ptabs__panel {
+    margin-top: clamp(40px, 5vw, 64px);
+  }
+</style>
+
+<script>
+  // Each sheet's tabs: a click, or the arrow keys, Home and End on the bar, shows that tab, the
+  // highlight sliding to it (at once under Reduce Motion), the tab's words easing in and the sheet
+  // scrolling it to the top. The
+  // highlight is placed as soon as the bar has a size (the sheet's hidden until it opens), and the
+  // sheet opens on its first tab every time.
+  import { slidePill } from '../scripts/pill';
+
+  const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  document.querySelectorAll<HTMLElement>('[data-ptabs]').forEach((root) => {
+    const bar = root.querySelector<HTMLElement>('[role="tablist"]');
+    const hl = root.querySelector<HTMLElement>('.ptabs__hl');
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-ptab]'));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>('[data-ppanel]'));
+    if (!bar || !hl || !tabs.length) return;
+    let current = 0;
+
+    const place = (instant: boolean) => slidePill(hl, tabs[current].offsetLeft, tabs[current].offsetWidth, instant || reduce());
+
+    const select = (i: number, { instant = false } = {}) => {
+      const changed = i !== current;
+      current = i;
+      tabs.forEach((t, k) => {
+        t.setAttribute('aria-selected', String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+        t.classList.toggle('is-on', k === i);
+      });
+      panels.forEach((p, k) => (p.hidden = k !== i));
+      place(instant);
+      if (changed && !instant && !reduce()) {
+        panels[i].animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], {
+          duration: 360,
+          easing: EASE,
+        });
+      }
+    };
+
+    // Choosing a tab brings its section up to the top of the sheet: the bar there, its words right
+    // under it. On a phone, where the bar is as wide as the sheet, it stops under the close button.
+    // A short tab is given the room to get there.
+    const sheet = root.closest('dialog');
+    const scroller = root.closest<HTMLElement>('[data-sheet-panel]');
+    const closeButton = sheet?.querySelector<HTMLElement>('[data-close]');
+    const bringUp = () => {
+      if (!scroller) return;
+      const view = scroller.getBoundingClientRect();
+      const at = bar.getBoundingClientRect();
+      const x = closeButton?.getBoundingClientRect();
+      const gap = x && at.right > x.left - 8 ? x.bottom - view.top + 10 : 18;
+      const below = parseFloat(getComputedStyle(root.parentElement ?? root).paddingBottom) || 0;
+      root.style.minHeight = `${scroller.clientHeight - gap - below}px`;
+      scroller.scrollTo({ top: scroller.scrollTop + at.top - view.top - gap, behavior: reduce() ? 'auto' : 'smooth' });
+    };
+
+    panels.forEach((p, k) => (p.hidden = k !== 0));
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        select(i);
+        bringUp();
+      });
+      t.addEventListener('keydown', (e) => {
+        const last = tabs.length - 1;
+        const to =
+          e.key === 'ArrowRight' ? (i === last ? 0 : i + 1)
+          : e.key === 'ArrowLeft' ? (i === 0 ? last : i - 1)
+          : e.key === 'Home' ? 0
+          : e.key === 'End' ? last
+          : -1;
+        if (to === -1) return;
+        e.preventDefault();
+        select(to);
+        tabs[to].focus({ preventScroll: true });
+        bringUp();
+      });
+    });
+    new ResizeObserver(() => bar.offsetWidth && place(true)).observe(bar);
+    sheet?.addEventListener('close', () => {
+      select(0, { instant: true });
+      root.style.minHeight = '';
+    });
+  });
+
+  // A list marked data-stagger (a project's features, what he learned) eases in one after another each
+  // time it comes into view; at once under Reduce Motion.
+  document.querySelectorAll<HTMLElement>('[data-stagger]').forEach((list) => {
+    let shown = false;
+    new IntersectionObserver(
+      ([e]) => {
+        const was = shown;
+        shown = e.isIntersecting;
+        if (!shown || was || reduce()) return;
+        Array.from(list.children).forEach((item, k) =>
+          (item as HTMLElement).animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], {
+            duration: 520,
+            delay: k * 70,
+            easing: EASE,
+            fill: 'backwards',
+          }),
+        );
+      },
+      { threshold: 0.1 },
+    ).observe(list);
+  });
+</script>

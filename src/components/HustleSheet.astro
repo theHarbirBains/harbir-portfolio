@@ -1,8 +1,12 @@
 ---
 // A side hustle's sheet: what its card opens (a Sheet, growing out of the card and back into it:
-// PursuitCards.astro). Its picture across the top, its glyph, name and line, then what he does
-// and what it's taught him, and its links where it has any. A part Harbir hasn't sent yet is a
-// marked "to fill in" spot, never made-up text.
+// PursuitCards.astro). Its picture across the top, its name and line, then what he does and what
+// it's taught him, and its links where it has any (no glyph, his call). Personal training's stands
+// its photo whole down the left instead, all of it in view, its words and tabs (CoachingTabs.astro)
+// beside it; on a narrow screen the photo comes first, still whole. A part Harbir hasn't sent yet
+// is a marked "to fill in" spot, never made-up text.
+import { Image } from 'astro:assets';
+import CoachingTabs from './CoachingTabs.astro';
 import Icon from './Icon.astro';
 import PursuitArt from './PursuitArt.astro';
 import Sheet from './Sheet.astro';
@@ -15,56 +19,65 @@ interface Props {
 }
 const { story: s, index } = Astro.props;
 const titleId = `hsheet-${s.id}-title`;
+const side = !!s.coaching && !!s.photo;
 ---
 
-<Sheet data-hsheet={index} aria-labelledby={titleId} width="920px" inline>
-  <div class="hsheet__art">
-    <PursuitArt story={s} sizes="(min-width: 980px) 920px, 96vw" band />
-  </div>
+<Sheet data-hsheet={index} aria-labelledby={titleId} width={side ? '1320px' : '920px'} class={side ? 'hsheet--side' : undefined} inline>
+  {
+    side && s.photo ? (
+      <div class="hsheet__photo" style={`--ratio: ${s.photo.src.width / s.photo.src.height}`}>
+        <Image src={s.photo.src} alt="" widths={[200]} class="hsheet__ground" />
+        <Image src={s.photo.src} alt={`Harbir: ${s.title.toLowerCase()}`} widths={[400, 600]} sizes="(min-width: 860px) 46vw, 100vw" class="hsheet__whole" />
+      </div>
+    ) : (
+      <div class="hsheet__art">
+        <PursuitArt story={s} sizes="(min-width: 980px) 920px, 96vw" band />
+      </div>
+    )
+  }
 
   <div class="hsheet__content" data-sheet-content>
     <header class="hsheet__head">
-      {
-        s.icon && (
-          <span class="hsheet__icon" aria-hidden="true">
-            <Icon name={s.icon} />
-          </span>
-        )
-      }
       <h3 class="hsheet__name" id={titleId}>{s.title}</h3>
       <p class="hsheet__line">{s.summary}</p>
     </header>
 
-    <div class="hsheet__cols">
-      <section>
-        <h4 class="hsheet__h">What I do</h4>
-        {
-          s.did.length ? (
-            <ul class="dash-list hsheet__list">
-              {s.did.map((d) => (
-                <li>{d}</li>
-              ))}
-            </ul>
-          ) : (
-            <ToFill label={`What you do for ${s.title.toLowerCase()}`} />
-          )
-        }
-      </section>
-      <section>
-        <h4 class="hsheet__h">What I’ve learned</h4>
-        {
-          s.learned.length ? (
-            <ul class="dash-list hsheet__list">
-              {s.learned.map((d) => (
-                <li>{d}</li>
-              ))}
-            </ul>
-          ) : (
-            <ToFill label={`What ${s.title.toLowerCase()} has taught you`} />
-          )
-        }
-      </section>
-    </div>
+    {
+      s.coaching ? (
+        <CoachingTabs coaching={s.coaching} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
+      ) : (
+        <div class="hsheet__cols">
+          <section>
+            <h4 class="hsheet__h">What I do</h4>
+            {
+              s.did.length ? (
+                <ul class="dash-list hsheet__list">
+                  {s.did.map((d) => (
+                    <li>{d}</li>
+                  ))}
+                </ul>
+              ) : (
+                <ToFill label={`What you do for ${s.title.toLowerCase()}`} />
+              )
+            }
+          </section>
+          <section>
+            <h4 class="hsheet__h">What I’ve learned</h4>
+            {
+              s.learned.length ? (
+                <ul class="dash-list hsheet__list">
+                  {s.learned.map((d) => (
+                    <li>{d}</li>
+                  ))}
+                </ul>
+              ) : (
+                <ToFill label={`What ${s.title.toLowerCase()} has taught you`} />
+              )
+            }
+          </section>
+        </div>
+      )
+    }
 
     {
       s.links && s.links.length > 0 && (
@@ -101,27 +114,8 @@ const titleId = `hsheet-${s.id}-title`;
     pointer-events: none;
   }
   .hsheet__content {
-    padding: 0 clamp(20px, 4vw, 48px) clamp(28px, 4vw, 48px);
-  }
-  /* Its glyph sits on the picture's edge, the name under it. */
-  .hsheet__icon {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 56px;
-    height: 56px;
-    margin-top: -28px;
-    border-radius: 50%;
-    background: rgb(36 37 43);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.14),
-      inset 0 0 0 1px rgb(255 255 255 / 0.12),
-      0 12px 26px -12px rgb(0 0 0 / 0.8);
-  }
-  .hsheet__icon :global(svg) {
-    width: 26px;
-    height: 26px;
+    container: words / inline-size;
+    padding: clamp(20px, 2.6vw, 30px) clamp(20px, 4vw, 48px) clamp(28px, 4vw, 48px);
   }
   .hsheet__head {
     display: grid;
@@ -129,7 +123,6 @@ const titleId = `hsheet-${s.id}-title`;
     gap: 10px;
   }
   .hsheet__name {
-    margin-top: 8px;
     font-size: clamp(2.25rem, 5vw, 3.5rem);
     font-weight: 840;
     letter-spacing: -0.04em;
@@ -170,6 +163,63 @@ const titleId = `hsheet-${s.id}-title`;
   @media (min-width: 720px) {
     .hsheet__cols {
       grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  /* Personal training: his photo whole, down the left the full height of the sheet, staying put
+     while its words scroll beside it. Its own shape wherever the sheet allows; past 48% of the
+     width it stands whole over a blurred copy of itself. */
+  .hsheet__photo {
+    position: relative;
+    overflow: hidden;
+    background: #111216;
+  }
+  .hsheet__photo :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .hsheet__photo :global(.hsheet__ground) {
+    object-fit: cover;
+    filter: blur(28px) brightness(0.7);
+    transform: scale(1.2);
+  }
+  .hsheet__photo :global(.hsheet__whole) {
+    object-fit: contain;
+  }
+  .hsheet__photo {
+    height: min(66svh, calc((100vw - 20px) / var(--ratio)));
+  }
+  @media (min-width: 860px) {
+    :global(html.js) .hsheet--side :global(.sheet__frame) {
+      container: sheet / size;
+    }
+    :global(html.js) .hsheet--side :global(.sheet__panel),
+    :global(html:not(.js)) .hsheet--side :global(.sheet__panel) {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+    }
+    :global(html.js) .hsheet--side .hsheet__photo {
+      position: sticky;
+      top: 0;
+      width: min(48cqw, calc(100cqh * var(--ratio)));
+      height: 100cqh;
+    }
+    :global(html:not(.js)) .hsheet--side .hsheet__photo {
+      width: 420px;
+      height: calc(420px / var(--ratio));
+    }
+    .hsheet--side .hsheet__content {
+      padding: clamp(30px, 3.4vw, 46px) clamp(26px, 3vw, 46px) clamp(28px, 3vw, 44px);
+    }
+    /* Clear of the close button. */
+    .hsheet--side .hsheet__head {
+      padding-right: 40px;
+    }
+    .hsheet--side .hsheet__name {
+      font-size: clamp(2.25rem, 4vw, 3.5rem);
     }
   }
 </style>

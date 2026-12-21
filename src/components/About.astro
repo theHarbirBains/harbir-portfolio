@@ -1,7 +1,9 @@
 ---
-// About: his photo beside his own words and a few facts.
+// About: his photo beside his own words and a few facts, then his desk, his photos on its screens
+// (Setup.astro).
 import { Image } from 'astro:assets';
 import Chapter from './Chapter.astro';
+import Setup from './Setup.astro';
 import aboutPhoto from '../assets/harbir-about.jpg';
 import { person } from '../data/site';
 ---
@@ -63,6 +65,8 @@ import { person } from '../data/site';
       </div>
     </dl>
   </div>
+
+  <Setup slot="after" />
 </Chapter>
 
 <style>
