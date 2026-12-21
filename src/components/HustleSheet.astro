@@ -5,12 +5,14 @@
 // it its name and line (no glyph, his call), then what he does and what it's taught him, and its
 // links where it has any. On a narrow screen the photo comes first, whole. Personal training's
 // and Tutor's have tabs instead (CoachingTabs.astro, TutoringTabs.astro), and any sheet with tabs has its photo tuck away once they're being looked through (a
-// tab chosen, or the words scrolled), leaving them the whole sheet, and comes back at the top. One
-// with only a glyph has it across the top. A part Harbir hasn't sent yet is a marked "to fill in"
+// tab chosen, or the words scrolled), leaving them the whole sheet, and comes back at the top. Guitar's
+// is a scene of its own, its photo and his videos together (GuitarScene.astro). One with only a glyph
+// has it across the top. A part Harbir hasn't sent yet is a marked "to fill in"
 // spot, never made-up text.
 import { Image } from 'astro:assets';
 import CoachingTabs from './CoachingTabs.astro';
 import Graphic from './Graphic.astro';
+import GuitarScene from './GuitarScene.astro';
 import Icon from './Icon.astro';
 import PursuitArt from './PursuitArt.astro';
 import Sheet from './Sheet.astro';
@@ -35,104 +37,112 @@ const stands = photo?.tall?.ratio ?? whole;
 const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 32px)) * ${stands.toFixed(4)} + 540px)` : '920px';
 ---
 
-<Sheet data-hsheet={index} aria-labelledby={titleId} width={width} class={side ? `hsheet--side ${tabbed ? 'hsheet--tabbed' : 'hsheet--short'}` : undefined} inline>
-  {
-    side ? (
-      <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck={tabbed ? true : undefined}>
-        <div class="hsheet__pic">
-          {video ? (
-            <>
-              <img src={video.poster} alt="" class="hsheet__ground" loading="lazy" />
-              <video class="hsheet__whole" src={video.src} poster={video.poster} aria-label={`Harbir: ${s.title.toLowerCase()}`} muted loop playsinline preload="none" disablepictureinpicture data-part-video />
-            </>
-          ) : photo?.words ? (
-            <Graphic src={photo.src} alt={photo.words.alt} share={photo.words.share} middle={photo.words.middle} sizes="(min-width: 860px) 90vw, 100vw" />
+{
+  s.scene ? (
+    <Sheet data-hsheet={index} aria-labelledby={titleId} width="1360px" class="hsheet--scene" inline>
+      <GuitarScene story={s} titleId={titleId} />
+    </Sheet>
+  ) : (
+    <Sheet data-hsheet={index} aria-labelledby={titleId} width={width} class={side ? `hsheet--side ${tabbed ? 'hsheet--tabbed' : 'hsheet--short'}` : undefined} inline>
+      {
+        side ? (
+          <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck={tabbed ? true : undefined}>
+            <div class="hsheet__pic">
+              {video ? (
+                <>
+                  <img src={video.poster} alt="" class="hsheet__ground" loading="lazy" />
+                  <video class="hsheet__whole" src={video.src} poster={video.poster} aria-label={`Harbir: ${s.title.toLowerCase()}`} muted loop playsinline preload="none" disablepictureinpicture data-part-video />
+                </>
+              ) : photo?.words ? (
+                <Graphic src={photo.src} alt={photo.words.alt} share={photo.words.share} middle={photo.words.middle} sizes="(min-width: 860px) 90vw, 100vw" />
+              ) : (
+                photo && (
+                  <>
+                    <Image src={photo.src} alt="" widths={[200]} class="hsheet__ground" />
+                    <Image
+                      src={photo.src}
+                      alt={`Harbir: ${s.title.toLowerCase()}`}
+                      widths={photo.tall ? [800, 1200, 1670] : [400, 600]}
+                      sizes={photo.tall ? '(min-width: 860px) 170svh, 100vw' : '(min-width: 860px) 60vw, 100vw'}
+                      class:list={['hsheet__whole', { 'hsheet__whole--part': photo.tall }]}
+                      style={photo.tall && `object-position: ${photo.tall.focus}`}
+                    />
+                  </>
+                )
+              )}
+            </div>
+          </div>
+        ) : (
+          <div class="hsheet__art">
+            <PursuitArt story={s} sizes="(min-width: 980px) 920px, 96vw" />
+          </div>
+        )
+      }
+
+      <div class="hsheet__content" data-sheet-content>
+        <header class="hsheet__head">
+          <h3 class="hsheet__name" id={titleId}>{s.title}</h3>
+          <p class="hsheet__line">{s.summary}</p>
+        </header>
+
+        {
+          s.coaching ? (
+            <CoachingTabs coaching={s.coaching} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
+          ) : s.tutoring ? (
+            <TutoringTabs tutoring={s.tutoring} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
           ) : (
-            photo && (
-              <>
-                <Image src={photo.src} alt="" widths={[200]} class="hsheet__ground" />
-                <Image
-                  src={photo.src}
-                  alt={`Harbir: ${s.title.toLowerCase()}`}
-                  widths={photo.tall ? [800, 1200, 1670] : [400, 600]}
-                  sizes={photo.tall ? '(min-width: 860px) 170svh, 100vw' : '(min-width: 860px) 60vw, 100vw'}
-                  class:list={['hsheet__whole', { 'hsheet__whole--part': photo.tall }]}
-                  style={photo.tall && `object-position: ${photo.tall.focus}`}
-                />
-              </>
-            )
-          )}
-        </div>
+            <div class="hsheet__cols">
+              <section>
+                <h4 class="hsheet__h">What I do</h4>
+                {
+                  s.did.length ? (
+                    <ul class="dash-list hsheet__list">
+                      {s.did.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ToFill label={`What you do for ${s.title.toLowerCase()}`} />
+                  )
+                }
+              </section>
+              <section>
+                <h4 class="hsheet__h">What I’ve learned</h4>
+                {
+                  s.learned.length ? (
+                    <ul class="dash-list hsheet__list">
+                      {s.learned.map((d) => (
+                        <li>{d}</li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <ToFill label={`What ${s.title.toLowerCase()} has taught you`} />
+                  )
+                }
+              </section>
+            </div>
+          )
+        }
+
+        {
+          s.links && s.links.length > 0 && (
+            <ul class="hsheet__links">
+              {s.links.map((l) => (
+                <li>
+                  <a class="arrow-link" href={l.href} rel="noopener" target="_blank">
+                    {l.label}
+                    <Icon name="arrow-up-right" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        {s.links && s.links.length === 0 && <div class="hsheet__links"><ToFill label={`Links for ${s.title.toLowerCase()}: pages, socials or sites`} /></div>}
       </div>
-    ) : (
-      <div class="hsheet__art">
-        <PursuitArt story={s} sizes="(min-width: 980px) 920px, 96vw" />
-      </div>
-    )
-  }
-
-  <div class="hsheet__content" data-sheet-content>
-    <header class="hsheet__head">
-      <h3 class="hsheet__name" id={titleId}>{s.title}</h3>
-      <p class="hsheet__line">{s.summary}</p>
-    </header>
-
-    {
-      s.coaching ? (
-        <CoachingTabs coaching={s.coaching} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
-      ) : s.tutoring ? (
-        <TutoringTabs tutoring={s.tutoring} base={`hsheet-${s.id}`} label={`${s.title}: what to see`} />
-      ) : (
-        <div class="hsheet__cols">
-          <section>
-            <h4 class="hsheet__h">What I do</h4>
-            {
-              s.did.length ? (
-                <ul class="dash-list hsheet__list">
-                  {s.did.map((d) => (
-                    <li>{d}</li>
-                  ))}
-                </ul>
-              ) : (
-                <ToFill label={`What you do for ${s.title.toLowerCase()}`} />
-              )
-            }
-          </section>
-          <section>
-            <h4 class="hsheet__h">What I’ve learned</h4>
-            {
-              s.learned.length ? (
-                <ul class="dash-list hsheet__list">
-                  {s.learned.map((d) => (
-                    <li>{d}</li>
-                  ))}
-                </ul>
-              ) : (
-                <ToFill label={`What ${s.title.toLowerCase()} has taught you`} />
-              )
-            }
-          </section>
-        </div>
-      )
-    }
-
-    {
-      s.links && s.links.length > 0 && (
-        <ul class="hsheet__links">
-          {s.links.map((l) => (
-            <li>
-              <a class="arrow-link" href={l.href} rel="noopener" target="_blank">
-                {l.label}
-                <Icon name="arrow-up-right" />
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
-    }
-    {s.links && s.links.length === 0 && <div class="hsheet__links"><ToFill label={`Links for ${s.title.toLowerCase()}: pages, socials or sites`} /></div>}
-  </div>
-</Sheet>
+    </Sheet>
+  )
+}
 
 <style>
   /* Its picture across the top, settling into the sheet. */
@@ -240,7 +250,8 @@ const width = tabbed ? '1320px' : side ? `calc((100svh - 2 * clamp(10px, 2.4vw, 
     object-fit: cover;
   }
   @media (min-width: 860px) {
-    :global(html.js) .hsheet--side :global(.sheet__frame) {
+    :global(html.js) .hsheet--side :global(.sheet__frame),
+    :global(html.js) .hsheet--scene :global(.sheet__frame) {
       container: sheet / size;
     }
     :global(html.js) .hsheet--side :global(.sheet__panel),

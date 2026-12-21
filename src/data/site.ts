@@ -922,6 +922,15 @@ export type Story = {
    *  height). `focus` frames it on the card. */
   video?: { src: string; poster: string; ratio: number; focus?: string };
   links?: { label: string; href: string }[];
+  /** Guitar's sheet, a scene of its own (GuitarScene.astro): how long he's played, what about it,
+   *  what he plays, his pages, and his videos on a stage beside his photo. */
+  scene?: {
+    years: number;
+    about: string;
+    kinds: string[];
+    pages: { on: 'TikTok' | 'Instagram' | 'YouTube'; mark: 'tiktok' | 'instagram' | 'youtube'; handle: string; href: string }[];
+    films: { src: string; poster: string; alt: string }[];
+  };
   /** A side hustle's glyph, on its card and in the chapter's index. */
   icon?: 'waves' | 'life-buoy' | 'cap' | 'guitar' | 'dumbbell' | 'car' | 'basketball';
   /** Personal training's own tabs in its sheet (CoachingTabs.astro), his photo whole beside them. */
@@ -1262,7 +1271,29 @@ const tutoring: Tutoring = {
 
 export const hustles: Story[] = [
   hustle('training', 'Personal training', 'Coaching people through a change I’ve made myself.', { icon: 'dumbbell', photo: { src: gymPhoto, focus: '50% 50%' }, coaching }),
-  hustle('guitar', 'Guitar', 'My guitar page and its social accounts.', { icon: 'guitar', links: [], photo: { src: guitarPhoto, focus: '50% 16%' } }),
+  // His words and pages (2026-12-20), and his videos from TikTok, their black ends trimmed and their
+  // sound levelled.
+  hustle('guitar', 'Guitar', 'Fifteen years of playing.', {
+    icon: 'guitar',
+    photo: { src: guitarPhoto, focus: '50% 16%' },
+    scene: {
+      years: 15,
+      about: 'I love all sorts of music, and I enjoy adding something of my own to any song I play.',
+      kinds: ['Challenging solos', 'Percussive guitar', 'Live performances'],
+      pages: [
+        { on: 'TikTok', mark: 'tiktok', handle: '@harbirshreds', href: 'https://www.tiktok.com/@harbirshreds' },
+        { on: 'Instagram', mark: 'instagram', handle: '@harbirshreds', href: 'https://www.instagram.com/harbirshreds' },
+        { on: 'YouTube', mark: 'youtube', handle: '@harbirbains', href: 'https://www.youtube.com/@harbirbains' },
+      ],
+      films: [
+        { n: 2, alt: 'Harbir playing electric guitar in a black tee, planets on the wall behind him' },
+        { n: 3, alt: 'Harbir playing electric guitar in a navy tee' },
+        { n: 5, alt: 'Harbir playing electric guitar in headphones and a plaid shirt' },
+        { n: 1, alt: 'Harbir playing electric guitar in a white shirt, planets on the wall behind him' },
+        { n: 4, alt: 'Harbir playing electric guitar in a black shirt' },
+      ].map(({ n, alt }) => ({ src: `/media/guitar-${n}.mp4`, poster: `/media/guitar-${n}.jpg`, alt })),
+    },
+  }),
   // (His picture, 2026-12-20; what he tutors is what it says.)
   hustle('tutor', 'Tutor', 'Math, exam prep and learning how to study.', {
     icon: 'cap',

@@ -1,0 +1,676 @@
+---
+// The Guitar sheet (HustleSheet.astro), one scene with everything in it: his photo whole, framed
+// like a print and lit by itself (a blurred copy of it fills the sheet behind), and beside it how
+// long he's played and what, his videos on a stage, and his pages. The stage: phones in 3D, the one in front playing, the
+// others turned away either side. One behind comes round when it's pressed; the arrow keys, a swipe
+// and the bars go round too, and when one ends the next plays. They play silent until the sound's
+// turned on, which then stays on from one to the next. Six strings run across them, behind the one in front, still until the
+// pointer crosses them, and strummed as a new one comes to the front. Under Reduce Motion nothing
+// plays by itself (the sound's button plays the one in front) and the strings are still.
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Story } from '../data/site';
+
+interface Props {
+  story: Story;
+  titleId: string;
+}
+const { story: s, titleId } = Astro.props;
+const { years, about, kinds, pages, films } = s.scene!;
+const n = films.length;
+const posOf = (i: number) => (i === 0 ? 'on' : i === 1 ? 'next' : i === n - 1 ? 'prev' : i === 2 ? 'next2' : i === n - 2 ? 'prev2' : 'far');
+// Six, thicker down to the lowest: how far down the stage each runs (%), and its weight (px).
+const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0.34 }));
+---
+
+<div class="gs">
+  {s.photo && <Image src={s.photo.src} alt="" widths={[200]} class="gs__back" />}
+
+  {
+    s.photo && (
+      <figure class="gs__photo" style={`--ratio: ${s.photo.src.width / s.photo.src.height}`} data-tilt>
+        <Image src={s.photo.src} alt="Harbir playing an acoustic guitar on a picnic bench" widths={[400, 600]} sizes="(min-width: 860px) 45vw, 92vw" class="gs__print" />
+      </figure>
+    )
+  }
+
+  <div class="gs__words" data-sheet-content data-guitar>
+    <header class="gs__head">
+      <h3 class="gs__name" id={titleId}>{s.title}</h3>
+      <p class="gs__years"><b>{years}</b><span>years<br />playing</span></p>
+      <p class="gs__about">{about}</p>
+      <ul class="gs__kinds">
+        {kinds.map((k) => <li>{k}</li>)}
+      </ul>
+    </header>
+
+    <div class="gs__stage" data-guitar-stage>
+      <div class="gs__deck" role="group" aria-label="His guitar videos">
+        {
+          films.map((f, i) => (
+            <button class="gs__phone" type="button" data-pos={posOf(i)} tabindex={i === 0 ? 0 : -1} aria-label={`Video ${i + 1} of ${n}: ${f.alt}`} data-guitar-phone>
+              <video src={f.src} poster={f.poster} muted playsinline preload="none" disablepictureinpicture />
+            </button>
+          ))
+        }
+        <svg class="gs__strings" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {strings.map((t) => <path d={`M0 ${t.y} Q50 ${t.y} 100 ${t.y}`} stroke-width={t.w} vector-effect="non-scaling-stroke" data-guitar-string={t.y} />)}
+        </svg>
+      </div>
+    </div>
+
+    <div class="gs__foot">
+      <div class="gs__bars">
+        {films.map((_, i) => <button class="gs__bar" type="button" aria-label={`Play video ${i + 1}`} data-guitar-pick><i /></button>)}
+      </div>
+      <button class="gs__sound" type="button" aria-pressed="false" data-guitar-sound>
+        <Icon name="sound-off" class="gs__off" />
+        <Icon name="sound" class="gs__on" />
+        <span data-guitar-word>Turn sound on</span>
+      </button>
+    </div>
+
+    <ul class="gs__pages">
+      {
+        pages.map((p) => (
+          <li>
+            <a href={p.href} rel="noopener" target="_blank" aria-label={`${p.on}, ${p.handle} (opens in a new tab)`}>
+              <Icon name={p.mark} />
+              <span>
+                <b>{p.on}</b>
+                {p.handle}
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>
+
+<style>
+  .gs {
+    --edge: clamp(14px, 2.6vw, 36px);
+    position: relative;
+    display: grid;
+    gap: 22px;
+    min-height: 100%;
+    padding: var(--edge);
+    /* (Clipped, not a scroller of its own, so the photo can stay put as the sheet scrolls.) */
+    overflow: clip;
+    isolation: isolate;
+  }
+  /* The photo's own light, filling the sheet: a blurred copy, darker towards the words. */
+  .gs :global(.gs__back) {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(46px) saturate(1.25) brightness(0.62);
+    transform: scale(1.3);
+  }
+  .gs::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(46% 52% at 73% 56%, rgb(var(--amber-rgb) / 0.17), transparent 72%),
+      linear-gradient(90deg, rgb(14 14 16 / 0.36), rgb(14 14 17 / 0.86) 52%, rgb(13 13 16 / 0.93));
+  }
+
+  /* His photo, whole: a print standing on it, leaning towards the pointer. */
+  .gs__photo {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, calc(60svh * var(--ratio)));
+    margin: 0;
+    transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s var(--ease-out);
+  }
+  .gs__photo :global(.gs__print) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 20px;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.2),
+      0 2px 0 rgb(255 255 255 / 0.12),
+      0 50px 90px -34px rgb(0 0 0 / 0.95),
+      0 14px 34px -14px rgb(0 0 0 / 0.7);
+  }
+
+  .gs__words {
+    display: grid;
+    align-content: space-between;
+    gap: 14px;
+    container: gwords / inline-size;
+    min-width: 0;
+  }
+  .gs__head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 14px 24px;
+  }
+  .gs__name {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 840;
+    letter-spacing: -0.045em;
+    line-height: 0.95;
+  }
+  /* How long, set large beside the name. */
+  .gs__years {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+    font-weight: 560;
+    line-height: 1.15;
+  }
+  .gs__years b {
+    color: rgb(var(--amber-rgb));
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 840;
+    letter-spacing: -0.06em;
+    line-height: 0.8;
+  }
+  .gs__about {
+    grid-column: 1 / -1;
+    max-width: 52ch;
+    font-size: clamp(1.0625rem, 1.35vw, 1.1875rem);
+    font-weight: 540;
+    line-height: 1.45;
+    text-wrap: pretty;
+  }
+  /* What he plays, a small dot between each. */
+  .gs__kinds {
+    display: flex;
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+    gap: 4px 0;
+    margin: -4px 0 0;
+    padding: 0;
+    color: var(--ink-2);
+    font-weight: 600;
+    list-style: none;
+  }
+  .gs__kinds li:not(:last-child)::after {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 4px;
+    margin: 0 11px;
+    border-radius: 50%;
+    background: rgb(var(--amber-rgb));
+    vertical-align: middle;
+  }
+
+  /* ---------- The stage ---------- */
+  .gs__stage {
+    position: relative;
+    height: calc((100vw - 48px) * 1.13 + 12px);
+    max-height: 74svh;
+    container: stage / size;
+    touch-action: pan-y;
+  }
+  /* The strings, from one edge of the stage's side of the sheet to the other, over the phones behind
+     and under the one in front. */
+  .gs__strings {
+    position: absolute;
+    z-index: 4;
+    top: 0;
+    left: calc(var(--edge) * -1);
+    width: calc(100% + var(--edge) * 2);
+    max-width: none;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .gs__strings path {
+    fill: none;
+    stroke: rgb(255 226 186 / 0.5);
+  }
+  .gs__deck {
+    /* A phone as tall as the stage allows, leaving the ones behind in view. */
+    --pw: min(calc(97cqh * 9 / 16), 62cqw);
+    position: absolute;
+    inset: 0;
+    perspective: 1300px;
+  }
+  .gs__phone {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: var(--pw);
+    aspect-ratio: 9 / 16;
+    margin: 0;
+    padding: calc(var(--pw) * 0.022);
+    border: 0;
+    border-radius: calc(var(--pw) * 0.1);
+    background: #0c0c0f;
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.26),
+      0 40px 70px -30px rgb(0 0 0 / 0.95);
+    cursor: pointer;
+    transform: translate(-50%, -50%) translateX(var(--tx, 0)) rotateY(var(--ty, 0deg)) scale(var(--ts, 1));
+    filter: brightness(var(--dim, 1));
+    transition:
+      transform 0.8s var(--ease-out),
+      filter 0.8s var(--ease-out),
+      opacity 0.5s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gs__phone video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: calc(var(--pw) * 0.08);
+    background: #000;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .gs__phone:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 4px;
+  }
+  .gs__phone[data-pos='on'] {
+    z-index: 6;
+    box-shadow:
+      inset 0 0 0 1px rgb(243 242 238 / 0.34),
+      0 0 90px -10px rgb(var(--amber-rgb) / 0.34),
+      0 46px 80px -30px rgb(0 0 0 / 0.95);
+  }
+  .gs__phone[data-pos='next'],
+  .gs__phone[data-pos='prev'] {
+    z-index: 3;
+    --ts: 0.8;
+    --dim: 0.6;
+  }
+  .gs__phone[data-pos='next'] {
+    --tx: 62%;
+    --ty: -26deg;
+  }
+  .gs__phone[data-pos='prev'] {
+    --tx: -62%;
+    --ty: 26deg;
+  }
+  .gs__phone[data-pos='next2'],
+  .gs__phone[data-pos='prev2'] {
+    z-index: 1;
+    --ts: 0.63;
+    --dim: 0.36;
+  }
+  .gs__phone[data-pos='next2'] {
+    --tx: 104%;
+    --ty: -32deg;
+  }
+  .gs__phone[data-pos='prev2'] {
+    --tx: -104%;
+    --ty: 32deg;
+  }
+  .gs__phone[data-pos='far'] {
+    opacity: 0;
+    --ts: 0.5;
+  }
+  @media (hover: hover) {
+    .gs__phone:not([data-pos='on']):hover {
+      --dim: 0.85;
+    }
+  }
+
+  .gs__foot {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .gs__bars {
+    display: flex;
+    margin-left: -5px;
+  }
+  /* (A bar's a thumb's height to press, and thin to look at.) */
+  .gs__bar {
+    display: grid;
+    align-items: center;
+    width: clamp(28px, 4.4vw, 52px);
+    height: 44px;
+    padding: 0 5px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .gs__bar::before,
+  .gs__bar i {
+    content: '';
+    grid-area: 1 / 1;
+    height: 4px;
+    border-radius: 4px;
+    background: rgb(243 242 238 / 0.22);
+  }
+  .gs__bar i {
+    background: rgb(var(--amber-rgb));
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .gs__bar:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: -8px;
+    border-radius: 10px;
+  }
+  .gs__sound {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 44px;
+    padding: 0 18px 0 15px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #16171b;
+    font: inherit;
+    font-weight: 660;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      color 0.25s ease,
+      transform var(--d-press) ease-out;
+  }
+  .gs__sound:active {
+    transform: scale(0.96);
+  }
+  .gs__sound:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 3px;
+  }
+  .gs__sound :global(svg) {
+    width: 19px;
+    height: 19px;
+  }
+  .gs__sound :global(.gs__on),
+  .gs__sound:global(.is-on) :global(.gs__off) {
+    display: none;
+  }
+  .gs__sound:global(.is-on) :global(.gs__on) {
+    display: block;
+  }
+  .gs__sound:global(.is-on) {
+    background: rgb(243 242 238 / 0.12);
+    color: var(--ink);
+  }
+
+  /* His pages, a third each. */
+  .gs__pages {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gs__pages a {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 54px;
+    padding: 8px 14px;
+    border-radius: 16px;
+    background: rgb(243 242 238 / 0.07);
+    box-shadow: inset 0 0 0 1px rgb(243 242 238 / 0.11);
+    color: var(--ink-2);
+    font-size: 0.875rem;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+  .gs__pages a:hover {
+    background: rgb(243 242 238 / 0.15);
+  }
+  .gs__pages a:focus-visible {
+    outline: 2px solid var(--select);
+    outline-offset: 2px;
+  }
+  .gs__pages :global(svg) {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    color: var(--ink);
+  }
+  .gs__pages span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .gs__pages b {
+    display: block;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 680;
+  }
+  @container gwords (max-width: 480px) {
+    .gs__pages a {
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 6px 10px;
+      font-size: 0.75rem;
+      text-align: center;
+    }
+    .gs__pages b {
+      font-size: 0.875rem;
+    }
+  }
+
+  /* Beside each other: the photo as tall as the sheet, the stage in what's left. */
+  @media (min-width: 860px) {
+    :global(html.js) .gs {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--edge) calc(var(--edge) * 1.15);
+      min-height: 100cqh;
+    }
+    :global(html.js) .gs__photo {
+      position: sticky;
+      top: var(--edge);
+      align-self: start;
+      width: min(45cqw, calc((100cqh - var(--edge) * 2) * var(--ratio)));
+    }
+    /* What the sheet's height leaves it: less the words over it, its foot and his pages. */
+    :global(html.js) .gs__stage {
+      height: max(300px, calc(100cqh - var(--edge) * 2 - 356px));
+      max-height: none;
+    }
+    :global(html.js) .gs__words {
+      /* Clear of the close button. */
+      padding-top: 4px;
+    }
+    :global(html.js) .gs__head {
+      padding-right: 52px;
+    }
+  }
+  /* With room either side of the phone in front, the foot stands there, and the stage is taller. */
+  @media (min-width: 860px) {
+    @container gwords (min-width: 610px) {
+      :global(html.js) .gs__stage {
+        height: max(300px, calc(100cqh - var(--edge) * 2 - 270px));
+      }
+      .gs__foot {
+        height: 0;
+        margin-top: -14px;
+        align-items: end;
+        pointer-events: none;
+      }
+      .gs__foot > * {
+        pointer-events: auto;
+      }
+      .gs__bar {
+        width: 34px;
+      }
+      .gs__bars {
+        margin-bottom: -8px;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gs__phone {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  import { frameLoop, prefersReducedMotion } from '../scripts/frame';
+
+  document.querySelectorAll<HTMLElement>('[data-guitar]').forEach((root) => {
+    const stage = root.querySelector<HTMLElement>('[data-guitar-stage]');
+    const phones = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-guitar-phone]'));
+    const films = phones.map((p) => p.querySelector('video')!);
+    const picks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-guitar-pick]'));
+    const sound = root.querySelector<HTMLButtonElement>('[data-guitar-sound]');
+    const word = root.querySelector<HTMLElement>('[data-guitar-word]');
+    const sheet = root.closest('dialog');
+    const n = phones.length;
+    if (!stage || !sound || !word || !n) return;
+    const still = prefersReducedMotion();
+    let at = 0;
+    let loud = false;
+    let inView = false;
+
+    // ---------- The strings ----------
+    const strings = Array.from(root.querySelectorAll<SVGPathElement>('[data-guitar-string]')).map((el, k) => ({
+      el,
+      y: Number(el.dataset.guitarString),
+      swing: 0,
+      from: 0,
+      // Lower strings are slower.
+      speed: 58 - k * 6,
+    }));
+    const ring = frameLoop(
+      () => {
+        const now = performance.now();
+        for (const s of strings) {
+          if (!s.swing) continue;
+          const t = (now - s.from) / 1000;
+          const a = t < 0 ? 0 : s.swing * Math.exp(-t * 3.4) * Math.cos(t * s.speed);
+          if (t > 0 && s.swing * Math.exp(-t * 3.4) < 0.05) s.swing = 0;
+          s.el.setAttribute('d', `M0 ${s.y} Q50 ${(s.y + (s.swing ? a * 2 : 0)).toFixed(2)} 100 ${s.y}`);
+        }
+      },
+      { canRun: () => strings.some((s) => s.swing) },
+    );
+    // (How far it swings is in hundredths of the stage's height, as its place is.)
+    const pluck = (k: number, swing: number, wait = 0) => {
+      if (still) return;
+      strings[k].swing = swing;
+      strings[k].from = performance.now() + wait;
+      ring();
+    };
+    const strum = () => strings.forEach((_, k) => pluck(k, 1.7, k * 38));
+    let y0: number | null = null;
+    root.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = stage.getBoundingClientRect();
+      const y = ((e.clientY - r.top) / r.height) * 100;
+      if (y0 !== null) strings.forEach((s, k) => (y0! - s.y) * (y - s.y) < 0 && pluck(k, Math.min(2.6, 0.9 + Math.abs(y - y0!) * 0.25)));
+      y0 = y;
+    });
+    root.addEventListener('pointerleave', () => (y0 = null));
+
+    // ---------- The videos ----------
+    const sync = () => {
+      const f = films[at];
+      f.muted = !loud;
+      if (inView && !document.hidden && (!still || loud)) f.play().catch(() => undefined);
+      else f.pause();
+    };
+    const paint = frameLoop(
+      () => {
+        const f = films[at];
+        picks.forEach((p, k) => {
+          const bar = p.querySelector('i');
+          if (bar) bar.style.transform = `scaleX(${k === at && f.duration ? f.currentTime / f.duration : 0})`;
+        });
+      },
+      { canRun: () => !films[at].paused },
+    );
+    films.forEach((f, i) => {
+      f.addEventListener('play', paint);
+      f.addEventListener('ended', () => i === at && show(at + 1));
+    });
+    const show = (to: number) => {
+      const was = at;
+      at = (to + n) % n;
+      phones.forEach((p, i) => {
+        const o = (i - at + n) % n;
+        p.dataset.pos = o === 0 ? 'on' : o === 1 ? 'next' : o === n - 1 ? 'prev' : o === 2 ? 'next2' : o === n - 2 ? 'prev2' : 'far';
+        p.tabIndex = o ? -1 : 0;
+        if (o) films[i].pause();
+      });
+      if (at !== was) {
+        films[at].currentTime = 0;
+        strum();
+      }
+      sync();
+      paint();
+    };
+    const setSound = (on: boolean) => {
+      loud = on;
+      sound.classList.toggle('is-on', on);
+      sound.setAttribute('aria-pressed', String(on));
+      word.textContent = on ? 'Sound on' : 'Turn sound on';
+      sync();
+    };
+
+    let swiped = false;
+    phones.forEach((p, i) =>
+      p.addEventListener('click', () => {
+        if (swiped) return;
+        if (i !== at) show(i);
+        else setSound(!loud);
+      }),
+    );
+    picks.forEach((p, i) => p.addEventListener('click', () => show(i)));
+    sound.addEventListener('click', () => setSound(!loud));
+    root.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const onPhone = phones.includes(document.activeElement as HTMLButtonElement);
+      show(at + (e.key === 'ArrowRight' ? 1 : -1));
+      if (onPhone) phones[at].focus({ preventScroll: true });
+    });
+    let x0: number | null = null;
+    stage.addEventListener('pointerdown', (e) => (x0 = e.isPrimary ? e.clientX : null));
+    stage.addEventListener('pointercancel', () => (x0 = null));
+    stage.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) < 36) return;
+      swiped = true;
+      setTimeout(() => (swiped = false), 60);
+      show(at + (dx < 0 ? 1 : -1));
+    });
+
+    new IntersectionObserver(
+      ([e]) => {
+        const was = inView;
+        inView = e.isIntersecting;
+        if (inView && !was) strum();
+        sync();
+      },
+      { threshold: 0.35 },
+    ).observe(stage);
+    document.addEventListener('visibilitychange', sync);
+    sheet?.addEventListener('close', () => {
+      inView = false;
+      setSound(false);
+      show(0);
+      films.forEach((f) => (f.currentTime = 0));
+    });
+  });
+</script>
