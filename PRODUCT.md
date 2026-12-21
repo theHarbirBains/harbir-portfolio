@@ -46,7 +46,7 @@ The one thing a visitor should remember: **he designs for the person using it.**
 
 **Resume** (Harbir Bains - Resume.pdf, supplied 2026-12-13):
 - **Wilfrid Laurier University,** Waterloo, ON: BSc Honours Computer Science, August 2026. Coursework: Data Structures & Algorithms, Databases, Operating Systems, Machine Learning, Artificial Intelligence.
-- **Systems Integration Engineer, INETCOM Inc.,** Brampton, ON, August 2024 – May 2026. Configured and integrated interconnected systems (networking, TCP/IP, system configuration), did structured debugging and root-cause analysis, validated hardware, network and communication interfaces through functional and integration testing, and documented defects and resolutions.
+- **Systems Integration Specialist, INETCOM Inc.,** (his wording for the site, 2026-12-20; his resume says Engineer) Brampton, ON, August 2024 – May 2026. Configured and integrated interconnected systems (networking, TCP/IP, system configuration), did structured debugging and root-cause analysis, validated hardware, network and communication interfaces through functional and integration testing, and documented defects and resolutions.
 - **Supervisor / Merchandiser / Fragrance Sales Associate, Shoppers Drug Mart,** part time, Brampton, ON, June 2021 – present. Leads daily operations and the customer-facing work.
 - **Progresso,** Team Lead & Developer, August 2025 – present. An AI-assisted fitness, nutrition and social app.
 - **StockFlow,** Full Stack Developer, August – October 2026. An inventory management platform: frontend, backend, database, authentication and core workflows, PostgreSQL for inventory, users, roles and operational data, and backend APIs.

@@ -961,7 +961,8 @@ export const orgName = (s: Story) => s.org ?? s.title;
 export const jobs: Story[] = [
   {
     id: 'inetcom',
-    title: 'Systems Integration Engineer',
+    // (His resume says Engineer; his call, 2026-12-20: not that word here.)
+    title: 'Systems Integration Specialist',
     org: 'INETCOM Inc.',
     place: 'Brampton, ON',
     dates: 'Aug 2024 – May 2026',
