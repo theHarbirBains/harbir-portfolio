@@ -1016,6 +1016,8 @@ export const jobs: Story[] = [
     id: 'rahimstudios',
     title: 'Business Development and Sales Representative',
     org: 'RahimStudios',
+    // His dates (2026-12-20).
+    dates: 'Dec 2025 – Sep 2026',
     summary: 'Brought in wedding and event photography clients, and built the studio’s website.',
     // The studio's mark, filling the frame (its dark ground runs on round it).
     photo: { src: rahimstudiosMark, zoom: 2.3, focus: '50% 49%', ground: '#160d01' },
