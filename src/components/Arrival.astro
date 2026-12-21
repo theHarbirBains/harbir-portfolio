@@ -1,0 +1,45 @@
+---
+// Him on his way from the opening page into About's photo (scripts/arrive.ts): the hero's own cutout,
+// over the page while he's carried, hidden before and after.
+import Portrait from './Portrait.astro';
+---
+
+<div class="arrival" data-arrival aria-hidden="true">
+  <Portrait decorative />
+</div>
+
+<script>
+  import '../scripts/arrive';
+</script>
+
+<style>
+  /* Over the page's words as he passes, under the hero's (which are over him there too). */
+  .arrival {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+    transform-origin: 0 0;
+    will-change: transform;
+    pointer-events: none;
+    /* The hero's own fade at his foot (Hero.astro, .hero__rise), going as he arrives. */
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% + var(--whole, 0) * 40%), transparent calc(100.1% + var(--whole, 0) * 40%));
+    mask-image: linear-gradient(180deg, #000 calc(100% + var(--whole, 0) * 40%), transparent calc(100.1% + var(--whole, 0) * 40%));
+  }
+  @media (min-width: 980px), (orientation: landscape) and (max-height: 520px) {
+    .arrival {
+      -webkit-mask-image: linear-gradient(180deg, #000 calc(78% + var(--whole, 0) * 40%), transparent calc(97% + var(--whole, 0) * 40%));
+      mask-image: linear-gradient(180deg, #000 calc(78% + var(--whole, 0) * 40%), transparent calc(97% + var(--whole, 0) * 40%));
+    }
+  }
+  .arrival :global(.pr__img) {
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(82% + var(--whole, 0) * 40%), transparent calc(100% + var(--whole, 0) * 40%));
+    mask-image: linear-gradient(180deg, #000 calc(82% + var(--whole, 0) * 40%), transparent calc(100% + var(--whole, 0) * 40%));
+  }
+  /* About's words, and its photo, stand over him as they pass each other. */
+  :global(.has-arrival #about .chapter__grid) {
+    position: relative;
+    z-index: 3;
+  }
+</style>

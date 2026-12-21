@@ -4,26 +4,25 @@
 import { Image } from 'astro:assets';
 import Chapter from './Chapter.astro';
 import Setup from './Setup.astro';
-import aboutPhoto from '../assets/harbir-about.jpg';
+import cutout from '../assets/harbir-cutout.png';
+import roomPhoto from '../assets/harbir-room.jpg';
 import { person } from '../data/site';
 ---
 
 <!-- ============ About ============ -->
 <Chapter id="about" title="About me">
-  <!-- Him, under the title and beside his words. It settles into its frame as it arrives and
-       drifts a little in it as you read. -->
-  <figure slot="side" class="about-me" data-reveal style="--d: 120ms">
-    <div class="about-me__frame">
-      <div class="about-me__pan" data-pan>
-        <Image
-          src={aboutPhoto}
-          alt="Harbir standing on a sunny lawn, in a light-blue shirt over a white top and white trousers, trees behind him"
-          widths={[400, 600, 800, 1000]}
-          sizes="(min-width: 980px) min(30vw, 440px), (min-width: 600px) 400px, 90vw"
-          class="about-me__img"
-        />
-      </div>
-    </div>
+  <!-- Him, under the title and beside his words: the photo his cutout on the opening page is from, the
+       room in it as it was. He comes down from there onto himself in it, and the room fades in round
+       him (scripts/arrive.ts). -->
+  <figure slot="side" class="about-me" data-arrive-at>
+    <Image
+      src={roomPhoto}
+      alt="Harbir, arms crossed, in a navy turtleneck, looking out across a panelled room"
+      widths={[464, 700, 928]}
+      sizes="(min-width: 980px) min(30vw, 440px), (min-width: 600px) 400px, 90vw"
+      class="about-me__photo"
+    />
+    <Image src={cutout} alt="" widths={[285, 570]} sizes="280px" class="about-me__him" loading="eager" />
   </figure>
   <div class="about">
     <p class="about__hi">Hi, I’m <span class="blue">Harbir</span>.</p>
@@ -105,57 +104,61 @@ import { person } from '../data/site';
     line-height: 1.35;
   }
 
-  /* His photo under the title. On a phone it's 4:5, his whole height still in it (and never taller
-     than the screen, for a phone on its side); beside the words (from 980px) it's the full 2:3,
-     never taller than the screen leaves room for. */
+  /* His photo under the title, whole (928 by 1104), never taller than the screen leaves room for. */
   .about-me {
-    width: min(100%, 400px, calc((100svh - 80px) * 4 / 5));
+    position: relative;
+    width: min(100%, 400px, calc((100svh - 80px) * 928 / 1104));
+    aspect-ratio: 928 / 1104;
     margin: 28px 0 0;
   }
-  .about-me__frame {
+  .about-me :global(.about-me__photo) {
     position: relative;
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    border-radius: var(--r-tile);
-    background: var(--tile);
-    box-shadow:
-      0 0 0 1px rgb(243 242 238 / 0.08),
-      0 40px 80px -40px rgb(0 0 0 / 0.85);
-  }
-  .about-me__pan {
-    position: absolute;
-    inset: 0;
-  }
-  .about-me__img {
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: 50% 80%;
+    border-radius: var(--r-tile);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    /* It settles into its frame as it arrives, and keeps a little room to drift (scripts/motion.ts). */
-    :global(.js) .about-me__pan {
-      will-change: transform;
-    }
-    :global(.js) .about-me__img {
-      scale: 1.1;
-      transition: scale 1.6s var(--ease-out) var(--d, 0ms);
-    }
-    :global(.js .about-me:not(.is-in) .about-me__img) {
-      scale: 1.2;
-    }
+  /* Its edge and its shadow, apart from it, so they come in with the room whatever's masked. */
+  .about-me::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r-tile);
+    box-shadow:
+      0 0 0 1px rgb(243 242 238 / 0.08),
+      0 40px 80px -40px rgb(0 0 0 / 0.85);
+    opacity: var(--room, 1);
+  }
+  /* Him alone, standing exactly on himself in it, from when he lands: the room comes in behind. */
+  .about-me :global(.about-me__him) {
+    position: absolute;
+    left: 22.629%;
+    top: 4.348%;
+    width: 61.422%;
+    height: auto;
+    visibility: hidden;
+  }
+  :global(.has-arrival) .about-me :global(.about-me__photo) {
+    opacity: var(--room, 0);
+    -webkit-mask-image: radial-gradient(circle at 53% 45%, #000 calc(var(--room, 0) * 90%), transparent calc(var(--room, 0) * 90% + 24%));
+    mask-image: radial-gradient(circle at 53% 45%, #000 calc(var(--room, 0) * 90%), transparent calc(var(--room, 0) * 90% + 24%));
+  }
+  :global(.has-arrival) .about-me:global(.has-landed) :global(.about-me__him) {
+    visibility: visible;
+  }
+  /* Settled, it's only the photo: nothing masked, no cutout on it. */
+  :global(.has-arrival) .about-me:global(.has-settled) :global(.about-me__photo) {
+    opacity: 1;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  :global(.has-arrival) .about-me:global(.has-settled) :global(.about-me__him) {
+    visibility: hidden;
   }
   @media (min-width: 980px) {
     .about-me {
-      width: min(100%, calc((100svh - 240px) * 2 / 3));
+      width: min(100%, calc((100svh - 240px) * 928 / 1104));
       margin-top: 36px;
-    }
-    .about-me__frame {
-      aspect-ratio: 2 / 3;
-    }
-    .about-me__img {
-      object-position: 50% 50%;
     }
   }
 

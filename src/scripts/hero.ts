@@ -2,8 +2,9 @@
 // and who he is on the left, his links in the bottom left; the bar on top (warmed to the sunset
 // while it shows: PillNav). His name blurs in a letter at a time as the page arrives (the CSS).
 // As you scroll, by share of the screen scrolled:
-//   0.00-0.45  his name, who he is and his links fade
-//   0.05-0.75  he fades
+//   0.00-0.45  his name, who he is and his links fade (by 0.32 on a phone, where they pass over him)
+//   he stays, carried down into About's photo (scripts/arrive.ts), or, under Reduce Motion, fades from
+//              0.05 to 0.75
 //   0.05-0.75  his sunset fades, moving slower than he does and easing in closer, and leaves the
 //              site's night sky behind it (NightSky.astro)
 // With a mouse, the sunset and he shift against the cursor by depth. Under Reduce Motion nothing
@@ -48,12 +49,13 @@ function run(stage: HTMLElement) {
     const vh = stage.offsetHeight;
     const y = Math.max(0, -stage.getBoundingClientRect().top);
     const p = y / vh;
-    const words = clamp(p / 0.45);
+    const words = clamp(p / (stage.offsetWidth < 640 ? 0.32 : 0.45));
     const away = clamp((p - 0.05) / 0.7);
     // Deeper means slower: the sunset's carried back down by a share of the scroll.
     put(intro, words, -px * 4, -py * 3);
     put(links, words, 0, 0);
-    put(me, away, -px * 8, -py * 5);
+    if (reduce) put(me, away, 0, 0);
+    else if (me) me.style.transform = `translate3d(${(-px * 8).toFixed(1)}px, ${(-py * 5).toFixed(1)}px, 0)`;
     put(bg, away, -px * 12, -py * 8 + y * 0.3, 1 + away * 0.06);
     if (motes) motes.style.opacity = (1 - away).toFixed(3);
     // Once it's all gone, the fireflies and the clouds rest.

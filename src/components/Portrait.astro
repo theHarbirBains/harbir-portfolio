@@ -4,6 +4,11 @@
 import { getImage } from 'astro:assets';
 import cutout from '../assets/harbir-cutout.png';
 
+interface Props {
+  /** Shown again beside itself (Arrival.astro), so it says nothing to a screen reader. */
+  decorative?: boolean;
+}
+const { decorative = false } = Astro.props;
 const widths = [480, 720, 960];
 const img = await getImage({ src: cutout, width: 960, format: 'webp' });
 const srcset = (
@@ -19,7 +24,7 @@ const srcset = (
     sizes="(min-width: 980px) 40vw, 80vw"
     width={img.attributes.width}
     height={img.attributes.height}
-    alt="Harbir Bains, arms crossed, in a navy turtleneck"
+    alt={decorative ? '' : 'Harbir Bains, arms crossed, in a navy turtleneck'}
     loading="eager"
     fetchpriority="high"
     decoding="async"
