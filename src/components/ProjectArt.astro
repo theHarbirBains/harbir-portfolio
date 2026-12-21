@@ -3,10 +3,13 @@
 // sheet): Progresso's mark on its own ground with its amber glow; SDM World Cup's bracket, drawing
 // its winners' path as it shows; StockFlow's stock, its counts ticking while it's on
 // screen; or a website as a browser window round its owner's mark. The sketches are sample data.
-// A cover in its folder (gallery.ts) takes the drawing's place.
+// A cover in its folder (gallery.ts) takes the drawing's place, and so do screens of its own
+// (site.ts `cover`): the first in front, the next two turned away either side of it, as phones or
+// browser windows by their shape, lit from behind in the project's colour, sized by whatever holds
+// them (a tile, or the wide band across the top of its sheet).
 import { Image } from 'astro:assets';
 import pMark from '../assets/progresso-p.png';
-import { coverFor } from '../data/gallery';
+import { coverFor, shotsFor, type Shot } from '../data/gallery';
 import type { Project } from '../data/site';
 
 interface Props {
@@ -14,12 +17,21 @@ interface Props {
 }
 const { project: p } = Astro.props;
 const cover = coverFor(p.id);
+const screens = (p.cover ?? []).map((n) => shotsFor(p.id).find((s) => s.name === n)).filter((s): s is Shot => !!s);
 ---
 
-<div class:list={['art', `art--${p.art}`, { 'art--cover': cover }]} aria-hidden="true">
+<div class:list={['art', `art--${p.art}`, { 'art--cover': cover, 'art--screens': screens.length }]} aria-hidden="true" style={p.accent && `--glow: ${p.accent}`}>
   {
     cover ? (
       <Image class="art__screen" src={cover} alt="" widths={[480, 960, 1600]} sizes="(min-width: 1240px) 1240px, 100vw" loading="lazy" />
+    ) : screens.length ? (
+      <div class:list={['screens', `screens--${p.shape}`]}>
+        {screens.map((s) => (
+          <span class="screens__one">
+            <Image src={s.src} alt="" widths={[280, 560, 960]} sizes={p.shape === 'phone' ? '200px' : '(min-width: 700px) 460px, 300px'} loading="lazy" />
+          </span>
+        ))}
+      </div>
     ) : p.art === 'progresso' ? (
       <Image src={pMark} alt="" widths={[240, 480]} sizes="200px" class="art__mark" loading="lazy" />
     ) : p.art === 'site' && p.site ? (
@@ -87,6 +99,74 @@ const cover = coverFor(p.id);
     background:
       radial-gradient(80% 70% at 50% 100%, rgb(var(--blueprint-ink-rgb) / 0.16), transparent 70%),
       #1a1b21;
+  }
+  /* Its own screens. --w, the one in front's width, comes from the room there is: a tile's width, or
+     the band's height. */
+  .art.art--screens {
+    background:
+      radial-gradient(70% 90% at 50% 62%, rgb(var(--glow, var(--blueprint-ink-rgb)) / 0.34), transparent 74%),
+      #111216;
+  }
+  /* Its layers stay its own: the tile's In development badge and the sheet's Close lie over it. */
+  .screens {
+    position: absolute;
+    inset: 0;
+    isolation: isolate;
+    container: screens / size;
+  }
+  .screens__one {
+    position: absolute;
+    left: 50%;
+    top: 13%;
+    z-index: 2;
+    width: var(--w);
+    overflow: hidden;
+    transform: translateX(-50%);
+    background: #16171b;
+    box-shadow:
+      0 0 0 1px rgb(243 242 238 / 0.2),
+      0 18px 40px -14px rgb(0 0 0 / 0.9);
+  }
+  .screens--phone .screens__one {
+    --w: min(38cqw, 66cqh);
+    aspect-ratio: 1290 / 2796;
+    padding: calc(var(--w) * 0.03);
+    border-radius: calc(var(--w) * 0.15);
+  }
+  .screens--wide .screens__one {
+    --w: min(74cqw, 134cqh);
+    aspect-ratio: 1917 / 1077;
+    border-radius: clamp(5px, calc(var(--w) * 0.025), 12px);
+  }
+  .screens__one :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    object-position: 50% 0;
+  }
+  .screens__one:nth-child(n + 2) {
+    z-index: 1;
+    filter: brightness(0.6);
+  }
+  .screens--phone .screens__one:nth-child(n + 2) {
+    filter: brightness(0.8);
+  }
+  .screens--phone .screens__one:nth-child(2) {
+    transform: translate(calc(-50% + var(--w) * 0.78), 12%) rotate(8deg) scale(0.9);
+  }
+  .screens--phone .screens__one:nth-child(3) {
+    transform: translate(calc(-50% - var(--w) * 0.78), 12%) rotate(-8deg) scale(0.9);
+  }
+  .screens--wide .screens__one {
+    top: 20%;
+  }
+  .screens--wide .screens__one:nth-child(2) {
+    transform: translate(calc(-50% + var(--w) * 0.42), -9%) perspective(900px) rotateY(-22deg) scale(0.86);
+  }
+  .screens--wide .screens__one:nth-child(3) {
+    transform: translate(calc(-50% - var(--w) * 0.42), -9%) perspective(900px) rotateY(22deg) scale(0.86);
   }
   .art__screen {
     position: absolute;

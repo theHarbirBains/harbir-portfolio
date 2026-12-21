@@ -153,6 +153,13 @@ export type Project = {
   solution?: string[];
   /** Why he built it: the reason he leads with first (shown large), then the rest. */
   motivation?: { title: string; line: string }[];
+  /** 'stage' shows every picture as a window on a 3D stage with a dock of them all under it. */
+  display?: 'stage';
+  /** Up to three of its pictures, by file name, for its tile and the top of its sheet: the one in
+   *  front first. */
+  cover?: string[];
+  /** Its own colour ("r g b"), for the light under its pictures. */
+  accent?: string;
   /** Its pictures' words (gallery.ts has the pictures): each by its file's name, with a title and a
    *  line on what it shows, in the order shown; `featured` ones lead the Gallery, fanned out large. */
   pictures?: { file: string; title: string; line: string; featured?: boolean }[];
@@ -188,6 +195,9 @@ export const projects: Project[] = [
     building: true,
     status: progresso.status,
     facts: ['In TestFlight'],
+    // Its picture: three of its own screens, in its amber.
+    accent: '232 160 72',
+    cover: ['exercise-guide', 'feed', 'nutrition'],
     // His shorter portfolio version (2026-12-20).
     objective:
       'Build an intelligent fitness ecosystem that combines workout tracking, nutrition management, and AI-driven analytics to help users train smarter, track progress, and achieve their fitness goals.',
@@ -373,6 +383,8 @@ export const projects: Project[] = [
     status: 'Live',
     facts: ['60+ users across 3 stores'],
     // His screenshots (2026-12-20), the ones that say most about it first, fanned out large.
+    accent: '251 188 36',
+    cover: ['04-landing', '02-dashboard', '03-scoring'],
     pictures: [
       {
         file: '01-bracket',
@@ -569,6 +581,24 @@ export const projects: Project[] = [
     building: true,
     status: 'In active development',
     facts: ['Preparing for deployment', '313 automated tests passing'],
+    // His screenshots (2026-12-20), the ones that say most about it first.
+    display: 'stage',
+    accent: '230 32 46',
+    cover: ['01-dashboard', '02-products', '04-inventory'],
+    pictures: [
+      { file: '01-dashboard', title: 'Dashboard', line: 'The store at a glance: products, pending reviews and recent activity, with search, barcode scanning and the everyday jobs one click away.' },
+      { file: '02-products', title: 'Product catalog', line: 'All 123 products with their pictures and UPCs, searchable by name or the last four digits.' },
+      { file: '03-find-product', title: 'Find a product', line: 'Type four digits from a UPC and the product it belongs to comes straight up.' },
+      { file: '04-inventory', title: 'Inventory', line: 'Stock in one table, filtered by type, by brand or by anything running below a number you set.' },
+      { file: '05-ebo-list', title: 'Empty Box Program list', line: 'The reference catalog for the program: every product employees may come across, with its brand, type and UPC.' },
+      { file: '06-product-management', title: 'Product management', line: 'Managers add, edit or deactivate any product in the catalog.' },
+      { file: '07-admin', title: 'Admin', line: 'Pending stock reviews first, then inventory set one product at a time or all at once from a CSV.' },
+      { file: '08-activity', title: 'Activity log', line: 'An audit trail of stock, reviews, products and users, filtered by date or by who did it.' },
+      { file: '09-reports', title: 'Reports', line: 'Where units removed, units restocked and stock accuracy build up as inventory moves.' },
+      { file: '11-sign-in', title: 'Sign in', line: 'One way in for employees and managers, each with an ID of their own.' },
+      // Last, so it stands beside the Dashboard on the stage: the sign-in page is empty at its edges.
+      { file: '10-locations', title: 'Locations', line: 'Aisles and shelves, so inventory can be organized by where it sits.' },
+    ],
     objective:
       'Develop a centralized inventory platform that digitizes the Empty Box Program (EBO) and simplifies back-room inventory for retail employees and managers, with product lookup, stock removal workflows, admin controls and an auditable record of every change.',
     problem: [
@@ -733,6 +763,9 @@ export const projects: Project[] = [
     role: 'Designer & developer',
     status: 'Live',
     facts: ['Built with AI-assisted development'],
+    // Its picture: three of its own pages, in its gold.
+    accent: '196 154 92',
+    cover: ['01-home', '02-selected-works', '03-services'],
     // His screenshots of the site (2026-12-20), shown together in browser windows.
     pictures: [
       {
