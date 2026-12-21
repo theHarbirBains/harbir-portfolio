@@ -1,0 +1,362 @@
+---
+// What's on his TV (Setup.astro lays it into the screen): his projects, a carousel (his ask). Each
+// fills the screen, its own screens to the right (ProjectArt.astro), its name and kind to the left;
+// pressed, it opens that project's sheet, growing out of the TV and back into it (ProjectGrid.astro).
+// They go round by themselves while they're in view, the bar of the one on filling as its time
+// passes, resting while pointed at or focused, until the arrows, a swipe or a project's been used;
+// never under Reduce Motion. Sized in the TV's own 640 by 360, which the photo's scale takes from there.
+import Icon from './Icon.astro';
+import ProjectArt from './ProjectArt.astro';
+import { projects } from '../data/site';
+---
+
+<div class="tv" data-tv role="region" aria-roledescription="carousel" aria-label="My projects">
+  {
+    projects.map((p, i) => (
+      <div class="tv__slide" data-tv-slide data-pos={i === 0 ? 'on' : i === 1 ? 'next' : i === projects.length - 1 ? 'prev' : 'far'} aria-hidden={i === 0 ? undefined : 'true'}>
+        <div class:list={['tv__art', { 'tv__art--wide': p.shape === 'wide' }]}>
+          <ProjectArt project={p} />
+        </div>
+        <div class="tv__words" aria-hidden="true">
+          <span class="tv__name">{p.name}</span>
+          <span class="tv__kind">{p.kind}</span>
+          <span class="tv__open">View project</span>
+        </div>
+        <button class="tv__go" type="button" aria-label={`Open ${p.name}, ${p.kind.toLowerCase()}`} aria-haspopup="dialog" tabindex={i === 0 ? 0 : -1} data-tv-go={i} />
+      </div>
+    ))
+  }
+  <div class="tv__bars" aria-hidden="true">
+    {projects.map((_, i) => <span class:list={['tv__bar', { 'is-on': i === 0 }]}><i data-tv-bar /></span>)}
+  </div>
+  <div class="tv__keys">
+    <button class="tv__key" type="button" aria-label="Previous project" data-tv-step="-1">
+      <Icon name="arrow-left" />
+    </button>
+    <button class="tv__key" type="button" aria-label="Next project" data-tv-step="1">
+      <Icon name="arrow-right" />
+    </button>
+  </div>
+</div>
+
+<style>
+  .tv {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #111216;
+    color: var(--ink);
+    isolation: isolate;
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .tv__slide {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #111216;
+    transition: transform 0.85s var(--ease-out);
+  }
+  .tv__slide[data-pos='next'] {
+    transform: translateX(100%);
+  }
+  .tv__slide[data-pos='prev'] {
+    transform: translateX(-100%);
+  }
+  .tv__slide[data-pos='far'] {
+    visibility: hidden;
+    transform: translateX(100%);
+    transition: none;
+  }
+  /* Its screens, a little behind the slide as it goes by, melting into its ground on the left. */
+  .tv__art {
+    position: absolute;
+    inset: 0 0 0 33%;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%);
+    mask-image: linear-gradient(90deg, transparent, #000 26%);
+    transition: transform 0.85s var(--ease-out);
+  }
+  /* (Windows are wide: further over, clear of the name.) */
+  .tv__art--wide {
+    left: 43%;
+  }
+  .tv__slide[data-pos='next'] .tv__art {
+    transform: translateX(-18%);
+  }
+  .tv__slide[data-pos='prev'] .tv__art {
+    transform: translateX(18%);
+  }
+  .tv__art :global(.screens--wide .screens__one) {
+    top: 27%;
+  }
+
+  .tv__words {
+    position: absolute;
+    left: 38px;
+    bottom: 82px;
+    display: grid;
+    justify-items: start;
+    width: 262px;
+    pointer-events: none;
+  }
+  .tv__name {
+    font-size: 43px;
+    font-weight: 830;
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+  }
+  .tv__kind {
+    margin-top: 8px;
+    color: var(--ink-2);
+    font-size: 21px;
+    font-weight: 560;
+    letter-spacing: -0.01em;
+  }
+  .tv__open {
+    margin-top: 20px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #16171b;
+    font-size: 18px;
+    font-weight: 680;
+    letter-spacing: -0.01em;
+  }
+  /* The whole screen opens what's on it. */
+  .tv__go {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .tv__go:focus-visible {
+    outline: none;
+    box-shadow: inset 0 0 0 7px var(--select);
+  }
+
+  .tv__bars {
+    position: absolute;
+    z-index: 1;
+    left: 38px;
+    bottom: 40px;
+    display: flex;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .tv__bar {
+    width: 42px;
+    height: 5px;
+    overflow: hidden;
+    border-radius: 5px;
+    background: rgb(243 242 238 / 0.2);
+  }
+  .tv__bar i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--ink);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .tv:global(.is-still) .tv__bar:global(.is-on) i {
+    transform: none;
+  }
+  .tv__keys {
+    position: absolute;
+    z-index: 1;
+    right: 24px;
+    bottom: 22px;
+    display: flex;
+    gap: 10px;
+  }
+  .tv__key {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(30 31 37 / 0.88);
+    box-shadow: inset 0 0 0 1.5px rgb(243 242 238 / 0.16);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform var(--d-press) ease-out;
+  }
+  .tv__key :global(svg) {
+    width: 26px;
+    height: 26px;
+  }
+  .tv__key:hover {
+    background: rgb(58 59 67 / 0.95);
+  }
+  .tv__key:active {
+    transform: scale(0.93);
+  }
+  .tv__key:focus-visible {
+    outline: 4px solid var(--select);
+    outline-offset: 3px;
+  }
+  /* On a phone the TV's small: its words larger on it, its keys a thumb's size, a press anywhere
+     else on it opening the project. */
+  @media (max-width: 639px) {
+    .tv__words {
+      left: 30px;
+      bottom: 92px;
+      width: 330px;
+    }
+    .tv__name {
+      font-size: 56px;
+    }
+    .tv__kind {
+      font-size: 31px;
+    }
+    .tv__open {
+      display: none;
+    }
+    .tv__bars {
+      left: 30px;
+      bottom: 46px;
+    }
+    .tv__bar {
+      width: 46px;
+      height: 8px;
+    }
+    .tv__key {
+      width: 74px;
+      height: 74px;
+    }
+    .tv__key :global(svg) {
+      width: 34px;
+      height: 34px;
+    }
+    .tv__art {
+      left: 40%;
+    }
+    .tv__art--wide {
+      left: 50%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tv__slide,
+    .tv__art {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // How long a project stays on (ms).
+  const STAY = 5200;
+
+  document.querySelectorAll<HTMLElement>('[data-tv]').forEach((tv) => {
+    const slides = Array.from(tv.querySelectorAll<HTMLElement>('[data-tv-slide]'));
+    const goes = Array.from(tv.querySelectorAll<HTMLButtonElement>('[data-tv-go]'));
+    const bars = Array.from(tv.querySelectorAll<HTMLElement>('[data-tv-bar]'));
+    const n = slides.length;
+    if (n < 2) return;
+    let at = 0;
+    let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let inView = false;
+    let pointed = false;
+    let timer: Animation | null = null;
+
+    // The bar of the one on fills as its time passes, and it's the clock: when it's full, the next.
+    const sync = () => {
+      if (!timer) return;
+      if (inView && !pointed && !document.hidden && !tv.contains(document.activeElement)) timer.play();
+      else timer.pause();
+    };
+    const clock = () => {
+      timer?.cancel();
+      timer = null;
+      if (still) return;
+      timer = bars[at].animate([{ transform: 'scaleX(0)' }, { transform: 'none' }], { duration: STAY, fill: 'forwards' });
+      timer.onfinish = () => show(at + 1);
+      sync();
+    };
+    const show = (to: number) => {
+      at = (to + n) % n;
+      slides.forEach((s, i) => {
+        const o = (i - at + n) % n;
+        s.dataset.pos = o === 0 ? 'on' : o === 1 ? 'next' : o === n - 1 ? 'prev' : 'far';
+        s.toggleAttribute('aria-hidden', false);
+        if (o) s.setAttribute('aria-hidden', 'true');
+        goes[i].tabIndex = o ? -1 : 0;
+        bars[i].parentElement?.classList.toggle('is-on', !o);
+      });
+      clock();
+    };
+    // Used, it stops going round by itself, for good.
+    const stop = () => {
+      still = true;
+      tv.classList.add('is-still');
+      timer?.cancel();
+      timer = null;
+    };
+    if (still) tv.classList.add('is-still');
+
+    let swiped = false;
+    tv.querySelectorAll<HTMLElement>('[data-tv-step]').forEach((b) =>
+      b.addEventListener('click', () => {
+        stop();
+        show(at + Number(b.dataset.tvStep));
+      }),
+    );
+    goes.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        if (swiped || i !== at) return;
+        stop();
+        document.dispatchEvent(new CustomEvent('project:open', { detail: { index: i, from: tv } }));
+      }),
+    );
+    tv.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      e.preventDefault();
+      const onSlide = goes.includes(document.activeElement as HTMLButtonElement);
+      stop();
+      show(at + (e.key === 'ArrowRight' ? 1 : -1));
+      if (onSlide) goes[at].focus({ preventScroll: true });
+    });
+    // A swipe across it.
+    let x0: number | null = null;
+    tv.addEventListener('pointerdown', (e) => (x0 = e.isPrimary ? e.clientX : null));
+    tv.addEventListener('pointercancel', () => (x0 = null));
+    tv.addEventListener('pointerup', (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0;
+      x0 = null;
+      if (Math.abs(dx) < 28) return;
+      swiped = true;
+      setTimeout(() => (swiped = false), 60);
+      stop();
+      show(at + (dx < 0 ? 1 : -1));
+    });
+
+    tv.addEventListener('pointerenter', (e) => {
+      pointed = e.pointerType === 'mouse';
+      sync();
+    });
+    tv.addEventListener('pointerleave', () => {
+      pointed = false;
+      sync();
+    });
+    tv.addEventListener('focusin', sync);
+    tv.addEventListener('focusout', () => setTimeout(sync));
+    document.addEventListener('visibilitychange', sync);
+    new IntersectionObserver(
+      ([e]) => {
+        inView = e.isIntersecting;
+        if (inView && !timer) clock();
+        else sync();
+      },
+      { threshold: 0.4 },
+    ).observe(tv);
+  });
+</script>
