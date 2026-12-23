@@ -1,7 +1,9 @@
 ---
 // The Guitar sheet (HustleSheet.astro), one scene with everything in it: his photo whole, framed
 // like a print and lit by itself (a blurred copy of it fills the sheet behind), and beside it how
-// long he's played and what, his videos on a stage, and his pages. The stage: phones in 3D, the one in front playing, the
+// long he's played and what, his videos on a stage, and his pages. A moment after the sheet opens the print
+// slides away off it, the words taking the whole scene (scripts/tuck.ts), and comes back at the
+// top. The stage: phones in 3D, the one in front playing, the
 // others turned away either side. One behind comes round when it's pressed; the arrow keys, a swipe
 // and the bars go round too, and when one ends the next plays. They play silent until the sound's
 // turned on, which then stays on from one to the next. Six strings run across them, behind the one in front, still until the
@@ -28,8 +30,8 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
 <div class="gs">
   <Image src={photo.src} alt="" widths={[200]} class="gs__back" />
 
-  <figure class="gs__photo" style={`--ratio: ${photo.src.width / photo.src.height}`} data-tilt>
-    <Image src={photo.src} alt="Harbir playing an acoustic guitar on a picnic bench" widths={[400, 600]} sizes="(min-width: 860px) 45vw, 92vw" class="gs__print" />
+  <figure class="gs__photo" style={`--ratio: ${photo.src.width / photo.src.height}`} data-tilt data-tuck="print">
+    <Image src={photo.src} alt="Harbir playing an acoustic guitar on a picnic bench" widths={[400, 600]} sizes="(min-width: 860px) 45vw, 92vw" class="gs__print" data-tuck-pic />
   </figure>
 
   <div class="gs__words" data-sheet-content data-guitar>
@@ -120,6 +122,8 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
 
   /* His photo, whole: a print standing on it, leaning towards the pointer. */
   .gs__photo {
+    position: relative;
+    z-index: 1;
     align-self: center;
     justify-self: center;
     width: min(100%, calc(60svh * var(--ratio)));
@@ -487,6 +491,22 @@ const strings = [0, 1, 2, 3, 4, 5].map((k) => ({ y: 27 + k * 9.2, w: 0.9 + k * 0
     :global(html.js) .gs__head {
       padding-right: 52px;
     }
+  }
+  /* Tucked away (scripts/tuck.ts, which slides it off): its room given to the words. */
+  @media (min-width: 860px) {
+    :global(html.js .is-tucked) .gs {
+      grid-template-columns: 0 minmax(0, 1fr);
+      column-gap: 0;
+    }
+  }
+  @media (max-width: 859px) {
+    :global(html.js .is-tucked) .gs__photo {
+      height: 0;
+      margin-bottom: -22px;
+    }
+  }
+  :global(html.js .is-tucked) .gs__photo :global(.gs__print) {
+    visibility: hidden;
   }
   /* With room either side of the phone in front, the foot stands there, and the stage is taller. */
   @media (min-width: 860px) {

@@ -2,9 +2,9 @@
 // A side hustle's sheet: what its card opens (a Sheet, growing out of the card and back into it:
 // PursuitCards.astro). His photo stands down its left the full height of it, all of it in view (his
 // ask; one too wide to stand there shows its best part, hustles.ts `tall`), and beside it its name,
-// its line and its tabs (CoachingTabs.astro, TutoringTabs.astro). The photo tucks away once they're
-// being looked through (a tab chosen, or the words scrolled), leaving them the whole sheet, and
-// comes back at the top. On a narrow screen the photo comes first, whole. Guitar's is a scene of its
+// its line and its tabs (CoachingTabs.astro, TutoringTabs.astro). A moment after it opens the photo
+// tucks itself away, closing into the sheet's edge (scripts/tuck.ts), leaving the words the whole
+// sheet, and comes back at the top. On a narrow screen the photo comes first, whole, and folds up. Guitar's is a scene of its
 // own instead, his photo and his videos together (GuitarScene.astro).
 import { Image } from 'astro:assets';
 import CoachingTabs from './CoachingTabs.astro';
@@ -34,8 +34,8 @@ const stands = photo.tall?.ratio ?? whole;
     </Sheet>
   ) : (
     <Sheet data-hsheet={index} aria-labelledby={titleId} width="1320px" class="hsheet--side hsheet--tabbed" inline>
-      <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck>
-        <div class="hsheet__pic">
+      <div class="hsheet__photo" style={`--ratio: ${stands}; --whole: ${whole}`} data-tuck="curtain">
+        <div class="hsheet__pic" data-tuck-pic>
           {photo.words ? (
             <Graphic src={photo.src} alt={photo.words.alt} share={photo.words.share} middle={photo.words.middle} sizes="(min-width: 860px) 90vw, 100vw" />
           ) : (
@@ -134,24 +134,13 @@ const stands = photo.tall?.ratio ?? whole;
       width: var(--photo-w);
       height: 100cqh;
     }
-    /* Tucked away: its room given to the words at once (they glide over: the script), the photo
-       sliding out after them past the sheet's left edge. */
     :global(html.js) .hsheet--side .hsheet__pic {
       right: auto;
       width: var(--photo-w);
-      transition:
-        transform 0.62s var(--ease-out),
-        visibility 0s;
     }
+    /* Tucked away (scripts/tuck.ts, which draws it aside): its room given to the words. */
     :global(html.js) .hsheet--side:global(.is-tucked) .hsheet__photo {
       width: 0;
-    }
-    :global(html.js) .hsheet--side:global(.is-tucked) .hsheet__pic {
-      visibility: hidden;
-      transform: translateX(-101%);
-      transition:
-        transform 0.62s var(--ease-out),
-        visibility 0s 0.62s;
     }
     :global(html.js) .hsheet--side :global(.sheet__panel) {
       overflow-x: hidden;
@@ -175,11 +164,17 @@ const stands = photo.tall?.ratio ?? whole;
       font-size: clamp(2.25rem, 4vw, 3.5rem);
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html.js) .hsheet--side .hsheet__pic,
-    :global(html.js) .hsheet--side:global(.is-tucked) .hsheet__pic {
-      transition: none;
+  @media (max-width: 859px) {
+    :global(html.js) .hsheet--side:global(.is-tucked) .hsheet__photo {
+      height: 0;
     }
+    /* Its name then leads the sheet: below the close button, not under it. */
+    :global(html.js) .hsheet--side:global(.is-tucked) .hsheet__content {
+      padding-top: 64px;
+    }
+  }
+  :global(html.js) .hsheet--side:global(.is-tucked) .hsheet__pic {
+    visibility: hidden;
   }
 
   /* On a phone, everything stands in the middle (his ask). */
